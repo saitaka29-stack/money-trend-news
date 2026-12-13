@@ -120,7 +120,14 @@ def _post(url: str, headers: dict, body: dict) -> dict:
         raise TemporaryError(f"一時的なエラー {r.status_code}: {r.text[:200]}")
     if r.status_code >= 400:  # 認証エラー・モデル名違いなど（リトライしても無駄なので次のモデルへ）
         raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
-    return r.json()
+    try:
+        return r.json()
+    except ValueError:
+        # 本文がJSONでない：原因調査のため中身を残す（リトライしても同じなので次のモデルへ）
+        raise RuntimeError(
+            f"応答がJSONではありません（HTTP {r.status_code}, Content-Type={r.headers.get('Content-Type')}, "
+            f"URL={r.url}, 本文の先頭={r.text[:300]!r}）"
+        )
 
 
 def _call_gemini(provider: str, model: str, prompt: str, schema: type[BaseModel], system: str, simple: bool = False) -> str:
@@ -162,7 +169,10 @@ def _call_openai_compatible(
         }
     messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     body = {"model": model, "messages": messages, "temperature": 0.6, "response_format": response_format}
-    data = _post(f"{base.rstrip('/')}/chat/completions", {"Authorization": f"Bearer {key}"}, body)
+    headers = {"Authorization": f"Bearer {key}", "Accept": "application/json"}
+    if provider == "github":
+        headers.update({"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
+    data = _post(f"{base.rstrip('/')}/chat/completions", headers, body)
     choice = data["choices"][0]
     content = choice.get("message", {}).get("content")
     if not content:

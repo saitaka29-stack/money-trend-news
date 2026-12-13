@@ -123,3 +123,22 @@ def test_falls_back_to_json_object_mode(monkeypatch):
     r = llm_client.generate_json("p", Selection)
     assert r.picks[0].article_id == 2
     assert modes == ["json_schema", "json_schema", "json_object"]
+
+
+def test_non_json_http_body_reports_details(monkeypatch):
+    from src import llm_client
+
+    class Resp:
+        status_code = 200
+        text = "<html>oops</html>"
+        headers = {"Content-Type": "text/html"}
+        url = "https://models.github.ai/inference/chat/completions"
+
+        def json(self):
+            raise ValueError("no json")
+
+    monkeypatch.setattr(llm_client.requests, "post", lambda *a, **k: Resp())
+    import pytest
+
+    with pytest.raises(RuntimeError, match="text/html"):
+        llm_client._post("u", {}, {})

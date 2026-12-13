@@ -17,11 +17,11 @@ sources:
   - name: THE BRIDGE
     url: https://thebridge.jp/feed
     category: new_business
-    enabled: true
+    enabled: false  # 停止：GitHub Actionsから403で拒否される（2026/12/13 Actionsで確認）
   - name: ITmedia ビジネスオンライン
     url: https://rss.itmedia.co.jp/rss/2.0/itmedia_business.xml
     category: new_business
-    enabled: true
+    enabled: false  # 停止：直近7日の記事が0件（更新停止の可能性）（2026/12/13 Actionsで確認）
   - name: GIGAZINE
     url: https://gigazine.net/news/rss_2.0/
     category: new_business
@@ -49,7 +49,7 @@ sources:
   - name: 経済産業省 ニュースリリース
     url: https://www.meti.go.jp/ml_index_release_atom.xml
     category: opportunity
-    enabled: true
+    enabled: false  # 停止：GitHub Actionsから403で拒否される（2026/12/13 Actionsで確認）
   - name: 金融庁 新着情報
     url: https://www.fsa.go.jp/fsaNewsListAll_rss2.xml
     category: opportunity
@@ -57,8 +57,8 @@ sources:
   - name: 観光経済新聞
     url: https://www.kankou-keizai.com/feed
     category: opportunity
-    enabled: true
+    enabled: false  # 停止：ドメインが見つからない（2026/12/13 Actionsで確認）
   - name: 健美家 不動産ニュース
     url: https://www.kenbiya.com/ar/ns/rss.xml
     category: opportunity
-    enabled: true
+    enabled: false  # 停止：404（URLが存在しない）（2026/12/13 Actionsで確認）
