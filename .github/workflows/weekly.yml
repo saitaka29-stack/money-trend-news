@@ -1,0 +1,71 @@
+name: weekly-digest
+
+on:
+  schedule:
+    # 毎週月曜 7:30 JST（= 日曜 22:30 UTC）。GitHubの混雑で数分〜数十分遅れることがあります
+    - cron: "30 22 * * 0"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "LINEに送らず文面だけ確認する"
+        type: boolean
+        default: true
+      mode:
+        description: "配信モード"
+        type: choice
+        options: [push, broadcast]
+        default: push
+
+permissions:
+  contents: write   # 配信履歴 data/sent_urls.json をコミットするため
+  models: read      # GitHub Models（AI）を GITHUB_TOKEN で使うため。APIキー不要
+
+concurrency:
+  group: weekly-digest
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Run digest
+        env:
+          # AI：既定は GitHub Models（キー不要）。Geminiに戻すなら Variables で LLM_PROVIDER=gemini
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'github' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          DELIVERY_MODE: ${{ inputs.mode || vars.DELIVERY_MODE || 'push' }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python main.py --dry-run
+          else
+            python main.py
+          fi
+
+      - name: Save preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: output/
+          if-no-files-found: ignore
+
+      - name: Commit sent history
+        if: success() && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sent_urls.json
+          git diff --cached --quiet || git commit -m "chore: update sent history"
+          git push
