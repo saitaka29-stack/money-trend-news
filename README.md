@@ -1,6 +1,6 @@
 # 📰 読まなくていい週刊「お金・トレンド」AI新聞（LINE Bot）
 
-無料公開のRSSから1週間分のニュースを集め、AI（GitHub Models。APIキー不要・無料枠）が「お金・投資・これから流行るビジネス」の目線で3〜5本に厳選。
+無料公開のRSSから1週間分のニュースを集め、AI（Google Gemini 無料枠）が「お金・投資・これから流行るビジネス」の目線で3〜5本に厳選。
 スマホで1分で読める文章にして、毎週月曜の朝にLINEで届けます。
 
 ```
@@ -12,7 +12,7 @@ RSS収集 → 配信済み・重複を除外 → AIで採点・厳選 → AIで�
 | 項目 | 費用 |
 |---|---|
 | GitHub Actions（週1回・数分） | 無料枠内 |
-| GitHub Models（AI） | 無料枠内（週2回の呼び出し。APIキー不要） |
+| Gemini API（AI） | 無料枠内（週2回の呼び出し） |
 | LINE公式アカウント（コミュニケーションプラン） | 無料（月200通まで） |
 
 > ⚠️ broadcast は「1通 × 友だちの人数」で数えます。無料プランでは友だち約50人で月200通を超えます。それ以上は有料プランが必要です。
@@ -45,15 +45,13 @@ src/line_sender.py      LINE送信（push / broadcast）
 6. 「Messaging API設定」タブのQRコードを自分のLINEで読み、友だち追加する
 7. （おすすめ）[LINE Official Account Manager](https://manager.line.biz/) の「応答設定」で、自動応答メッセージをオフにする
 
-### 2. AIの準備
+### 2. Gemini APIキーを取る（無料）
 
-**GitHub Actions で動かすなら準備は不要**です。GitHub Models を、Actions に自動で入る `GITHUB_TOKEN` で呼びます（無料枠：低ティアのモデルで1日150回程度。週2回なので十分）。
+1. [Google AI Studio](https://aistudio.google.com/apikey) にGoogleアカウントでログイン
+2. 「Create API key」→ 表示されたキー（`AIza…` で始まる文字列）をコピー → `GEMINI_API_KEY`
 
-ローカルで動かすときだけ、GitHubの「Settings → Developer settings → Personal access tokens → Fine-grained tokens」でトークンを作り（Permissions の **Models: Read-only** を付ける）、`.env` の `GITHUB_TOKEN` に入れます。
-
-別のAIを使う場合は `.env` / GitHub Variables の `LLM_PROVIDER` を変えます：
-- `gemini` … `GEMINI_API_KEY` を Secrets に登録
-- `openai` … `OPENAI_BASE_URL` と `OPENAI_API_KEY`（OpenAI互換なら Groq・OpenRouter なども可）
+別のAIを使う場合は Variables の `LLM_PROVIDER` を `openai` にし、`OPENAI_BASE_URL` と `OPENAI_API_KEY`（Groq・OpenRouter などOpenAI互換APIも可）を設定します。
+※ GitHub Models（キー不要）は2026年7月にサービス終了したと報告されており、現在は応答しません。
 
 ### 3. ローカルで動かす
 
@@ -84,6 +82,7 @@ Flex Message（スワイプできるカード）で送りたいときは `--form
 
 1. このフォルダをGitHubのリポジトリにpush
 2. リポジトリの **Settings → Secrets and variables → Actions** の **Secrets** に以下を登録
+   - `GEMINI_API_KEY`
    - `LINE_CHANNEL_ACCESS_TOKEN`
    - `LINE_USER_ID`
 3. （任意）同じ画面の **Variables** に `DELIVERY_MODE`（`push` または `broadcast`）、`LLM_PROVIDER`、`LLM_MODEL` を登録

@@ -38,8 +38,8 @@ jobs:
 
       - name: Run digest
         env:
-          # AI：既定は GitHub Models（キー不要）。Geminiに戻すなら Variables で LLM_PROVIDER=gemini
-          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'github' }}
+          # AI：既定は Gemini（Secrets の GEMINI_API_KEY が必要）。OpenAI互換APIなら Variables で LLM_PROVIDER=openai
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

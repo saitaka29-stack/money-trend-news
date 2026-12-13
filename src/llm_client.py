@@ -1,8 +1,8 @@
 """LLM呼び出し（Structured Outputs / JSON固定）。
 
 LLM_PROVIDER で切り替える:
-  github  … GitHub Models（GitHub Actions の GITHUB_TOKEN だけで使える。APIキー不要・無料枠）※既定
-  gemini  … Google Gemini API（GEMINI_API_KEY）
+  gemini  … Google Gemini API（GEMINI_API_KEY）※既定
+  github  … GitHub Models（※2026年7月にサービス終了の報告あり。現在は応答しない）
   openai  … OpenAI互換API全般（OPENAI_BASE_URL / OPENAI_API_KEY。Groq・OpenRouter なども可）
 """
 from __future__ import annotations
@@ -61,9 +61,13 @@ def _schema(model: type[BaseModel], strict: bool = False) -> dict:
 
 def generate_json(prompt: str, schema: type[T], system: str = "", retries: int = 2) -> T:
     """LLM_MODEL で失敗したら LLM_FALLBACK_MODELS（カンマ区切り）を順に試す。"""
-    provider = os.environ.get("LLM_PROVIDER", "github").lower()
+    provider = os.environ.get("LLM_PROVIDER", "gemini").lower()
     if provider not in DEFAULTS:
         raise ValueError(f"LLM_PROVIDER が不正です: {provider}（github / gemini / openai）")
+    if provider == "gemini" and not os.environ.get("GEMINI_API_KEY"):
+        raise RuntimeError(
+            "GEMINI_API_KEY が設定されていません。GitHubの Settings → Secrets and variables → Actions に登録してください。"
+        )
     d = DEFAULTS[provider]
     models = [os.environ.get("LLM_MODEL") or d["model"]] + [
         m.strip() for m in (os.environ.get("LLM_FALLBACK_MODELS") or d["fallbacks"]).split(",") if m.strip()
