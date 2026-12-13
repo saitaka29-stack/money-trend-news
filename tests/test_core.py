@@ -84,3 +84,42 @@ def test_strict_schema_topics_all_required():
     s = _schema(_Written, strict=True)
     topic = s["properties"]["topics"]["items"]
     assert set(topic["required"]) == set(topic["properties"]) and topic["additionalProperties"] is False
+
+
+def test_extract_json_handles_fences_and_text():
+    from src.llm_client import _extract_json
+
+    assert _extract_json('```json\n{"a": 1}\n```') == {"a": 1}
+    assert _extract_json('はい、こちらです。{"a": {"b": 2}} 以上です') == {"a": {"b": 2}}
+
+
+def test_falls_back_to_json_object_mode(monkeypatch):
+    """json_schemaで空応答が続いたら、最後は json_object モードで成功すること。"""
+    from src import llm_client
+    from src.models import Selection
+
+    modes = []
+    good = json.dumps({"picks": [{"article_id": 2, "score": 70, "reason": "x"}]})
+
+    class Resp:
+        status_code = 200
+        text = ""
+
+        def __init__(self, content):
+            self.content = content
+
+        def json(self):
+            return {"choices": [{"message": {"content": self.content}, "finish_reason": "stop"}]}
+
+    def fake_post(url, headers, json, timeout):
+        mode = json["response_format"]["type"]
+        modes.append(mode)
+        return Resp(good if mode == "json_object" else "")
+
+    monkeypatch.setattr(llm_client.requests, "post", fake_post)
+    monkeypatch.setattr(llm_client.time, "sleep", lambda s: None)
+    monkeypatch.setenv("LLM_PROVIDER", "github")
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    r = llm_client.generate_json("p", Selection)
+    assert r.picks[0].article_id == 2
+    assert modes == ["json_schema", "json_schema", "json_object"]

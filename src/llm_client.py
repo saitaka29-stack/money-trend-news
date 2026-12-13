@@ -82,17 +82,36 @@ def _with_retry(provider: str, model: str, prompt: str, schema: type[T], system:
     call = _call_gemini if provider == "gemini" else _call_openai_compatible
     last_err: Exception | None = None
     for attempt in range(retries + 1):
+        text = ""
+        # 最後の1回は「JSONモード＋プロンプトでスキーマ指定」の簡単な方式で試す（json_schema非対応の環境向け）
+        simple = attempt == retries and attempt > 0
         try:
-            text = call(provider, model, prompt, schema, system)
-            result = schema.model_validate(json.loads(text))
-            log.info("LLM応答OK（%s / %s）", provider, model)
+            text = call(provider, model, prompt, schema, system, simple=simple)
+            result = schema.model_validate(_extract_json(text))
+            log.info("LLM応答OK（%s / %s%s）", provider, model, "・簡易JSONモード" if simple else "")
             return result
-        except (TemporaryError, ValidationError, json.JSONDecodeError, KeyError, IndexError) as exc:
+        except (TemporaryError, ValidationError, json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
             last_err = exc
             log.warning("LLM応答の取得/解析に失敗（%s, %d回目）: %s", model, attempt + 1, str(exc)[:160])
+            if text is not None and not isinstance(exc, TemporaryError):
+                log.warning("  └ 応答の先頭: %r", str(text)[:300])
             if attempt < retries:
                 time.sleep(10 * (attempt + 1))
     raise RuntimeError(str(last_err))
+
+
+def _extract_json(text: str | None):
+    """```json ... ``` で囲まれていたり前後に文章があっても、JSON部分を取り出して読む。"""
+    if not text or not str(text).strip():
+        raise json.JSONDecodeError("応答が空です", "", 0)
+    text = str(text).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        start, end = text.find("{"), text.rfind("}")
+        if start == -1 or end <= start:
+            raise
+        return json.loads(text[start : end + 1])
 
 
 def _post(url: str, headers: dict, body: dict) -> dict:
@@ -104,7 +123,7 @@ def _post(url: str, headers: dict, body: dict) -> dict:
     return r.json()
 
 
-def _call_gemini(provider: str, model: str, prompt: str, schema: type[BaseModel], system: str) -> str:
+def _call_gemini(provider: str, model: str, prompt: str, schema: type[BaseModel], system: str, simple: bool = False) -> str:
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -119,7 +138,9 @@ def _call_gemini(provider: str, model: str, prompt: str, schema: type[BaseModel]
     return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
 
 
-def _call_openai_compatible(provider: str, model: str, prompt: str, schema: type[BaseModel], system: str) -> str:
+def _call_openai_compatible(
+    provider: str, model: str, prompt: str, schema: type[BaseModel], system: str, simple: bool = False
+) -> str:
     if provider == "github":
         base = os.environ.get("OPENAI_BASE_URL") or DEFAULTS["github"]["base_url"]
         key = os.environ.get("GITHUB_TOKEN", "")
@@ -128,15 +149,22 @@ def _call_openai_compatible(provider: str, model: str, prompt: str, schema: type
     else:
         base = os.environ.get("OPENAI_BASE_URL") or DEFAULTS["openai"]["base_url"]
         key = os.environ.get("OPENAI_API_KEY", "")
-    messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
-    body = {
-        "model": model,
-        "messages": messages,
-        "temperature": 0.6,
-        "response_format": {
+    if simple:
+        prompt += (
+            "\n\n出力は次のJSON Schemaに従うJSONオブジェクトのみ。説明文やコードブロックは付けないこと。\n"
+            + json.dumps(_schema(schema, strict=True), ensure_ascii=False)
+        )
+        response_format = {"type": "json_object"}
+    else:
+        response_format = {
             "type": "json_schema",
             "json_schema": {"name": schema.__name__.strip("_") or "result", "strict": True, "schema": _schema(schema, strict=True)},
-        },
-    }
+        }
+    messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+    body = {"model": model, "messages": messages, "temperature": 0.6, "response_format": response_format}
     data = _post(f"{base.rstrip('/')}/chat/completions", {"Authorization": f"Bearer {key}"}, body)
-    return data["choices"][0]["message"]["content"]
+    choice = data["choices"][0]
+    content = choice.get("message", {}).get("content")
+    if not content:
+        log.warning("  └ 応答が空（finish_reason=%s, refusal=%s）", choice.get("finish_reason"), choice.get("message", {}).get("refusal"))
+    return content or ""
