@@ -1,0 +1,79 @@
+INFO fixtureから 15件 読み込み
+INFO 配信済み・重複を除いて 15件
+WARNING LLM応答の取得/解析に失敗（gemini-flash-latest, 1回目）: 一時的なエラー 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in
+WARNING LLM応答の取得/解析に失敗（gemini-flash-latest, 2回目）: 一時的なエラー 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in
+WARNING LLM応答の取得/解析に失敗（gemini-flash-latest, 3回目）: 一時的なエラー 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in
+WARNING モデル gemini-flash-latest を諦めて次を試します: 一時的なエラー 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in
+WARNING モデル gemini-2.5-flash を諦めて次を試します: 404 Client Error: Not Found for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateCo
+INFO LLM応答OK（gemini-flash-lite-latest）
+INFO 選定  90点 [サンプル記事（架空）] 【サンプル】新NISAの口座数が増加、20〜30代の積立投資が伸びる（若い世代の投資トレンドが分かり積立の参考になる）
+INFO 選定  85点 [サンプル記事（架空）] 【サンプル】ペットの健康データを首輪で記録、保険料が安くなる新サービス（ペット保険料が安くなる先進的な健康管理サービス）
+INFO 選定  80点 [サンプル記事（架空）] 【サンプル】空き家を改修してワーケーション拠点に、自治体が改修費の一部を補助（空き家を活用したワーケーション事業のヒントになる）
+INFO LLM応答OK（gemini-flash-latest）
+
+======================================== DRY RUN（LINE送信なし） ========================================
+
+📰 読まなくていい週刊
+「お金・トレンド」新聞
+2026/12/10号
+
+今週もサクッと読めるお金とトレンドの話題をお届け！✨
+━━━━━━━━━━
+1️⃣ 💴 20〜30代で新NISAが大人気に！
+
+🤔 そもそも何？
+税金がかからずにお金を増やせる国の制度を使う若者が急増中！
+
+💰 どこにチャンス？
+毎月コツコツ積み立てる人が増えて、世界中へ投資する投資信託にお金が集まっているよ。
+
+👀 注目ポイント
+#新NISA / #積立投資 / #全世界株式
+
+🔗 サンプル記事（架空）
+https://example.com/sample/7
+━━━━━━━━━━
+2️⃣ 🚀 首輪でペット保険が安くなる時代に！？
+
+🤔 そもそも何？
+犬や猫にセンサー付きの首輪をつけて、元気かどうかを記録する仕組みができたよ。
+
+💰 どこにチャンス？
+ペットが元気なら保険料が安くなるから、見守りグッズや新しい保険プランが注目されそう！
+
+👀 注目ポイント
+#ペット保険 / #首輪型センサー / #健康データ
+
+🔗 サンプル記事（架空）
+https://example.com/sample/3
+━━━━━━━━━━
+3️⃣ 🏘️ 空き家を仕事場に変えるとお金がもらえる？
+
+🤔 そもそも何？
+田舎の空き家を仕事や宿泊ができる場所にする人を、自治体が支援するよ。
+
+💰 どこにチャンス？
+改修にかかるお金を自治体が一部出してくれるから、地方での新しい宿や仕事場ビジネスにチャンス！
+
+👀 注目ポイント
+#空き家改修 / #ワーケーション / #自治体の補助金
+
+🔗 サンプル記事（架空）
+https://example.com/sample/11
+━━━━━━━━━━
+⏱ 今週はここまで！また来週👋
+※投資判断はご自身でお願いします
+
+（760文字 / 1通。output/ にも保存しました）

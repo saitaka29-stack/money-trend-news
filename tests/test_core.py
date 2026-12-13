@@ -1,0 +1,86 @@
+"""LLMやネットを使わずに確認できる部分のテスト。  python -m pytest -q"""
+import json
+from pathlib import Path
+
+from src.collector import collect, load_fixture, normalize_url
+from src.dedup import SentStore
+from src.formatter import flex, text
+from src.models import Digest, Topic
+
+FIX = Path(__file__).parent / "fixtures/sample_articles.json"
+
+
+def test_normalize_url_strips_tracking():
+    assert normalize_url("https://Example.com/a?utm_source=x&id=1#top") == "https://example.com/a?id=1"
+
+
+def test_dedup_excludes_sent_and_duplicates(tmp_path):
+    arts = load_fixture(FIX)
+    store = SentStore(tmp_path / "sent.json")
+    store.add([arts[0].url])
+    store.save()
+    again = SentStore(tmp_path / "sent.json")
+    fresh = again.filter_new(arts + [arts[1]])
+    assert arts[0].url not in {a.url for a in fresh}
+    assert len(fresh) == len(arts) - 1
+
+
+def test_collect_continues_when_source_fails(tmp_path):
+    cfg = tmp_path / "s.yaml"
+    cfg.write_text(
+        "settings: {timeout_sec: 2}\nsources:\n"
+        "  - {name: bad, url: 'http://127.0.0.1:9/none.xml', category: money}\n",
+        encoding="utf-8",
+    )
+    assert collect(cfg) == []  # 例外で止まらない
+
+
+def test_render_text_and_flex():
+    t = Topic(headline="見出し", what="何", chance="チャンス", keywords=["A", "B"], url="https://e.com", source="S")
+    d = Digest(issue_date="2026/12/14", intro="導入", topics=[t] * 3)
+    msgs = text.render(d)
+    assert len(msgs) == 1 and "1️⃣" in msgs[0] and "#A / #B" in msgs[0]
+    fl = flex.render(d)
+    assert fl[0]["contents"]["type"] == "carousel" and len(fl[0]["contents"]["contents"]) == 3
+    json.dumps(fl, ensure_ascii=False)
+
+
+def test_openai_compatible_request_and_parse(monkeypatch):
+    """GitHub Models 経路：送る中身（strictスキーマ・認証）と応答の読み取りを確認。"""
+    from src import llm_client
+    from src.models import Selection
+
+    sent = {}
+
+    class Resp:
+        status_code = 200
+        text = ""
+
+        def json(self):
+            content = json.dumps({"picks": [{"article_id": 1, "score": 90, "reason": "ok"}]})
+            return {"choices": [{"message": {"content": content}}]}
+
+    def fake_post(url, headers, json, timeout):
+        sent.update(url=url, headers=headers, body=json)
+        return Resp()
+
+    monkeypatch.setattr(llm_client.requests, "post", fake_post)
+    monkeypatch.setenv("LLM_PROVIDER", "github")
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    r = llm_client.generate_json("p", Selection, "s")
+    assert r.picks[0].article_id == 1
+    assert sent["url"] == "https://models.github.ai/inference/chat/completions"
+    assert sent["headers"]["Authorization"] == "Bearer t"
+    schema = sent["body"]["response_format"]["json_schema"]["schema"]
+    item = schema["properties"]["picks"]["items"]
+    assert item["additionalProperties"] is False and set(item["required"]) == {"article_id", "score", "reason"}
+
+
+def test_strict_schema_topics_all_required():
+    from src.llm_client import _schema
+    from src.writer import _Written
+
+    s = _schema(_Written, strict=True)
+    topic = s["properties"]["topics"]["items"]
+    assert set(topic["required"]) == set(topic["properties"]) and topic["additionalProperties"] is False

@@ -1,0 +1,92 @@
+"""読まなくていい週刊「お金・トレンド」AI新聞 — 実行エントリ。
+
+  python main.py --dry-run                 # RSS収集→AI→文面を表示（LINE送信しない）
+  python main.py --dry-run --fixture tests/fixtures/sample_articles.json
+  python main.py                           # .env の DELIVERY_MODE で送信（push/broadcast）
+  python main.py --mode broadcast          # 友だち全員に送信
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from src import collector, selector, writer
+from src.dedup import SentStore
+from src.formatter import flex, text
+from src.line_sender import send, to_messages
+
+ROOT = Path(__file__).parent
+
+
+def main() -> int:
+    load_dotenv(ROOT / ".env")
+    ap = argparse.ArgumentParser(description="週刊お金・トレンドAI新聞")
+    ap.add_argument("--dry-run", action="store_true", help="LINE送信せず文面を表示する")
+    ap.add_argument("--mode", choices=["push", "broadcast"], default=os.getenv("DELIVERY_MODE", "push"))
+    ap.add_argument("--format", choices=["text", "flex"], default="text", help="LINEメッセージ形式")
+    ap.add_argument("--fixture", type=Path, help="RSSの代わりに保存済み記事JSONを使う（オフライン確認用）")
+    ap.add_argument("--save-articles", type=Path, help="収集した記事をJSONに保存する（fixture作成用）")
+    ap.add_argument("--sources", type=Path, default=ROOT / "config/sources.yaml")
+    ap.add_argument("--history", type=Path, default=ROOT / "data/sent_urls.json")
+    args = ap.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    log = logging.getLogger("main")
+
+    # F1 収集
+    if args.fixture:
+        articles = collector.load_fixture(args.fixture)
+        log.info("fixtureから %d件 読み込み", len(articles))
+    else:
+        articles = collector.collect(args.sources, int(os.getenv("LOOKBACK_DAYS", "7")))
+        log.info("RSSから合計 %d件 取得", len(articles))
+    if args.save_articles:
+        args.save_articles.write_text(
+            json.dumps([a.model_dump(mode="json") for a in articles], ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+    # F5 重複除外
+    store = SentStore(args.history)
+    fresh = store.filter_new(articles)
+    log.info("配信済み・重複を除いて %d件", len(fresh))
+    if len(fresh) < 3:
+        log.error("配信できる記事が足りません（%d件）。今週の配信は中止します。", len(fresh))
+        return 1
+
+    # F2 厳選 → F3 文章化
+    chosen = selector.select(fresh, 3, int(os.getenv("MAX_TOPICS", "5")))
+    if not chosen:
+        log.error("AIが記事を選べませんでした。")
+        return 1
+    digest = writer.write(chosen)
+
+    # F4 整形・送信
+    texts = text.render(digest)
+    messages = flex.render(digest) if args.format == "flex" else to_messages(texts)
+
+    out = ROOT / "output"
+    out.mkdir(exist_ok=True)
+    (out / "preview.txt").write_text("\n\n=== 次のメッセージ ===\n\n".join(texts), encoding="utf-8")
+    (out / "messages.json").write_text(json.dumps(messages, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if args.dry_run:
+        print("\n" + "=" * 40 + " DRY RUN（LINE送信なし） " + "=" * 40 + "\n")
+        print("\n\n=== 次のメッセージ ===\n\n".join(texts))
+        print(f"\n（{sum(len(t) for t in texts)}文字 / {len(texts)}通。output/ にも保存しました）")
+        return 0
+
+    send(messages, args.mode)
+    store.add([t.url for t in digest.topics])
+    store.save()
+    log.info("配信履歴を更新しました: %s", args.history)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

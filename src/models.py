@@ -1,0 +1,57 @@
+"""データ型の定義。"""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Category = Literal["new_business", "money", "opportunity"]
+
+
+class Article(BaseModel):
+    """RSSから取得した1記事（タイトルと要約のみ。本文は取得しない）。"""
+
+    id: int = 0
+    title: str
+    url: str
+    summary: str = ""
+    source: str
+    category: Category
+    published: datetime | None = None
+
+
+class Pick(BaseModel):
+    """AIの選定結果1件。"""
+
+    article_id: int
+    score: int = Field(ge=0, le=100)
+    reason: str
+
+
+class Selection(BaseModel):
+    picks: list[Pick]
+
+
+class Topic(BaseModel):
+    """配信する1トピック。"""
+
+    headline: str = Field(description="キャッチーな見出し（25文字以内）")
+    what: str = Field(description="① そもそも何？専門用語なしで1〜2行")
+    chance: str = Field(description="② どこにチャンス/お金がある？1〜2行")
+    keywords: list[str] = Field(description="③ 注目キーワード・次に見るポイント 2〜3個")
+    url: str = ""
+    source: str = ""
+    category: Category = "money"
+
+
+class Topics(BaseModel):
+    topics: list[Topic]
+
+
+class Digest(BaseModel):
+    """1週間分の配信内容。"""
+
+    issue_date: str
+    intro: str = ""
+    topics: list[Topic]

@@ -1,0 +1,64 @@
+# 無料公開されているRSSのみを登録する。ペイウォール本文の取得は行わない（RSSのタイトル・要約のみ使用）。
+# 規約上問題がある・取得できないソースは enabled: false にする。
+# max_items: そのソースだけ取得件数の上限を変える（省略時は settings.max_items_per_source）
+# category: new_business（新ビジネス・サービス）/ money（お金・投資・経済）/ opportunity（実業・スキマ商機）
+settings:
+  timeout_sec: 10
+  max_items_per_source: 15
+  user_agent: "WeeklyMoneyTrendDigest/1.0 (+RSS reader; weekly)"
+
+sources:
+  # ① これから流行る新ビジネス・サービス
+  - name: PR TIMES 新着
+    url: https://prtimes.jp/index.rdf
+    category: new_business
+    max_items: 60   # 新着が多いので多めに取る（ソースごとに上限を変えられる）
+    enabled: true
+  - name: THE BRIDGE
+    url: https://thebridge.jp/feed
+    category: new_business
+    enabled: true
+  - name: ITmedia ビジネスオンライン
+    url: https://rss.itmedia.co.jp/rss/2.0/itmedia_business.xml
+    category: new_business
+    enabled: true
+  - name: GIGAZINE
+    url: https://gigazine.net/news/rss_2.0/
+    category: new_business
+    enabled: true
+
+  # ② お金・投資・経済の大きな動き
+  - name: Yahoo!ニュース 経済
+    url: https://news.yahoo.co.jp/rss/topics/business.xml
+    category: money
+    enabled: true
+  - name: NHKニュース 経済
+    url: https://www.nhk.or.jp/rss/news/cat5.xml
+    category: money
+    enabled: true
+  - name: 東洋経済オンライン
+    url: https://toyokeizai.net/list/feed/rss
+    category: money
+    enabled: true
+  - name: ダイヤモンド・オンライン
+    url: https://diamond.jp/list/feed/rss/dol
+    category: money
+    enabled: true
+
+  # ③ 実業・スキマ商機（不動産・地域・新制度）
+  - name: 経済産業省 ニュースリリース
+    url: https://www.meti.go.jp/ml_index_release_atom.xml
+    category: opportunity
+    enabled: true
+  - name: 金融庁 新着情報
+    url: https://www.fsa.go.jp/fsaNewsListAll_rss2.xml
+    category: opportunity
+    enabled: true
+  - name: 観光経済新聞
+    url: https://www.kankou-keizai.com/feed
+    category: opportunity
+    enabled: true
+  - name: 健美家 不動産ニュース
+    url: https://www.kenbiya.com/ar/ns/rss.xml
+    category: opportunity
+    enabled: true
