@@ -64,7 +64,7 @@ def generate_json(prompt: str, schema: type[T], system: str = "", retries: int =
     provider = os.environ.get("LLM_PROVIDER", "gemini").lower()
     if provider not in DEFAULTS:
         raise ValueError(f"LLM_PROVIDER が不正です: {provider}（github / gemini / openai）")
-    if provider == "gemini" and not os.environ.get("GEMINI_API_KEY"):
+    if provider == "gemini" and not os.environ.get("GEMINI_API_KEY", "").strip():
         raise RuntimeError(
             "GEMINI_API_KEY が設定されていません。GitHubの Settings → Secrets and variables → Actions に登録してください。"
         )
@@ -145,7 +145,7 @@ def _call_gemini(provider: str, model: str, prompt: str, schema: type[BaseModel]
     }
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
-    data = _post(GEMINI_API.format(model=model), {"x-goog-api-key": os.environ.get("GEMINI_API_KEY", "")}, body)
+    data = _post(GEMINI_API.format(model=model), {"x-goog-api-key": os.environ.get("GEMINI_API_KEY", "").strip()}, body)
     return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
 
 
