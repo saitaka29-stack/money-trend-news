@@ -13,7 +13,7 @@ on:
       mode:
         description: "配信モード"
         type: choice
-        options: [push, broadcast]
+        options: [push, subscribers, broadcast]
         default: push
 
 permissions:
@@ -60,6 +60,10 @@ jobs:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
           DELIVERY_MODE: ${{ inputs.mode || vars.DELIVERY_MODE || 'push' }}
+          # subscribers モード用（Google Apps Script の名簿）。定員は既定40人＝月200通÷最大5回
+          SUBSCRIBERS_URL: ${{ secrets.SUBSCRIBERS_URL }}
+          SUBSCRIBERS_TOKEN: ${{ secrets.SUBSCRIBERS_TOKEN }}
+          MAX_RECIPIENTS: ${{ vars.MAX_RECIPIENTS || '40' }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python main.py --dry-run

@@ -3,7 +3,7 @@
   python main.py --dry-run                 # RSS収集→AI→文面を表示（LINE送信しない）
   python main.py --dry-run --fixture tests/fixtures/sample_articles.json
   python main.py                           # .env の DELIVERY_MODE で送信（push/broadcast）
-  python main.py --mode broadcast          # 友だち全員に送信
+  python main.py --mode subscribers        # 友だち登録の先着40人に送信（無料枠を超えない）
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def main() -> int:
     load_dotenv(ROOT / ".env")
     ap = argparse.ArgumentParser(description="週刊お金・トレンドAI新聞")
     ap.add_argument("--dry-run", action="store_true", help="LINE送信せず文面を表示する")
-    ap.add_argument("--mode", choices=["push", "broadcast"], default=os.getenv("DELIVERY_MODE", "push"))
+    ap.add_argument("--mode", choices=["push", "subscribers", "broadcast"], default=os.getenv("DELIVERY_MODE", "push"))
     ap.add_argument("--format", choices=["text", "flex"], default="text", help="LINEメッセージ形式")
     ap.add_argument("--fixture", type=Path, help="RSSの代わりに保存済み記事JSONを使う（オフライン確認用）")
     ap.add_argument("--save-articles", type=Path, help="収集した記事をJSONに保存する（fixture作成用）")

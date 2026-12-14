@@ -252,3 +252,45 @@ def test_pick_diverse_rules():
     assert len(set(themes)) == 5  # 種類がかぶらない
     assert sum(is_ai(a) for a, _ in chosen) <= 1  # AIは1本まで
     assert "新ビジネス・起業" in themes  # ビジネス系が入る
+
+
+def test_plan_recipients_caps_and_owner_first():
+    from src.line_sender import plan_recipients
+
+    subs = [f"U{i}" for i in range(1, 61)]
+    to, skipped = plan_recipients(subs, "OWNER", 40, 200)
+    assert to[0] == "OWNER" and len(to) == 40 and to[-1] == "U39"
+    assert skipped[0] == "U40" and len(skipped) == 21
+    # 今月の残りが少なければ、そこまでしか送らない
+    to, skipped = plan_recipients(subs, "OWNER", 40, 10)
+    assert len(to) == 10
+    # 自分が名簿にいても二重にならない
+    to, _ = plan_recipients(["OWNER", "U1"], "OWNER", 40, None)
+    assert to == ["OWNER", "U1"]
+
+
+def test_send_subscribers_never_exceeds_quota(monkeypatch):
+    from src import line_sender
+
+    posted, notes = [], []
+    monkeypatch.setenv("LINE_CHANNEL_ACCESS_TOKEN", "t")
+    monkeypatch.setenv("LINE_USER_ID", "OWNER")
+    monkeypatch.setattr(line_sender, "remaining_quota", lambda: 5)
+    monkeypatch.setattr(line_sender, "fetch_subscribers", lambda: [f"U{i}" for i in range(50)])
+    monkeypatch.setattr(line_sender, "_post", lambda kind, body: posted.append((kind, len(body["to"]))))
+    monkeypatch.setattr(line_sender, "notify_owner", lambda m: notes.append(m))
+    line_sender.send([{"type": "text", "text": "x"}], "subscribers")
+    assert posted == [("multicast", 5)]
+    assert notes and "46人には送りませんでした" in notes[0]
+
+
+def test_broadcast_refused_when_too_many(monkeypatch):
+    from src import line_sender
+
+    posted, notes = [], []
+    monkeypatch.setattr(line_sender, "remaining_quota", lambda: 200)
+    monkeypatch.setattr(line_sender, "follower_reach", lambda: 55)
+    monkeypatch.setattr(line_sender, "_post", lambda kind, body: posted.append(kind))
+    monkeypatch.setattr(line_sender, "notify_owner", lambda m: notes.append(m))
+    line_sender.send([], "broadcast")
+    assert posted == [] and "broadcast を中止" in notes[0]

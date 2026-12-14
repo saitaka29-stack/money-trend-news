@@ -15,7 +15,8 @@ RSS収集 → 配信済み・重複を除外 → AIで採点・厳選 → AIで�
 | Gemini API（AI） | 無料枠内（週2回の呼び出し） |
 | LINE公式アカウント（コミュニケーションプラン） | 無料（月200通まで） |
 
-> ⚠️ broadcast は「1通 × 友だちの人数」で数えます。無料プランでは友だち約50人で月200通を超えます。それ以上は有料プランが必要です。
+> ⚠️ LINEは「受け取る人数」で数えます。月曜が5回ある月は「人数×5通」になるため、無料枠（月200通）に必ず収まるのは **40人まで**。
+> 一般公開するときは `DELIVERY_MODE=subscribers` にして、**先着40人だけに配信・41人目からは順番待ち＋運営者へメール通知** する仕組み（[gas/README.md](gas/README.md)）を使ってください。送信前に今月の残り通数も確認し、足りない分は送りません。
 
 ## ディレクトリ構成
 
@@ -30,7 +31,8 @@ src/writer.py           AIによる文章化（見出し／そもそも何？／
 src/llm_client.py       AI呼び出し（GitHub Models / Gemini / OpenAI互換。JSONスキーマで出力固定・失敗時は別モデルに切替）
 src/formatter/text.py   LINEテキストメッセージ（MVP）
 src/formatter/flex.py   LINE Flex Message（カルーセル）
-src/line_sender.py      LINE送信（push / broadcast）
+src/line_sender.py      LINE送信（push / subscribers / broadcast。送信前に今月の残り通数を確認）
+gas/Code.gs             友だち名簿・定員管理・通知（Google Apps Script。無料）
 .github/workflows/weekly.yml  毎週月曜 7:30 JST に自動実行
 ```
 
