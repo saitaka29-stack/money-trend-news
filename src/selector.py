@@ -36,16 +36,30 @@ PROMPT = """以下は今週集めたニュース候補です（タイトルと�
 """
 
 
-def select(articles: list[Article], min_n: int = 3, max_n: int = 5, max_candidates: int = 150) -> list[Article]:
+def select(
+    articles: list[Article], min_n: int = 3, max_n: int = 5, max_candidates: int = 60, max_chars: int = 9000
+) -> list[Article]:
+    """max_chars：AIに渡す候補一覧の文字数上限（無料AIは1回16,000文字までのため余裕をもたせる）。"""
     if not articles:
         return []
-    # 候補が多すぎるとトークンを食うので、ジャンルごとに均等に間引く
-    pool = _balanced(articles, max_candidates)
-    for i, a in enumerate(pool):
-        a.id = i
-    items = "\n".join(
-        f"[{a.id}] ({CATEGORY_JA[a.category]}/{a.source}) {a.title} — {a.summary[:120]}" for a in pool
-    )
+    # 先にキーワードの点数で有望な順に並べ、ジャンルごとに均等に間引く
+    from .rule_based import _score
+
+    ranked = sorted(articles, key=lambda a: _score(a)[0], reverse=True)
+    pool = _balanced(ranked, max_candidates)
+    lines: list[str] = []
+    total = 0
+    kept: list[Article] = []
+    for a in pool:
+        line = f"[{len(kept)}] ({CATEGORY_JA[a.category]}/{a.source}) {a.title[:80]} — {a.summary[:70]}"
+        if total + len(line) > max_chars:
+            break
+        a.id = len(kept)
+        kept.append(a)
+        lines.append(line)
+        total += len(line) + 1
+    pool = kept
+    items = "\n".join(lines)
     result = generate_json(PROMPT.format(min_n=min_n, max_n=max_n, items=items), Selection, SYSTEM)
 
     by_id = {a.id: a for a in pool}

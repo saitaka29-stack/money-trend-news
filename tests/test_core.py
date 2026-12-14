@@ -177,3 +177,19 @@ def test_auto_skips_providers_without_keys(monkeypatch):
     with pytest.raises(RuntimeError):
         llm_client.generate_json("p", Selection)
     assert called == ["pollinations"]
+
+
+def test_selector_prompt_fits_free_ai_limit(monkeypatch):
+    from src import selector
+    from src.models import Article, Selection
+
+    seen = {}
+
+    def fake(prompt, schema, system=""):
+        seen["len"] = len(prompt) + len(system)
+        return Selection(picks=[])
+
+    monkeypatch.setattr(selector, "generate_json", fake)
+    arts = [Article(title="長いタイトル" * 20, url=f"https://e.com/{i}", summary="要約" * 100, source="S", category="money") for i in range(300)]
+    selector.select(arts)
+    assert seen["len"] < 12000
