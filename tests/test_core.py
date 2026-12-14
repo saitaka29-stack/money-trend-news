@@ -142,3 +142,38 @@ def test_non_json_http_body_reports_details(monkeypatch):
 
     with pytest.raises(RuntimeError, match="text/html"):
         llm_client._post("u", {}, {})
+
+
+def test_rule_based_selects_balanced_and_skips_noise():
+    from src import rule_based
+
+    arts = load_fixture(FIX)
+    chosen = rule_based.select(arts, 5)
+    titles = " ".join(a.title for a in chosen)
+    assert 3 <= len(chosen) <= 5
+    assert {a.category for a in chosen} == {"new_business", "money", "opportunity"}
+    assert "プロ野球" not in titles and "社長交代" not in titles
+    d = rule_based.write(chosen)
+    assert all(t.headline and t.what and t.chance and t.keywords for t in d.topics)
+    assert text.render(d)[0]
+
+
+def test_auto_skips_providers_without_keys(monkeypatch):
+    from src import llm_client
+    from src.models import Selection
+
+    called = []
+
+    def fake(provider, *a, **k):
+        called.append(provider)
+        raise RuntimeError("down")
+
+    monkeypatch.setattr(llm_client, "_generate_with", fake)
+    monkeypatch.setenv("LLM_PROVIDER", "auto")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    import pytest
+
+    with pytest.raises(RuntimeError):
+        llm_client.generate_json("p", Selection)
+    assert called == ["pollinations"]

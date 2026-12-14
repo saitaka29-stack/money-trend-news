@@ -1,6 +1,6 @@
 # 📰 読まなくていい週刊「お金・トレンド」AI新聞（LINE Bot）
 
-無料公開のRSSから1週間分のニュースを集め、AI（Google Gemini 無料枠）が「お金・投資・これから流行るビジネス」の目線で3〜5本に厳選。
+無料公開のRSSから1週間分のニュースを集め、AI（キー不要の無料AI、またはGemini。使えなければAIなしで作成）が「お金・投資・これから流行るビジネス」の目線で3〜5本に厳選。
 スマホで1分で読める文章にして、毎週月曜の朝にLINEで届けます。
 
 ```
@@ -24,6 +24,7 @@ main.py                 実行の入口
 config/sources.yaml     RSSソースの一覧（ここを編集してソースを増減）
 src/collector.py        RSS取得（タイムアウト10秒・1つ落ちても続行・直近7日）
 src/dedup.py            配信済みURLの管理（data/sent_urls.json）
+src/rule_based.py       AIが使えないときの予備（キーワードで選定・決まった型で文章化）
 src/selector.py         AIによる採点・厳選（3〜5本、テーマ被りを除外）
 src/writer.py           AIによる文章化（見出し／そもそも何？／どこにチャンス？／注目ポイント）
 src/llm_client.py       AI呼び出し（GitHub Models / Gemini / OpenAI互換。JSONスキーマで出力固定・失敗時は別モデルに切替）
@@ -45,12 +46,15 @@ src/line_sender.py      LINE送信（push / broadcast）
 6. 「Messaging API設定」タブのQRコードを自分のLINEで読み、友だち追加する
 7. （おすすめ）[LINE Official Account Manager](https://manager.line.biz/) の「応答設定」で、自動応答メッセージをオフにする
 
-### 2. Gemini APIキーを取る（無料）
+### 2. AIの準備（なくても動きます）
 
-1. [Google AI Studio](https://aistudio.google.com/apikey) にGoogleアカウントでログイン
-2. 「Create API key」→ 表示されたキー（`AIza…` で始まる文字列）をコピー → `GEMINI_API_KEY`
+**何も登録しなくても動きます。** `LLM_PROVIDER=auto`（既定）では、次の順に自動で切り替えます。
 
-別のAIを使う場合は Variables の `LLM_PROVIDER` を `openai` にし、`OPENAI_BASE_URL` と `OPENAI_API_KEY`（Groq・OpenRouter などOpenAI互換APIも可）を設定します。
+1. `GEMINI_API_KEY` が登録されていれば Gemini
+2. 無ければ、キー・登録不要の無料AI（[Pollinations](https://pollinations.ai/)）
+3. それも使えなければ、**AIなし**（キーワードで記事を選び、決まった型の文章で作成）
+
+文章の質を上げたいときだけ、Gemini のキー（[Google AI Studio](https://aistudio.google.com/apikey)）を Secrets の `GEMINI_API_KEY` に登録します。
 ※ GitHub Models（キー不要）は2026年7月にサービス終了したと報告されており、現在は応答しません。
 
 ### 3. ローカルで動かす
@@ -82,9 +86,9 @@ Flex Message（スワイプできるカード）で送りたいときは `--form
 
 1. このフォルダをGitHubのリポジトリにpush
 2. リポジトリの **Settings → Secrets and variables → Actions** の **Secrets** に以下を登録
-   - `GEMINI_API_KEY`
    - `LINE_CHANNEL_ACCESS_TOKEN`
    - `LINE_USER_ID`
+   - （任意）`GEMINI_API_KEY`
 3. （任意）同じ画面の **Variables** に `DELIVERY_MODE`（`push` または `broadcast`）、`LLM_PROVIDER`、`LLM_MODEL` を登録
 4. **Actions** タブ → `weekly-digest` → 「Run workflow」で、まず `dry_run` にチェックを入れて試す（文面は実行結果の Artifacts「preview」から見られます）
 5. 以後は毎週月曜 7:30 JST に自動配信。配信したURLは `data/sent_urls.json` に自動でコミットされ、翌週以降は同じ記事を送りません

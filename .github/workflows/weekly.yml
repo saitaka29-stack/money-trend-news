@@ -51,8 +51,8 @@ jobs:
 
       - name: Run digest
         env:
-          # AI：既定は Gemini（Secrets の GEMINI_API_KEY が必要）。OpenAI互換APIなら Variables で LLM_PROVIDER=openai
-          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
+          # AI：既定は auto。キーが登録されていれば Gemini、無ければキー不要の無料AI（Pollinations）、それもダメならAIなしで作成
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'auto' }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Secrets / Variables のどちらに登録しても、よくある別名でも読めるようにしている

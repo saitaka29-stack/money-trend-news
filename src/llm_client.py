@@ -1,7 +1,9 @@
 """LLM呼び出し（Structured Outputs / JSON固定）。
 
 LLM_PROVIDER で切り替える:
-  gemini  … Google Gemini API（GEMINI_API_KEY）※既定
+  auto    … ※既定。キーがあるもの（gemini→openai）から順に試し、最後はキー不要の pollinations
+  gemini  … Google Gemini API（GEMINI_API_KEY）
+  pollinations … キー・登録不要の無料AI（text.pollinations.ai）
   github  … GitHub Models（※2026年7月にサービス終了の報告あり。現在は応答しない）
   openai  … OpenAI互換API全般（OPENAI_BASE_URL / OPENAI_API_KEY。Groq・OpenRouter なども可）
 """
@@ -29,7 +31,12 @@ DEFAULTS = {
     },
     "gemini": {"model": "gemini-flash-latest", "fallbacks": "gemini-2.5-flash,gemini-flash-lite-latest"},
     "openai": {"model": "gpt-4.1-mini", "fallbacks": "", "base_url": "https://api.openai.com/v1"},
+    # キー不要・登録不要の無料AI（混雑時は遅い/失敗することがある）
+    "pollinations": {"model": "openai", "fallbacks": "openai-fast", "base_url": "https://text.pollinations.ai/openai"},
 }
+
+# auto のときに試す順番（キーが無いものは飛ばす）
+AUTO_ORDER = ["gemini", "openai", "pollinations"]
 
 
 class TemporaryError(RuntimeError):
@@ -59,19 +66,40 @@ def _schema(model: type[BaseModel], strict: bool = False) -> dict:
     return resolve(schema)
 
 
+def _has_key(provider: str) -> bool:
+    if provider == "gemini":
+        return bool(os.environ.get("GEMINI_API_KEY", "").strip())
+    if provider == "openai":
+        return bool(os.environ.get("OPENAI_API_KEY", "").strip())
+    return True  # pollinations / github はキー登録不要
+
+
 def generate_json(prompt: str, schema: type[T], system: str = "", retries: int = 2) -> T:
-    """LLM_MODEL で失敗したら LLM_FALLBACK_MODELS（カンマ区切り）を順に試す。"""
-    provider = os.environ.get("LLM_PROVIDER", "gemini").lower()
+    """LLM_PROVIDER=auto（既定）なら、キーがあるものから順に試し、最後はキー不要の無料AIを使う。"""
+    provider = (os.environ.get("LLM_PROVIDER") or "auto").lower()
+    if provider == "auto":
+        last: Exception | None = None
+        for p in AUTO_ORDER:
+            if not _has_key(p):
+                continue
+            try:
+                return _generate_with(p, prompt, schema, system, retries, use_env_model=False)
+            except Exception as exc:
+                last = exc
+                log.warning("AI（%s）が使えなかったので次を試します: %s", p, str(exc)[:160])
+        raise RuntimeError(f"使えるAIがありませんでした: {last}")
     if provider not in DEFAULTS:
-        raise ValueError(f"LLM_PROVIDER が不正です: {provider}（github / gemini / openai）")
-    if provider == "gemini" and not os.environ.get("GEMINI_API_KEY", "").strip():
-        raise RuntimeError(
-            "GEMINI_API_KEY が設定されていません。GitHubの Settings → Secrets and variables → Actions に登録してください。"
-        )
+        raise ValueError(f"LLM_PROVIDER が不正です: {provider}（auto / gemini / openai / pollinations / github）")
+    if not _has_key(provider):
+        raise RuntimeError(f"{provider} のAPIキーが設定されていません。")
+    return _generate_with(provider, prompt, schema, system, retries, use_env_model=True)
+
+
+def _generate_with(provider: str, prompt: str, schema: type[T], system: str, retries: int, use_env_model: bool) -> T:
     d = DEFAULTS[provider]
-    models = [os.environ.get("LLM_MODEL") or d["model"]] + [
-        m.strip() for m in (os.environ.get("LLM_FALLBACK_MODELS") or d["fallbacks"]).split(",") if m.strip()
-    ]
+    env_model = os.environ.get("LLM_MODEL") if use_env_model else None
+    env_fb = os.environ.get("LLM_FALLBACK_MODELS") if use_env_model else None
+    models = [env_model or d["model"]] + [m.strip() for m in (env_fb or d["fallbacks"]).split(",") if m.strip()]
     last_err: Exception | None = None
     for model in dict.fromkeys(models):
         try:
@@ -152,7 +180,9 @@ def _call_gemini(provider: str, model: str, prompt: str, schema: type[BaseModel]
 def _call_openai_compatible(
     provider: str, model: str, prompt: str, schema: type[BaseModel], system: str, simple: bool = False
 ) -> str:
-    if provider == "github":
+    if provider == "pollinations":
+        base, key, simple = DEFAULTS["pollinations"]["base_url"], "", True  # json_schema非対応のためJSONモード
+    elif provider == "github":
         base = os.environ.get("OPENAI_BASE_URL") or DEFAULTS["github"]["base_url"]
         key = os.environ.get("GITHUB_TOKEN", "")
         if not key:
@@ -172,11 +202,16 @@ def _call_openai_compatible(
             "json_schema": {"name": schema.__name__.strip("_") or "result", "strict": True, "schema": _schema(schema, strict=True)},
         }
     messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
-    body = {"model": model, "messages": messages, "temperature": 0.6, "response_format": response_format}
-    headers = {"Authorization": f"Bearer {key}", "Accept": "application/json"}
+    body = {"model": model, "messages": messages, "response_format": response_format}
+    if provider != "pollinations":
+        body["temperature"] = 0.6
+    headers = {"Accept": "application/json"}
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
     if provider == "github":
         headers.update({"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
-    data = _post(f"{base.rstrip('/')}/chat/completions", headers, body)
+    url = base if provider == "pollinations" else f"{base.rstrip('/')}/chat/completions"
+    data = _post(url, headers, body)
     choice = data["choices"][0]
     content = choice.get("message", {}).get("content")
     if not content:

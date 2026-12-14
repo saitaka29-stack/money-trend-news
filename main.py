@@ -16,7 +16,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from src import collector, selector, writer
+from src import collector, rule_based, selector, writer
 from src.dedup import SentStore
 from src.formatter import flex, text
 from src.line_sender import send, to_messages
@@ -60,11 +60,20 @@ def main() -> int:
         return 1
 
     # F2 厳選 → F3 文章化
-    chosen = selector.select(fresh, 3, int(os.getenv("MAX_TOPICS", "5")))
-    if not chosen:
-        log.error("AIが記事を選べませんでした。")
-        return 1
-    digest = writer.write(chosen)
+    max_n = int(os.getenv("MAX_TOPICS", "5"))
+    try:
+        chosen = selector.select(fresh, 3, max_n)
+        if not chosen:
+            raise RuntimeError("AIが記事を選べませんでした")
+        digest = writer.write(chosen)
+    except Exception as exc:
+        # AIが使えなくても配信を止めない：キーワード方式の予備で作る
+        log.warning("AIが使えないため、AIなし（キーワード方式）で作成します: %s", str(exc)[:200])
+        chosen = rule_based.select(fresh, max_n)
+        if len(chosen) < 3:
+            log.error("配信できる記事が足りません（%d件）。今週の配信は中止します。", len(chosen))
+            return 1
+        digest = rule_based.write(chosen)
 
     # F4 整形・送信
     texts = text.render(digest)
