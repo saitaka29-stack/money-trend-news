@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import time
 from typing import TypeVar
 
@@ -40,7 +41,11 @@ AUTO_ORDER = ["gemini", "openai", "pollinations"]
 
 
 class TemporaryError(RuntimeError):
-    pass
+    """しばらく待てば成功しそうなエラー。retry_after は待つ秒数（分かれば）。"""
+
+    def __init__(self, msg: str, retry_after: float | None = None):
+        super().__init__(msg)
+        self.retry_after = retry_after
 
 
 def _schema(model: type[BaseModel], strict: bool = False) -> dict:
@@ -128,7 +133,9 @@ def _with_retry(provider: str, model: str, prompt: str, schema: type[T], system:
             if text is not None and not isinstance(exc, TemporaryError):
                 log.warning("  └ 応答の先頭: %r", str(text)[:300])
             if attempt < retries:
-                time.sleep(10 * (attempt + 1))
+                wait = getattr(exc, "retry_after", None) or 10 * (attempt + 1)
+                log.info("  └ %d秒待ってやり直します", int(wait))
+                time.sleep(min(wait, 120))
     raise RuntimeError(str(last_err))
 
 
@@ -148,8 +155,11 @@ def _extract_json(text: str | None):
 
 def _post(url: str, headers: dict, body: dict) -> dict:
     r = requests.post(url, headers={**headers, "Content-Type": "application/json"}, json=body, timeout=120)
-    if r.status_code in (429, 500, 502, 503, 504):
-        raise TemporaryError(f"一時的なエラー {r.status_code}: {r.text[:200]}")
+    if r.status_code in (429, 500, 502, 503, 504) or (r.status_code == 402 and "FREE_LIMIT" in r.text):
+        # 無料枠の回数制限（例：Retry after 39s）なら、その秒数だけ待てばよい
+        m = re.search(r"[Rr]etry after (\d+)", r.text)
+        wait = float(m.group(1)) + 3 if m else (float(r.headers.get("Retry-After", 0) or 0) or None)
+        raise TemporaryError(f"一時的なエラー {r.status_code}: {r.text[:200]}", wait)
     if r.status_code >= 400:  # 認証エラー・モデル名違いなど（リトライしても無駄なので次のモデルへ）
         raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
     try:

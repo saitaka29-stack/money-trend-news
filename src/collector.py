@@ -30,6 +30,9 @@ def normalize_url(url: str) -> str:
 
 def _clean(text: str, limit: int = 300) -> str:
     text = BeautifulSoup(html.unescape(text or ""), "html.parser").get_text(" ")
+    text = re.sub(r"\[画像[^\]]*\]", " ", text)  # PR TIMES の [画像: URL]
+    text = re.sub(r"^\s*\[[^\]]{1,40}\]\s*", "", text)  # 先頭の [会社名]
+    text = re.sub(r"https?://\S+", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text[:limit]
 

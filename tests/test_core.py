@@ -193,3 +193,37 @@ def test_selector_prompt_fits_free_ai_limit(monkeypatch):
     arts = [Article(title="長いタイトル" * 20, url=f"https://e.com/{i}", summary="要約" * 100, source="S", category="money") for i in range(300)]
     selector.select(arts)
     assert seen["len"] < 12000
+
+
+def test_clean_removes_prtimes_noise():
+    from src.collector import _clean
+
+    s = _clean("[株式会社ABC] [画像: https://prcdn.example/x.jpg] 新サービスを開始しました。")
+    assert s == "新サービスを開始しました。"
+
+
+def test_free_limit_waits_and_retries(monkeypatch):
+    from src import llm_client
+    from src.models import Selection
+
+    waits, calls = [], []
+    good = json.dumps({"picks": [{"article_id": 0, "score": 60, "reason": "x"}]})
+
+    class Resp:
+        def __init__(self, code, body):
+            self.status_code, self.text, self.headers = code, body, {}
+
+        def json(self):
+            return {"choices": [{"message": {"content": good}}]}
+
+    def fake_post(url, headers, json, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            return Resp(402, '{"error":{"code":"FREE_LIMIT","message":"Free limit reached. Retry after 39s"}}')
+        return Resp(200, "")
+
+    monkeypatch.setattr(llm_client.requests, "post", fake_post)
+    monkeypatch.setattr(llm_client.time, "sleep", lambda s: waits.append(s))
+    monkeypatch.setenv("LLM_PROVIDER", "pollinations")
+    assert llm_client.generate_json("p", Selection).picks[0].score == 60
+    assert waits == [42]

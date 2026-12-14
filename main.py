@@ -61,18 +61,21 @@ def main() -> int:
 
     # F2 厳選 → F3 文章化
     max_n = int(os.getenv("MAX_TOPICS", "5"))
+    # AIが使えなくても配信を止めない：失敗した段階だけキーワード方式の予備で作る
     try:
         chosen = selector.select(fresh, 3, max_n)
-        if not chosen:
-            raise RuntimeError("AIが記事を選べませんでした")
-        digest = writer.write(chosen)
+        if len(chosen) < 3:
+            raise RuntimeError(f"AIが選んだ記事が足りません（{len(chosen)}件）")
     except Exception as exc:
-        # AIが使えなくても配信を止めない：キーワード方式の予備で作る
-        log.warning("AIが使えないため、AIなし（キーワード方式）で作成します: %s", str(exc)[:200])
+        log.warning("記事選びはAIなし（キーワード方式）で行います: %s", str(exc)[:200])
         chosen = rule_based.select(fresh, max_n)
         if len(chosen) < 3:
             log.error("配信できる記事が足りません（%d件）。今週の配信は中止します。", len(chosen))
             return 1
+    try:
+        digest = writer.write(chosen)
+    except Exception as exc:
+        log.warning("文章はAIなし（決まった型）で作ります: %s", str(exc)[:200])
         digest = rule_based.write(chosen)
 
     # F4 整形・送信
