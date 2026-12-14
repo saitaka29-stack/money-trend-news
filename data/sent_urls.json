@@ -1,1 +1,24 @@
-{"sent": []}
+{
+  "sent": [
+    {
+      "url": "https://prtimes.jp/main/html/rd/p/000000004.000136579.html",
+      "sent_at": "2026-12-14T10:09:43+00:00"
+    },
+    {
+      "url": "https://news.web.nhk/newsweb/na/nd-20261214de91433",
+      "sent_at": "2026-12-14T10:09:43+00:00"
+    },
+    {
+      "url": "https://gigazine.net/news/20261214-ace-music-v1-flash/",
+      "sent_at": "2026-12-14T10:09:43+00:00"
+    },
+    {
+      "url": "https://gigazine.net/news/20261214-seagate-hdd-run-out/",
+      "sent_at": "2026-12-14T10:09:43+00:00"
+    },
+    {
+      "url": "https://news.web.nhk/newsweb/na/nd-20261214de91056",
+      "sent_at": "2026-12-14T10:09:43+00:00"
+    }
+  ]
+}
