@@ -71,20 +71,14 @@ def _similar(a: Article, b: Article) -> bool:
 
 
 def select(articles: list[Article], max_n: int = 5) -> list[Article]:
-    ranked = sorted(articles, key=lambda a: _score(a)[0], reverse=True)
-    chosen: list[Article] = []
-    # まずジャンルごとに1本ずつ、その後は点数順
-    for cat in ("new_business", "money", "opportunity"):
-        for a in ranked:
-            if a.category == cat and _score(a)[0] > 0 and not any(_similar(a, c) for c in chosen):
-                chosen.append(a)
-                break
-    for a in ranked:
-        if len(chosen) >= max_n:
-            break
-        if a not in chosen and _score(a)[0] > 0 and not any(_similar(a, c) for c in chosen):
-            chosen.append(a)
-    return chosen[:max_n]
+    """点数順に、種類がかぶらない・AIは1本まで・ビジネス系を最低1本、で選ぶ。"""
+    from .diversity import guess_theme, pick_diverse
+
+    ranked: list[Article] = []
+    for a in sorted(articles, key=lambda a: _score(a)[0], reverse=True):
+        if _score(a)[0] > 0 and not any(_similar(a, c) for c in ranked):
+            ranked.append(a)
+    return [a for a, _ in pick_diverse([(a, guess_theme(a)) for a in ranked], max_n)]
 
 
 def _shorten(s: str, n: int) -> str:

@@ -74,7 +74,7 @@ def test_openai_compatible_request_and_parse(monkeypatch):
     assert sent["headers"]["Authorization"] == "Bearer t"
     schema = sent["body"]["response_format"]["json_schema"]["schema"]
     item = schema["properties"]["picks"]["items"]
-    assert item["additionalProperties"] is False and set(item["required"]) == {"article_id", "score", "reason"}
+    assert item["additionalProperties"] is False and set(item["required"]) == {"article_id", "score", "theme", "reason"}
 
 
 def test_strict_schema_topics_all_required():
@@ -227,3 +227,28 @@ def test_free_limit_waits_and_retries(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "pollinations")
     assert llm_client.generate_json("p", Selection).picks[0].score == 60
     assert waits == [42]
+
+
+def test_pick_diverse_rules():
+    from src.diversity import is_ai, pick_diverse
+    from src.models import Article
+
+    def art(t):
+        return Article(title=t, url=f"https://e.com/{t}", source="S", category="money")
+
+    ranked = [
+        (art("AIで株価予測"), "投資・資産運用"),
+        (art("生成AIの新機能"), "テクノロジー・AI"),
+        (art("AI家計簿アプリ"), "家計・制度・税金"),
+        (art("NISA口座が増加"), "投資・資産運用"),
+        (art("消費税が下がる"), "家計・制度・税金"),
+        (art("空き家ビジネス"), "不動産・地域・観光"),
+        (art("推し活市場が拡大"), "消費・流行"),
+        (art("冷凍食品の無人店で開業"), "新ビジネス・起業"),
+    ]
+    chosen = pick_diverse(ranked, 5)
+    themes = [t for _, t in chosen]
+    assert len(chosen) == 5
+    assert len(set(themes)) == 5  # 種類がかぶらない
+    assert sum(is_ai(a) for a, _ in chosen) <= 1  # AIは1本まで
+    assert "新ビジネス・起業" in themes  # ビジネス系が入る

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 
+from .diversity import BUSINESS_THEMES, THEMES, guess_theme, pick_diverse
 from .llm_client import generate_json
 from .models import Article, Selection
 
@@ -18,7 +19,8 @@ SYSTEM = """あなたは「新聞を読まない忙しい社会人」向けの�
 候補記事の中から、読者が「へぇ、知らなかった・得した」と思える記事を厳選します。"""
 
 PROMPT = """以下は今週集めたニュース候補です（タイトルと要約のみ）。
-次の3つの基準でそれぞれ採点し、合計点（0〜100）が高い順に {min_n}〜{max_n} 本を選んでください。
+次の3つの基準でそれぞれ採点し、合計点（0〜100）が高い順に {n_candidates} 本の候補を選んでください。
+（最終的にこの中から、種類がかぶらない {max_n} 本をプログラムで選びます）
 
 基準:
 1. 投資・副業・新規ビジネスのヒントになるか（40点）
@@ -27,7 +29,10 @@ PROMPT = """以下は今週集めたニュース候補です（タイトルと�
 
 ルール:
 - 同じテーマ・同じ出来事の記事は1本だけにする（重複テーマを除く）
-- できるだけ3ジャンル（新ビジネス / お金・投資 / 実業・スキマ商機）が混ざるようにする
+- 各記事に theme（種類）を1つ付ける：{themes}
+- いろいろな種類が混ざるように選ぶ（同じ種類ばかりにしない）
+- 「新ビジネス・起業」「副業・稼ぎ方」の記事を少なくとも2本は候補に入れる（起業・新サービス・資金調達・稼ぎ方の話）
+- AI（人工知能）関連の記事は候補に最大2本まで
 - 単なる人事・訃報・事件事故・スポーツ・芸能、広告色だけの記事は選ばない
 - reason は選んだ理由を日本語30文字程度で
 
@@ -60,18 +65,23 @@ def select(
         total += len(line) + 1
     pool = kept
     items = "\n".join(lines)
-    result = generate_json(PROMPT.format(min_n=min_n, max_n=max_n, items=items), Selection, SYSTEM)
+    prompt = PROMPT.format(n_candidates=max_n + 5, max_n=max_n, themes=" / ".join(THEMES), items=items)
+    result = generate_json(prompt, Selection, SYSTEM)
 
     by_id = {a.id: a for a in pool}
-    picks = sorted(result.picks, key=lambda p: p.score, reverse=True)
-    chosen: list[Article] = []
-    for p in picks:
-        if p.article_id in by_id and by_id[p.article_id] not in chosen:
-            log.info("選定 %3d点 [%s] %s（%s）", p.score, by_id[p.article_id].source, by_id[p.article_id].title, p.reason)
-            chosen.append(by_id[p.article_id])
-        if len(chosen) >= max_n:
-            break
-    return chosen
+    picks = [p for p in sorted(result.picks, key=lambda p: p.score, reverse=True) if p.article_id in by_id]
+    ranked = [(by_id[p.article_id], p.theme) for p in picks]
+    reasons = {p.article_id: p for p in picks}
+
+    # ビジネス系が1本もなければ、キーワードで見つけたビジネス記事を候補の後ろに足す
+    if not any(t in BUSINESS_THEMES for _, t in ranked):
+        extra = [(a, guess_theme(a)) for a in pool if a not in [r for r, _ in ranked]]
+        ranked += [x for x in extra if x[1] in BUSINESS_THEMES][:2]
+    chosen = pick_diverse(ranked, max_n)
+    for a, t in chosen:
+        p = reasons.get(a.id)
+        log.info("選定 [%s] %s点 [%s] %s（%s）", t, p.score if p else "-", a.source, a.title, p.reason if p else "キーワードで補充")
+    return [a for a, _ in chosen]
 
 
 def _balanced(articles: list[Article], limit: int) -> list[Article]:

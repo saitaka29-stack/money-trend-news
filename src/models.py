@@ -26,6 +26,16 @@ class Pick(BaseModel):
 
     article_id: int
     score: int = Field(ge=0, le=100)
+    theme: Literal[
+        "新ビジネス・起業",
+        "副業・稼ぎ方",
+        "投資・資産運用",
+        "家計・制度・税金",
+        "テクノロジー・AI",
+        "不動産・地域・観光",
+        "消費・流行",
+        "経済・企業動向",
+    ] = "経済・企業動向"
     reason: str
 
 
