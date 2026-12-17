@@ -32,6 +32,8 @@ src/llm_client.py       AI呼び出し（GitHub Models / Gemini / OpenAI互換�
 src/formatter/text.py   LINEテキストメッセージ（MVP）
 src/formatter/flex.py   LINE Flex Message（カルーセル）
 src/line_sender.py      LINE送信（push / subscribers / broadcast。送信前に今月の残り通数を確認）
+make_shorts.py          YouTubeショート動画を作る入口
+src/shorts.py           ショート動画の画面・読み上げ・動画化
 gas/Code.gs             友だち名簿・定員管理・通知（Google Apps Script。無料）
 .github/workflows/weekly.yml  毎週月曜 7:30 JST に自動実行
 ```
@@ -94,6 +96,24 @@ Flex Message（スワイプできるカード）で送りたいときは `--form
 3. （任意）同じ画面の **Variables** に `DELIVERY_MODE`（`push` または `broadcast`）、`LLM_PROVIDER`、`LLM_MODEL` を登録
 4. **Actions** タブ → `weekly-digest` → 「Run workflow」で、まず `dry_run` にチェックを入れて試す（文面は実行結果の Artifacts「preview」から見られます）
 5. 以後は毎週月曜 7:30 JST に自動配信。配信したURLは `data/sent_urls.json` に自動でコミットされ、翌週以降は同じ記事を送りません
+
+## YouTubeショート動画を作る（集客用）
+
+その週の5本を、**1本＝1つのショート動画（縦型・30秒前後・AIの読み上げつき）** にします。顔出し・声出しは不要です。
+
+```bash
+python main.py --dry-run     # 今週の配信内容を作る（output/digest.json に保存）
+python make_shorts.py        # → output/shorts/ に動画5本と「概要欄.txt」ができる
+```
+
+- LINEの文面（テキスト）から作ることもできます：`python make_shorts.py --from-text output/preview.txt`
+- 1本だけ作る：`--only 1`／読み上げなし（自分の声やBGMをあとで足す）：`--no-voice`
+- 読み上げは Gemini の音声合成（`GEMINI_API_KEY`）。声は `.env` の `TTS_VOICE` で変えられます（例：`Kore`、`Puck`）
+- 音声合成の無料枠は **1日10回**。動画1本につき1回しか使わないので、週5本なら余裕で収まります。作った音声は `output/shorts/.voice/` に保存し、作り直しでは使い回します（枠を使い切った日は音声なしで作られるので、翌日にもう一度実行してください）
+- `.env` の `LINE_FRIEND_URL` に友だち追加URL（`https://lin.ee/...`）を入れると、概要欄に自動で入ります
+- 必要なもの：`ffmpeg` と日本語フォント（IPAゴシックなど）
+
+**投稿のしかた**：YouTubeアプリの「＋」→「ショート」→ 動画を選ぶ → `_概要欄.txt` のタイトルと説明文を貼って公開。1日1本ずつ出すのがおすすめです。
 
 ## カスタマイズ
 
