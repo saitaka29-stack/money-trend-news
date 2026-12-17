@@ -347,3 +347,30 @@ def test_pollinations_gives_up_fast_when_service_broken(monkeypatch):
     with pytest.raises(RuntimeError):
         llm_client.generate_json("p", Selection)
     assert len(tried) == 2  # 2回続けてモデル無効なら打ち切る（a, b は試さない）
+
+
+def test_gemini_tries_other_key_styles(monkeypatch):
+    from src import llm_client
+    from src.models import Selection
+
+    seen = []
+    good = json.dumps({"picks": [{"article_id": 0, "score": 70, "theme": "消費・流行", "reason": "x"}]})
+
+    class Resp:
+        def __init__(self, code, text=""):
+            self.status_code, self.text, self.headers = code, text, {}
+
+        def json(self):
+            return {"candidates": [{"content": {"parts": [{"text": good}]}}]}
+
+    def fake_post(url, headers, json, timeout):
+        seen.append(("key=" in url, "Authorization" in headers))
+        if "Authorization" in headers:
+            return Resp(200)
+        return Resp(401, '{"error":{"status":"UNAUTHENTICATED","message":"API key not valid"}}')
+
+    monkeypatch.setattr(llm_client.requests, "post", fake_post)
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "AQ.test")
+    assert llm_client.generate_json("p", Selection).picks[0].score == 70
+    assert seen == [(False, False), (True, False), (False, True)]

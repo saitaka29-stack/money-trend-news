@@ -217,8 +217,24 @@ def _call_gemini(provider: str, model: str, prompt: str, schema: type[BaseModel]
     }
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
-    data = _post(GEMINI_API.format(model=model), {"x-goog-api-key": os.environ.get("GEMINI_API_KEY", "").strip()}, body)
-    return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    url = GEMINI_API.format(model=model)
+    # キーの渡し方を順に試す（従来の AIza… 形式も、新しい AQ.… 形式も通るように）
+    ways = [({"x-goog-api-key": key}, url), ({}, f"{url}?key={key}"), ({"Authorization": f"Bearer {key}"}, url)]
+    last: Exception | None = None
+    for headers, target in ways:
+        try:
+            data = _post(target, headers, body)
+            return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+        except TemporaryError:
+            raise
+        except RuntimeError as exc:
+            # 認証で弾かれたときだけ、次の渡し方を試す
+            if not re.search(r"HTTP (400|401|403).*(API key|API_KEY|credential|UNAUTHENTICATED|PERMISSION_DENIED)", str(exc), re.S):
+                raise
+            last = RuntimeError(str(exc).replace(key, "***") if key else str(exc))
+            log.warning("Geminiのキーの渡し方を変えて再試行します: %s", str(last)[:160])
+    raise last or RuntimeError("Gemini呼び出しに失敗")
 
 
 def _call_openai_compatible(
