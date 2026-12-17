@@ -109,12 +109,18 @@ def _generate_with(provider: str, prompt: str, schema: type[T], system: str, ret
         # 無料AIはモデル名がよく変わるので、まず「指定なし（おまかせ）」、次に最新の一覧から選ぶ
         models = [""] + _pollinations_models() + models
     last_err: Exception | None = None
+    invalid_streak = 0
     for model in dict.fromkeys(models):
         try:
             return _with_retry(provider, model, prompt, schema, system, retries)
         except Exception as exc:
             last_err = exc
             log.warning("モデル %s を諦めて次を試します: %s", model or "（おまかせ）", str(exc)[:160])
+            invalid_streak = invalid_streak + 1 if "Invalid model" in str(exc) else 0
+            if provider == "pollinations" and invalid_streak >= 2:
+                # 続けて「モデル無効」＝サービス側の不具合。待っても直らないので打ち切る
+                log.warning("無料AI（Pollinations）側の不具合のため、今回は使いません")
+                break
     raise RuntimeError(f"LLMの呼び出しに失敗しました: {last_err}")
 
 
@@ -135,7 +141,7 @@ def _pollinations_models(limit: int = 4) -> list[str]:
             continue
         if not isinstance(m, dict) or not m.get("name"):
             continue
-        tier = str(m.get("tier", "anonymous")).lower()
+        tier = str(m.get("tier", "anonymous")).lower()  # noqa: 有料/登録必須のモデルは除く
         out = m.get("output_modalities") or ["text"]
         if tier in ("anonymous", "free", "") and "text" in out and not m.get("audio"):
             names.append(str(m["name"]))

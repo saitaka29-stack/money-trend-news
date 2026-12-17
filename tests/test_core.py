@@ -224,6 +224,7 @@ def test_free_limit_waits_and_retries(monkeypatch):
 
     monkeypatch.setattr(llm_client.requests, "post", fake_post)
     monkeypatch.setattr(llm_client.time, "sleep", lambda s: waits.append(s))
+    monkeypatch.setattr(llm_client, "_pollinations_models", lambda: [])
     monkeypatch.setenv("LLM_PROVIDER", "pollinations")
     assert llm_client.generate_json("p", Selection).picks[0].score == 60
     assert waits == [42]
@@ -327,3 +328,22 @@ def test_pollinations_tries_default_then_listed_models(monkeypatch):
     monkeypatch.delenv("LLM_MODEL", raising=False)
     assert llm_client.generate_json("p", Selection).picks[0].score == 50
     assert tried == ["", "new-model"]
+
+
+def test_pollinations_gives_up_fast_when_service_broken(monkeypatch):
+    from src import llm_client
+    from src.models import Selection
+    import pytest
+
+    tried = []
+
+    class Resp:
+        status_code, headers = 400, {}
+        text = 'Invalid model or alias: "openai/gpt-6-luna:classic"'
+
+    monkeypatch.setattr(llm_client.requests, "post", lambda url, headers, json, timeout: (tried.append(1), Resp())[1])
+    monkeypatch.setattr(llm_client, "_pollinations_models", lambda: ["a", "b"])
+    monkeypatch.setenv("LLM_PROVIDER", "pollinations")
+    with pytest.raises(RuntimeError):
+        llm_client.generate_json("p", Selection)
+    assert len(tried) == 2  # 2回続けてモデル無効なら打ち切る（a, b は試さない）
