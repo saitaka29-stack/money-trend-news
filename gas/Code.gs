@@ -1,3 +1,16 @@
+// ============================================================
+// ★★★ ここに3つ入れてください（' ' の間に貼り付け）★★★
+// ============================================================
+const CONFIG = {
+  LINE_CHANNEL_ACCESS_TOKEN: 'ここにLINEのチャネルアクセストークンを貼る',
+  SUBSCRIBERS_TOKEN: 'ここに自分で決めた合言葉を書く',
+  MAX_SUBSCRIBERS: '40',
+  NOTIFY_EMAIL: '',  // 空のままでOK（このGoogleアカウントに通知が届きます）
+};
+// ============================================================
+// ↓ここから下は触らなくてOKです
+// ============================================================
+
 /**
  * 週刊お金・トレンド新聞：友だち名簿と定員管理（Google Apps Script・無料）
  *
@@ -8,7 +21,7 @@
  *  3. 定員に達したとき・順番待ちが出たとき・空きが出たときに、運営者へメールで通知する
  *  4. GitHub Actions から「配信対象の userId 一覧」を取り出せるようにする（合言葉つき）
  *
- * スクリプトプロパティ（プロジェクトの設定 → スクリプト プロパティ）に設定するもの
+ * 設定は、このファイル一番上の CONFIG に書く（または「プロジェクトの設定 → スクリプト プロパティ」でも可）
  *  LINE_CHANNEL_ACCESS_TOKEN … LINEのチャネルアクセストークン（長期）
  *  SUBSCRIBERS_TOKEN         … GitHub Actions と共有する合言葉（自分で決めた長い文字列）
  *  MAX_SUBSCRIBERS           … 定員（省略時 40）
@@ -23,7 +36,9 @@ const COL = { order: 1, userId: 2, name: 3, followedAt: 4, status: 5, updatedAt:
 
 function prop_(key, fallback) {
   const v = PropertiesService.getScriptProperties().getProperty(key);
-  return v === null || v === '' ? fallback : v;
+  if (v !== null && v !== '') return v;
+  const c = CONFIG[key];
+  return c === undefined || c === '' || String(c).indexOf('ここに') === 0 ? fallback : String(c).trim();
 }
 function maxSubscribers_() { return parseInt(prop_('MAX_SUBSCRIBERS', '40'), 10); }
 function json_(obj) {
