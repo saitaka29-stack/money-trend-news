@@ -294,3 +294,36 @@ def test_broadcast_refused_when_too_many(monkeypatch):
     monkeypatch.setattr(line_sender, "notify_owner", lambda m: notes.append(m))
     line_sender.send([], "broadcast")
     assert posted == [] and "broadcast を中止" in notes[0]
+
+
+def test_pollinations_tries_default_then_listed_models(monkeypatch):
+    from src import llm_client
+    from src.models import Selection
+
+    tried = []
+    good = json.dumps({"picks": [{"article_id": 0, "score": 50, "theme": "消費・流行", "reason": "x"}]})
+
+    class Resp:
+        def __init__(self, code, body=""):
+            self.status_code, self.text, self.headers = code, body, {}
+
+        def json(self):
+            return {"choices": [{"message": {"content": good}}]}
+
+    def fake_post(url, headers, json, timeout):
+        tried.append(json.get("model", ""))
+        return Resp(200) if json.get("model") == "new-model" else Resp(400, "Invalid model")
+
+    class ListResp:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return [{"name": "paid", "tier": "seed"}, {"name": "new-model", "tier": "anonymous", "output_modalities": ["text"]}]
+
+    monkeypatch.setattr(llm_client.requests, "post", fake_post)
+    monkeypatch.setattr(llm_client.requests, "get", lambda *a, **k: ListResp())
+    monkeypatch.setenv("LLM_PROVIDER", "pollinations")
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    assert llm_client.generate_json("p", Selection).picks[0].score == 50
+    assert tried == ["", "new-model"]

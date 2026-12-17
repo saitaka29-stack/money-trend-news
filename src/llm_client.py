@@ -105,14 +105,42 @@ def _generate_with(provider: str, prompt: str, schema: type[T], system: str, ret
     env_model = os.environ.get("LLM_MODEL") if use_env_model else None
     env_fb = os.environ.get("LLM_FALLBACK_MODELS") if use_env_model else None
     models = [env_model or d["model"]] + [m.strip() for m in (env_fb or d["fallbacks"]).split(",") if m.strip()]
+    if provider == "pollinations" and not env_model:
+        # 無料AIはモデル名がよく変わるので、まず「指定なし（おまかせ）」、次に最新の一覧から選ぶ
+        models = [""] + _pollinations_models() + models
     last_err: Exception | None = None
     for model in dict.fromkeys(models):
         try:
             return _with_retry(provider, model, prompt, schema, system, retries)
         except Exception as exc:
             last_err = exc
-            log.warning("モデル %s を諦めて次を試します: %s", model, str(exc)[:160])
+            log.warning("モデル %s を諦めて次を試します: %s", model or "（おまかせ）", str(exc)[:160])
     raise RuntimeError(f"LLMの呼び出しに失敗しました: {last_err}")
+
+
+def _pollinations_models(limit: int = 4) -> list[str]:
+    """Pollinations の最新のモデル一覧から、登録なしで使える文章用モデルを取る。取れなければ空。"""
+    try:
+        r = requests.get("https://text.pollinations.ai/models", timeout=20)
+        r.raise_for_status()
+        data = r.json()
+    except Exception as exc:
+        log.info("Pollinations のモデル一覧を取得できませんでした: %s", str(exc)[:120])
+        return []
+    items = data.get("models", data) if isinstance(data, dict) else data
+    names: list[str] = []
+    for m in items if isinstance(items, list) else []:
+        if isinstance(m, str):
+            names.append(m)
+            continue
+        if not isinstance(m, dict) or not m.get("name"):
+            continue
+        tier = str(m.get("tier", "anonymous")).lower()
+        out = m.get("output_modalities") or ["text"]
+        if tier in ("anonymous", "free", "") and "text" in out and not m.get("audio"):
+            names.append(str(m["name"]))
+    log.info("Pollinations の使えそうなモデル: %s", names[:limit])
+    return names[:limit]
 
 
 def _with_retry(provider: str, model: str, prompt: str, schema: type[T], system: str, retries: int) -> T:
@@ -212,7 +240,9 @@ def _call_openai_compatible(
             "json_schema": {"name": schema.__name__.strip("_") or "result", "strict": True, "schema": _schema(schema, strict=True)},
         }
     messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
-    body = {"model": model, "messages": messages, "response_format": response_format}
+    body = {"messages": messages, "response_format": response_format}
+    if model:  # 空なら指定しない（サービス側のおまかせ）
+        body["model"] = model
     if provider != "pollinations":
         body["temperature"] = 0.6
     headers = {"Accept": "application/json"}
