@@ -44,10 +44,15 @@ jobs:
           V_GEMINI_API_KEY: ${{ vars.GEMINI_API_KEY != '' }}
           S_LINE_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN != '' }}
           S_LINE_USER: ${{ secrets.LINE_USER_ID != '' }}
+          S_SUB_URL: ${{ secrets.SUBSCRIBERS_URL != '' }}
+          S_SUB_TOKEN: ${{ secrets.SUBSCRIBERS_TOKEN != '' }}
+          V_MODE: ${{ vars.DELIVERY_MODE }}
         run: |
           echo "Secrets: GEMINI_API_KEY=$S_GEMINI_API_KEY GOOGLE_API_KEY=$S_GOOGLE_API_KEY GEMINI_KEY=$S_GEMINI_KEY"
           echo "Variables: GEMINI_API_KEY=$V_GEMINI_API_KEY"
           echo "Secrets: LINE_CHANNEL_ACCESS_TOKEN=$S_LINE_TOKEN LINE_USER_ID=$S_LINE_USER"
+          echo "Secrets: SUBSCRIBERS_URL=$S_SUB_URL SUBSCRIBERS_TOKEN=$S_SUB_TOKEN"
+          echo "Variables: DELIVERY_MODE=${V_MODE:-（未設定=push）}"
 
       - name: Run digest
         env:

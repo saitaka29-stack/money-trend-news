@@ -91,6 +91,7 @@ def main() -> int:
         print("\n" + "=" * 40 + " DRY RUN（LINE送信なし） " + "=" * 40 + "\n")
         print("\n\n=== 次のメッセージ ===\n\n".join(texts))
         print(f"\n（{sum(len(t) for t in texts)}文字 / {len(texts)}通。output/ にも保存しました）")
+        check_delivery(args.mode)
         return 0
 
     send(messages, args.mode)
@@ -98,6 +99,33 @@ def main() -> int:
     store.save()
     log.info("配信履歴を更新しました: %s", args.history)
     return 0
+
+
+def check_delivery(mode: str) -> None:
+    """dry-run 用：送らずに、LINEの残り通数と（subscribersなら）名簿が取れるかを確認する。"""
+    from src import line_sender
+
+    log = logging.getLogger("check")
+    if not os.getenv("LINE_CHANNEL_ACCESS_TOKEN"):
+        log.info("（LINEのトークンが無いので、配信設定の確認は省略）")
+        return
+    try:
+        remaining = line_sender.remaining_quota()
+        log.info("✓ LINEの残り通数を取得できました（残り %s通）", "無制限" if remaining is None else remaining)
+    except Exception as exc:
+        log.error("✗ LINEの残り通数を取得できません: %s", exc)
+        remaining = None
+    if mode != "subscribers":
+        log.info("配信モード: %s", mode)
+        return
+    try:
+        subs = line_sender.fetch_subscribers()
+        max_n = int(os.getenv("MAX_RECIPIENTS", line_sender.DEFAULT_MAX_RECIPIENTS))
+        to, skipped = line_sender.plan_recipients(subs, os.getenv("LINE_USER_ID"), max_n, remaining)
+        log.info("✓ 名簿を取得できました：登録 %d人 → 今回送るなら %d人（自分を含む）、送らない %d人（定員 %d人）",
+                 len(subs), len(to), len(skipped), max_n)
+    except Exception as exc:
+        log.error("✗ 名簿（Apps Script）を取得できません: %s", str(exc)[:300])
 
 
 if __name__ == "__main__":
