@@ -6,6 +6,7 @@ const CONFIG = {
   SUBSCRIBERS_TOKEN: 'ここに自分で決めた合言葉を書く',
   MAX_SUBSCRIBERS: '40',
   NOTIFY_EMAIL: '',  // 空のままでOK（このGoogleアカウントに通知が届きます）
+  GEMINI_API_KEY: '',  // ← GeminiのAPIキーを ' ' の間に貼る（GitHubに登録できない場合の代わり）
 };
 // ============================================================
 // ↓ここから下は触らなくてOKです
@@ -92,7 +93,9 @@ function doGet(e) {
   if (!token || token !== prop_('SUBSCRIBERS_TOKEN', '')) return json_({ error: 'unauthorized' });
   const active = rows_().filter(r => r.status === 'active').sort((a, b) => a.order - b.order).map(r => r.userId);
   const waitlist = rows_().filter(r => r.status === 'waitlist').length;
-  return json_({ active: active, waitlist: waitlist, max: maxSubscribers_() });
+  const res = { active: active, waitlist: waitlist, max: maxSubscribers_() };
+  if (e.parameter.want === 'gemini') res.gemini_api_key = prop_('GEMINI_API_KEY', '');
+  return json_(res);
 }
 
 function handleEvent_(ev) {

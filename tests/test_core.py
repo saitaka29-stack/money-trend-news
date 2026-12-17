@@ -374,3 +374,23 @@ def test_gemini_tries_other_key_styles(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "AQ.test")
     assert llm_client.generate_json("p", Selection).picks[0].score == 70
     assert seen == [(False, False), (True, False), (False, True)]
+
+
+def test_gemini_key_loaded_from_apps_script(monkeypatch):
+    from src import llm_client
+
+    class R:
+        def json(self):
+            return {"active": [], "gemini_api_key": "AQ.fromsheet"}
+
+    got = {}
+    monkeypatch.setattr(llm_client.requests, "get", lambda url, params, timeout: (got.update(params), R())[1])
+    monkeypatch.setattr(llm_client, "_gemini_loaded", False)
+    monkeypatch.setenv("GEMINI_API_KEY", "")  # 終了後に元へ戻るよう setenv で記録
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setenv("SUBSCRIBERS_URL", "https://script.example/exec")
+    monkeypatch.setenv("SUBSCRIBERS_TOKEN", "secret")
+    llm_client._load_gemini_key_from_sheet()
+    import os
+
+    assert os.environ["GEMINI_API_KEY"] == "AQ.fromsheet" and got == {"token": "secret", "want": "gemini"}

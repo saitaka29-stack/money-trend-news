@@ -71,6 +71,31 @@ def _schema(model: type[BaseModel], strict: bool = False) -> dict:
     return resolve(schema)
 
 
+_gemini_loaded = False
+
+
+def _load_gemini_key_from_sheet() -> None:
+    """GitHubに GEMINI_API_KEY が無いとき、Apps Script（gas/Code.gs の CONFIG）からキーを受け取る。"""
+    global _gemini_loaded
+    if _gemini_loaded or os.environ.get("GEMINI_API_KEY", "").strip():
+        return
+    _gemini_loaded = True
+    url, token = os.environ.get("SUBSCRIBERS_URL"), os.environ.get("SUBSCRIBERS_TOKEN")
+    if not (url and token):
+        return
+    try:
+        r = requests.get(url, params={"token": token, "want": "gemini"}, timeout=60)
+        key = str(r.json().get("gemini_api_key") or "").strip()
+    except Exception as exc:
+        log.info("Apps Script からGeminiのキーを受け取れませんでした: %s", str(exc)[:120])
+        return
+    if key:
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::add-mask::{key}", flush=True)  # ログにキーが出ないよう伏せ字にする
+        os.environ["GEMINI_API_KEY"] = key
+        log.info("Geminiのキーを Apps Script から受け取りました")
+
+
 def _has_key(provider: str) -> bool:
     if provider == "gemini":
         return bool(os.environ.get("GEMINI_API_KEY", "").strip())
@@ -82,6 +107,8 @@ def _has_key(provider: str) -> bool:
 def generate_json(prompt: str, schema: type[T], system: str = "", retries: int = 2) -> T:
     """LLM_PROVIDER=auto（既定）なら、キーがあるものから順に試し、最後はキー不要の無料AIを使う。"""
     provider = (os.environ.get("LLM_PROVIDER") or "auto").lower()
+    if provider in ("auto", "gemini"):
+        _load_gemini_key_from_sheet()
     if provider == "auto":
         last: Exception | None = None
         for p in AUTO_ORDER:
