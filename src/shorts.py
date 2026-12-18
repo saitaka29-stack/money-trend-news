@@ -421,7 +421,7 @@ def _ffmpeg(*args: str) -> None:
 
 
 def make_topic_video(t: Topic, script: ShortScript, issue_date: str, out_path: Path, voice: bool = True,
-                     bgm_index: int | None = None, bgm_dir: Path = BGM_DIR) -> Path:
+                     bgm_index: int | None = None, bgm_dir: Path = BGM_DIR, thumb_path: Path | None = None) -> Path:
     """1トピック分の縦型動画（mp4）を作る。字幕は1文ずつ切り替わる。bgm_index を渡すとBGMも入れる。"""
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg が見つかりません（https://ffmpeg.org/ から入れてください）")
@@ -448,16 +448,18 @@ def make_topic_video(t: Topic, script: ShortScript, issue_date: str, out_path: P
                 dur = _duration(wav) + 0.2  # 間をあけすぎず、テンポよく
             else:  # 音声なし：字幕を読める時間だけ表示（1秒あたり約6文字）
                 dur = max(2.0, len(text) / 6)
-            fade = f"fade=t=in:st=0:d=0.12,fade=t=out:st={dur - 0.12:.2f}:d=0.12"
+            # 黒へのフェードは入れない（最初のコマが黒いと、サムネイルが真っ黒になるため）。場面はパッと切り替える
             part = tmp / f"p{i}.mp4"
             audio_in = ["-i", str(wav)] if has_voice else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
             _ffmpeg(
                 "-loop", "1", "-framerate", str(FPS), "-i", str(png), *audio_in,
-                "-t", f"{dur:.2f}", "-vf", fade, "-af", "apad,aresample=48000",
+                "-t", f"{dur:.2f}", "-vf", "format=yuv420p", "-af", "apad,aresample=48000",
                 "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p", "-r", str(FPS),
                 "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", str(part),
             )
             parts.append(part)
+        if thumb_path is not None:  # 最初の画面（つかみ）をサムネイル画像としても保存
+            slides[0].save(thumb_path)
         listfile = tmp / "list.txt"
         listfile.write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -557,7 +559,8 @@ def make_shorts(digest: Digest, out_dir: Path, voice: bool = True, only: list[in
         log.info("動画 %d/%d を作成中：%s", i, len(digest.topics), clean(t.headline))
         script = load_script(t, out_dir / f"{stamp}_{i}_台本.json", (summaries or {}).get(t.url, ""))
         make_topic_video(t, script, digest.issue_date, video, voice=voice,
-                         bgm_index=(i - 1) if music else None, bgm_dir=bgm_dir)
+                         bgm_index=(i - 1) if music else None, bgm_dir=bgm_dir,
+                         thumb_path=out_dir / f"{stamp}_{i}_サムネ.png")
         title, body = description(t, script, line_url)
         desc = out_dir / f"{stamp}_{i}_概要欄.txt"
         desc.write_text(f"【タイトル】\n{title}\n\n【概要欄】\n{body}\n", encoding="utf-8")
