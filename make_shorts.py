@@ -4,7 +4,10 @@
   python make_shorts.py             # output/digest.json から動画を作る → output/shorts/
   python make_shorts.py --from-text docs/sample_output_live.txt   # LINEの文面（テキスト）から作る
   python make_shorts.py --only 1    # 1本目だけ作る
-  python make_shorts.py --no-voice  # 読み上げ音声なし（あとで自分の声やBGMを足す用）
+  python make_shorts.py --no-voice  # 読み上げ音声なし（あとで自分の声を足す用）
+  python make_shorts.py --no-bgm    # BGMなし
+
+BGMは assets/bgm/ に曲を置けばそれを使い、無ければオリジナル曲を自動で作る。
 
 できあがるもの：output/shorts/日付_番号.mp4 と、YouTubeに貼るタイトル・概要欄（_概要欄.txt）
 """
@@ -70,6 +73,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "output/shorts")
     ap.add_argument("--only", type=int, nargs="*", help="作る番号（例：--only 1 3）")
     ap.add_argument("--no-voice", action="store_true", help="読み上げ音声を入れない")
+    ap.add_argument("--no-bgm", action="store_true", help="BGMを入れない")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -84,7 +88,7 @@ def main() -> int:
         print("トピックが見つかりませんでした。", file=sys.stderr)
         return 1
 
-    shorts = make_shorts(digest, args.out, voice=not args.no_voice, only=args.only)
+    shorts = make_shorts(digest, args.out, voice=not args.no_voice, only=args.only, music=not args.no_bgm)
     print("\nできあがり 🎬")
     for s in shorts:
         print(f"  {s.video}\n  {s.description}")

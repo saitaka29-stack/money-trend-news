@@ -34,6 +34,7 @@ src/formatter/flex.py   LINE Flex Message（カルーセル）
 src/line_sender.py      LINE送信（push / subscribers / broadcast。送信前に今月の残り通数を確認）
 make_shorts.py          YouTubeショート動画を作る入口
 src/shorts.py           ショート動画の画面・読み上げ・動画化
+src/bgm.py              BGM（オリジナル曲の自動作成・assets/bgm/ の曲の選択）
 gas/Code.gs             友だち名簿・定員管理・通知（Google Apps Script。無料）
 .github/workflows/weekly.yml  毎週月曜 7:30 JST に自動実行
 ```
@@ -107,7 +108,9 @@ python make_shorts.py        # → output/shorts/ に動画5本と「概要欄.t
 ```
 
 - LINEの文面（テキスト）から作ることもできます：`python make_shorts.py --from-text output/preview.txt`
-- 1本だけ作る：`--only 1`／読み上げなし（自分の声やBGMをあとで足す）：`--no-voice`
+- 1本だけ作る：`--only 1`／読み上げなし：`--no-voice`／BGMなし：`--no-bgm`
+- **BGMは自動で入ります**。何もしなければオリジナル曲をその場で作ります（曲調は4パターン・動画ごとに切り替え・著作権の心配なし）。声がしている間はBGMが自動で小さくなります
+- 好きな曲を使いたいときは `assets/bgm/` に mp3 などを置きます（YouTubeオーディオライブラリなど、YouTubeで使ってよい曲だけ）。音量は `.env` の `BGM_VOLUME`（既定 0.18）
 - 読み上げは Gemini の音声合成（`GEMINI_API_KEY`）。声は `.env` の `TTS_VOICE` で変えられます（例：`Kore`、`Puck`）
 - 音声合成の無料枠は **1日10回**。動画1本につき1回しか使わないので、週5本なら余裕で収まります。作った音声は `output/shorts/.voice/` に保存し、作り直しでは使い回します（枠を使い切った日は音声なしで作られるので、翌日にもう一度実行してください）
 - `.env` の `LINE_FRIEND_URL` に友だち追加URL（`https://lin.ee/...`）を入れると、概要欄に自動で入ります

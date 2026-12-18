@@ -28,11 +28,13 @@ from pathlib import Path
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
+from . import bgm
 from .models import Digest, Topic
 
 log = logging.getLogger(__name__)
 
 W, H = 1080, 1920
+BGM_DIR = Path(__file__).parent.parent / "assets/bgm"  # ここに置いた曲をBGMに使う（無ければ自動で作る）
 FPS = 30
 # ショートの画面下（タイトル・ボタン）と右側（いいね等）に隠れない範囲に文字を置く
 MARGIN_X = 90
@@ -337,8 +339,9 @@ def _ffmpeg(*args: str) -> None:
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], check=True)
 
 
-def make_topic_video(t: Topic, issue_date: str, out_path: Path, voice: bool = True) -> Path:
-    """1トピック分の縦型動画（mp4）を作る。"""
+def make_topic_video(t: Topic, issue_date: str, out_path: Path, voice: bool = True,
+                     bgm_index: int | None = None, bgm_dir: Path = BGM_DIR) -> Path:
+    """1トピック分の縦型動画（mp4）を作る。bgm_index を渡すとBGMも入れる。"""
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg が見つかりません（https://ffmpeg.org/ から入れてください）")
     slides = render_slides(t, issue_date)
@@ -348,7 +351,10 @@ def make_topic_video(t: Topic, issue_date: str, out_path: Path, voice: bool = Tr
         # 読み上げは1本につき1回だけ作って場面ごとに切る。作れなければ全体を音声なしにする
         wavs = voice_for_topic(texts, tmp, out_path.parent / ".voice") if voice else None
         if voice and wavs is None:
-            log.warning("読み上げ音声を作れなかったので、音声なしで作ります（あとで声やBGMを足してください）")
+            if out_path.exists():  # 声入りで作った動画を、音声なしで上書きしてしまわないように
+                log.warning("読み上げ音声を作れなかったので、今ある動画をそのまま残します: %s", out_path.name)
+                return out_path
+            log.warning("読み上げ音声を作れなかったので、音声なしで作ります（あとで声を足してください）")
         voice = wavs is not None
         wavs = wavs or [tmp / f"s{i}.wav" for i in range(len(texts))]
         parts = []
@@ -373,7 +379,44 @@ def make_topic_video(t: Topic, issue_date: str, out_path: Path, voice: bool = Tr
         listfile = tmp / "list.txt"
         listfile.write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        _ffmpeg("-f", "concat", "-safe", "0", "-i", str(listfile), "-c", "copy", "-movflags", "+faststart", str(out_path))
+        if bgm_index is None:
+            _ffmpeg("-f", "concat", "-safe", "0", "-i", str(listfile), "-c", "copy", "-movflags", "+faststart", str(out_path))
+        else:
+            plain = tmp / "plain.mp4"
+            _ffmpeg("-f", "concat", "-safe", "0", "-i", str(listfile), "-c", "copy", str(plain))
+            add_bgm(plain, out_path, bgm_index, bgm_dir, tmp, voiced=voice)
+    return out_path
+
+
+def _probe_duration(path: Path) -> float:
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+        capture_output=True, text=True, check=True,
+    )
+    return float(r.stdout.strip())
+
+
+def add_bgm(video: Path, out_path: Path, index: int, bgm_dir: Path, tmp: Path, voiced: bool = True) -> Path:
+    """動画にBGMを重ねる。声がしている間はBGMを自動で小さくする（ダッキング）。
+
+    既定の音量では、話している間のBGMは声より約22dB小さい（ナレーション動画の目安 20〜25dB）。
+    """
+    dur = _probe_duration(video)
+    track = bgm.pick(index, dur, bgm_dir, tmp)
+    vol = float(os.getenv("BGM_VOLUME", "0.18" if voiced else "0.30"))
+    fade_out = max(0.0, dur - 1.5)
+    graph = (
+        f"[1:a]aresample=48000,equalizer=f=2500:t=q:w=1.2:g=-6,volume={vol},afade=t=in:d=0.8,afade=t=out:st={fade_out:.2f}:d=1.5[m];"
+        "[0:a]asplit=2[v][key];"
+        "[m][key]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=600[duck];"
+        "[v][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]"
+    )
+    _ffmpeg(
+        "-i", str(video), "-stream_loop", "-1", "-i", str(track),
+        "-filter_complex", graph, "-map", "0:v", "-map", "[a]",
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-t", f"{dur:.3f}",
+        "-movflags", "+faststart", str(out_path),
+    )
     return out_path
 
 
@@ -402,7 +445,8 @@ def description(t: Topic, line_url: str = "") -> tuple[str, str]:
     return title, body
 
 
-def make_shorts(digest: Digest, out_dir: Path, voice: bool = True, only: list[int] | None = None) -> list[Short]:
+def make_shorts(digest: Digest, out_dir: Path, voice: bool = True, only: list[int] | None = None,
+                music: bool = True, bgm_dir: Path = BGM_DIR) -> list[Short]:
     """全トピックぶんのショート動画と、概要欄テキストを作る。"""
     stamp = re.sub(r"\D", "", digest.issue_date) or "digest"
     line_url = os.getenv("LINE_FRIEND_URL", "")
@@ -412,7 +456,8 @@ def make_shorts(digest: Digest, out_dir: Path, voice: bool = True, only: list[in
             continue
         video = out_dir / f"{stamp}_{i}.mp4"
         log.info("動画 %d/%d を作成中：%s", i, len(digest.topics), clean(t.headline))
-        make_topic_video(t, digest.issue_date, video, voice=voice)
+        make_topic_video(t, digest.issue_date, video, voice=voice,
+                         bgm_index=(i - 1) if music else None, bgm_dir=bgm_dir)
         title, body = description(t, line_url)
         desc = out_dir / f"{stamp}_{i}_概要欄.txt"
         desc.write_text(f"【タイトル】\n{title}\n\n【概要欄】\n{body}\n", encoding="utf-8")
