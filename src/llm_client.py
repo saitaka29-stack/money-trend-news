@@ -30,7 +30,7 @@ DEFAULTS = {
         "fallbacks": "openai/gpt-4o-mini,openai/gpt-4.1-nano",
         "base_url": "https://models.github.ai/inference",
     },
-    "gemini": {"model": "gemini-flash-latest", "fallbacks": "gemini-2.5-flash,gemini-flash-lite-latest"},
+    "gemini": {"model": "gemini-flash-latest", "fallbacks": "gemini-flash-lite-latest"},
     "openai": {"model": "gpt-4.1-mini", "fallbacks": "", "base_url": "https://api.openai.com/v1"},
     # キー不要・登録不要の無料AI（混雑時は遅い/失敗することがある）
     "pollinations": {"model": "openai", "fallbacks": "openai-fast", "base_url": "https://text.pollinations.ai/openai"},
