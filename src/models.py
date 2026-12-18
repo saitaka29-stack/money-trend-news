@@ -19,6 +19,7 @@ class Article(BaseModel):
     source: str
     category: Category
     published: datetime | None = None
+    theme: str = ""  # 種類（diversity.THEMES のどれか）
 
 
 class Pick(BaseModel):
@@ -50,9 +51,12 @@ class Topic(BaseModel):
     what: str = Field(description="① そもそも何？専門用語なしで1〜2行")
     chance: str = Field(description="② どこにチャンス/お金がある？1〜2行")
     keywords: list[str] = Field(description="③ 注目キーワード・次に見るポイント 2〜3個")
+    hook: str = Field(default="", description="通知の1行目に出す、思わず開きたくなる一言（25文字以内）")
     url: str = ""
     source: str = ""
     category: Category = "money"
+    theme: str = ""
+    ai: bool = False  # AI関連の話題か（1人あたり1本までにするため）
 
 
 class Topics(BaseModel):

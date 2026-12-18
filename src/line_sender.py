@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 import os
 import uuid
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -59,15 +60,21 @@ def follower_reach() -> int | None:
     return int(r.json().get("targetedReaches") or 0)
 
 
-def fetch_subscribers() -> list[str]:
-    """Google Apps Script の名簿から、登録順の有効な userId 一覧を取る。"""
+def fetch_subscribers() -> list[dict]:
+    """Google Apps Script の名簿から、登録順の有効な人を取る。[{"id": userId, "interests": [...]}, ...]"""
     url, token = os.environ["SUBSCRIBERS_URL"], os.environ["SUBSCRIBERS_TOKEN"]
     r = requests.get(url, params={"token": token}, timeout=60)
     r.raise_for_status()
     data = r.json()
     if "error" in data:
         raise RuntimeError(f"名簿の取得に失敗: {data['error']}")
-    return list(data.get("active", []))
+    out = []
+    for x in data.get("active", []):
+        if isinstance(x, str):  # 古い形式
+            out.append({"id": x, "interests": []})
+        elif isinstance(x, dict) and x.get("id"):
+            out.append({"id": x["id"], "interests": [i for i in x.get("interests", []) if i]})
+    return out
 
 
 def notify_owner(message: str) -> None:
@@ -89,16 +96,24 @@ def plan_recipients(subscribers: list[str], owner: str | None, max_n: int, remai
     return ordered[:cap], ordered[cap:]
 
 
-def send(messages: list[dict], mode: str = "push") -> None:
+Builder = Callable[[tuple[str, ...]], list[dict]]  # 興味 → 送るメッセージ
+
+
+def send(build: Builder | list[dict], mode: str = "push") -> list[tuple[str, ...]]:
+    """送る。build は「興味の組み合わせ → メッセージ」を作る関数（全員同じならメッセージのリストでも可）。
+    戻り値：実際に送った「興味の組み合わせ」の一覧（配信履歴の記録に使う）。"""
+    if not callable(build):
+        fixed = build
+        build = lambda _interests: fixed  # noqa: E731
     max_n = int(os.getenv("MAX_RECIPIENTS", DEFAULT_MAX_RECIPIENTS))
     remaining = remaining_quota()
 
     if mode == "push":
         if remaining is not None and remaining < 1:
             notify_owner("今月のLINE無料枠（200通）を使い切ったため、今週の配信を止めました。")
-            return
-        _post("push", {"to": os.environ["LINE_USER_ID"], "messages": messages})
-        return
+            return []
+        _post("push", {"to": os.environ["LINE_USER_ID"], "messages": build(())})
+        return [()]
 
     if mode == "broadcast":
         reach = follower_reach()
@@ -107,20 +122,29 @@ def send(messages: list[dict], mode: str = "push") -> None:
                 f"broadcast を中止しました（届く人数={reach}, 定員={max_n}, 今月の残り={remaining}通）。"
                 "無料枠を超えないよう、DELIVERY_MODE=subscribers を使ってください。"
             )
-            return
-        _post("broadcast", {"messages": messages})
-        return
+            return []
+        _post("broadcast", {"messages": build(())})
+        return [()]
 
     if mode == "subscribers":
-        to, skipped = plan_recipients(fetch_subscribers(), os.environ.get("LINE_USER_ID"), max_n, remaining)
+        subs = fetch_subscribers()
+        interests_of = {s["id"]: tuple(s["interests"]) for s in subs}
+        to, skipped = plan_recipients([s["id"] for s in subs], os.environ.get("LINE_USER_ID"), max_n, remaining)
         if skipped:
             notify_owner(
                 f"今週は {len(to)}人に配信し、{len(skipped)}人には送りませんでした"
                 f"（定員 {max_n}人 / 今月の残り {remaining if remaining is not None else '無制限'}通）。"
             )
-        for i in range(0, len(to), 500):  # multicast は1回500人まで
-            _post("multicast", {"to": to[i : i + 500], "messages": messages})
-        return
+        # 興味が同じ人ごとにまとめて送る（中身は人によって違っても、1人1通なのは同じ）
+        groups: dict[tuple[str, ...], list[str]] = {}
+        for uid in to:
+            groups.setdefault(interests_of.get(uid, ()), []).append(uid)
+        for interests, ids in groups.items():
+            messages = build(interests)
+            for i in range(0, len(ids), 500):  # multicast は1回500人まで
+                _post("multicast", {"to": ids[i : i + 500], "messages": messages})
+        log.info("興味の組み合わせ %d通りで配信しました", len(groups))
+        return list(groups)
 
     raise ValueError(f"不明な配信モード: {mode}（push / subscribers / broadcast）")
 

@@ -277,7 +277,7 @@ def test_send_subscribers_never_exceeds_quota(monkeypatch):
     monkeypatch.setenv("LINE_CHANNEL_ACCESS_TOKEN", "t")
     monkeypatch.setenv("LINE_USER_ID", "OWNER")
     monkeypatch.setattr(line_sender, "remaining_quota", lambda: 5)
-    monkeypatch.setattr(line_sender, "fetch_subscribers", lambda: [f"U{i}" for i in range(50)])
+    monkeypatch.setattr(line_sender, "fetch_subscribers", lambda: [{"id": f"U{i}", "interests": []} for i in range(50)])
     monkeypatch.setattr(line_sender, "_post", lambda kind, body: posted.append((kind, len(body["to"]))))
     monkeypatch.setattr(line_sender, "notify_owner", lambda m: notes.append(m))
     line_sender.send([{"type": "text", "text": "x"}], "subscribers")
@@ -394,3 +394,50 @@ def test_gemini_key_loaded_from_apps_script(monkeypatch):
     import os
 
     assert os.environ["GEMINI_API_KEY"] == "AQ.fromsheet" and got == {"token": "secret", "want": "gemini"}
+
+
+def test_personalize_interest_first_and_rules():
+    from src.personalize import pick_for
+    from src.models import Topic
+
+    def tp(h, theme, ai=False):
+        return Topic(headline=h, what="w", chance="c", keywords=["k"], theme=theme, ai=ai, url=f"https://e/{h}")
+
+    pool = [
+        tp("税", "家計・制度・税金"), tp("AI1", "テクノロジー・AI", True), tp("株", "投資・資産運用"),
+        tp("起業", "新ビジネス・起業"), tp("旅", "不動産・地域・観光"), tp("流行", "消費・流行"),
+        tp("副業", "副業・稼ぎ方"), tp("会社", "経済・企業動向"),
+    ]
+    got = [t.headline for t in pick_for(pool, ("消費・流行", "副業・稼ぎ方"), 5)]
+    assert got[:2] == ["流行", "副業"] and len(got) == 5
+    default = [t.headline for t in pick_for(pool, (), 5)]
+    assert "起業" in default and len(default) == 5
+
+
+def test_send_groups_by_interest(monkeypatch):
+    from src import line_sender
+
+    posted = []
+    monkeypatch.setenv("LINE_USER_ID", "OWNER")
+    monkeypatch.setattr(line_sender, "remaining_quota", lambda: 200)
+    monkeypatch.setattr(line_sender, "fetch_subscribers", lambda: [
+        {"id": "A", "interests": ["投資・資産運用"]}, {"id": "B", "interests": ["投資・資産運用"]}, {"id": "C", "interests": []}])
+    monkeypatch.setattr(line_sender, "_post", lambda kind, body: posted.append((sorted(body["to"]), body["messages"][0]["text"])))
+    groups = line_sender.send(lambda i: [{"type": "text", "text": "|".join(i) or "標準"}], "subscribers")
+    assert sorted(posted) == [(["A", "B"], "投資・資産運用"), (["C", "OWNER"], "標準")]
+    assert set(groups) == {("投資・資産運用",), ()}
+
+
+def test_teaser_is_first_line():
+    from src.models import Topic
+
+    t = Topic(headline="見出し", hook="食費が下がる？来年4月に起きること", what="w", chance="c", keywords=["k"])
+    d = Digest(issue_date="2026/12/21", intro="i", topics=[t, t, t])
+    assert text.render(d)[0].split("\n")[0] == "🔥食費が下がる？来年4月に起きること｜ほか2本"
+
+
+def test_glossary_annotates_once():
+    from src.glossary import annotate
+
+    s = annotate("新NISAで投資。NISAは便利。インフレ（＝物価上昇）に強い")
+    assert s.count("（＝") == 2 and s.startswith("新NISA（＝")

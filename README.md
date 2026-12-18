@@ -25,6 +25,8 @@ main.py                 実行の入口
 config/sources.yaml     RSSソースの一覧（ここを編集してソースを増減）
 src/collector.py        RSS取得（タイムアウト10秒・1つ落ちても続行・直近7日）
 src/dedup.py            配信済みURLの管理（data/sent_urls.json）
+src/personalize.py      読む人の興味（アンケート）に合わせて候補8本から5本を選ぶ
+src/glossary.py         専門用語に（＝やさしい説明）を付ける
 src/rule_based.py       AIが使えないときの予備（キーワードで選定・決まった型で文章化）
 src/selector.py         AIによる採点・厳選（3〜5本、テーマ被りを除外）
 src/writer.py           AIによる文章化（見出し／そもそも何？／どこにチャンス？／注目ポイント）

@@ -32,8 +32,15 @@ const CONFIG = {
  */
 
 const SHEET_NAME = '名簿';
-const HEADER = ['順番', 'userId', '名前', '登録日時', '状態', '更新日時'];
-const COL = { order: 1, userId: 2, name: 3, followedAt: 4, status: 5, updatedAt: 6 };
+const HEADER = ['順番', 'userId', '名前', '登録日時', '状態', '更新日時', '年代', '性別', '興味'];
+const COL = { order: 1, userId: 2, name: 3, followedAt: 4, status: 5, updatedAt: 6, age: 7, gender: 8, interests: 9 };
+
+// ---- アンケート（友だち追加したときに、LINEのボタンで答えてもらう。返信は無料）----
+const AGES = ['10代', '20代', '30代', '40代', '50代', '60代以上'];
+const GENDERS = ['男性', '女性', '回答しない'];
+const THEMES = ['新ビジネス・起業', '副業・稼ぎ方', '投資・資産運用', '家計・制度・税金',
+  'テクノロジー・AI', '不動産・地域・観光', '消費・流行', '経済・企業動向'];
+const MAX_INTERESTS = 3;
 
 function prop_(key, fallback) {
   const v = PropertiesService.getScriptProperties().getProperty(key);
@@ -53,6 +60,8 @@ function sheet_() {
     sh = ss.insertSheet(SHEET_NAME);
     sh.appendRow(HEADER);
     sh.setFrozenRows(1);
+  } else if (sh.getRange(1, HEADER.length, 1, 1).getValues()[0][0] !== HEADER[HEADER.length - 1]) {
+    sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]); // 古い名簿に「年代・性別・興味」の列を足す
   }
   return sh;
 }
@@ -63,6 +72,7 @@ function rows_() {
   if (last < 2) return [];
   return sh.getRange(2, 1, last - 1, HEADER.length).getValues().map((r, i) => ({
     row: i + 2, order: r[0], userId: r[1], name: r[2], followedAt: r[3], status: r[4],
+    age: r[6] || '', gender: r[7] || '', interests: String(r[8] || '').split(',').filter(String),
   }));
 }
 
@@ -91,7 +101,8 @@ function doPost(e) {
 function doGet(e) {
   const token = e && e.parameter && e.parameter.token;
   if (!token || token !== prop_('SUBSCRIBERS_TOKEN', '')) return json_({ error: 'unauthorized' });
-  const active = rows_().filter(r => r.status === 'active').sort((a, b) => a.order - b.order).map(r => r.userId);
+  const active = rows_().filter(r => r.status === 'active').sort((a, b) => a.order - b.order)
+    .map(r => ({ id: r.userId, interests: r.interests }));
   const waitlist = rows_().filter(r => r.status === 'waitlist').length;
   const res = { active: active, waitlist: waitlist, max: maxSubscribers_() };
   if (e.parameter.want === 'gemini') res.gemini_api_key = prop_('GEMINI_API_KEY', '');
@@ -103,6 +114,70 @@ function handleEvent_(ev) {
   if (!userId) return;
   if (ev.type === 'follow') onFollow_(userId, ev.replyToken);
   if (ev.type === 'unfollow') onUnfollow_(userId);
+  if (ev.type === 'postback') onAnswer_(userId, ev.replyToken, ev.postback && ev.postback.data);
+  if (ev.type === 'message' && ev.message && ev.message.type === 'text' &&
+      /設定|アンケート|興味|カスタマイズ/.test(ev.message.text)) {
+    if (!rows_().find(r => r.userId === userId)) onFollow_(userId, null); // 名簿にいない人（昔からの友だち）も登録
+    replyMessages_(ev.replyToken, [{ type: 'text', text: '好みに合わせてニュースを選ぶための質問です（3問・10秒）📝' }, ageQuestion_()]);
+  }
+}
+
+// ---- アンケート ----
+function quick_(text, items) {
+  return {
+    type: 'text', text: text,
+    quickReply: { items: items.slice(0, 13).map(it => ({
+      type: 'action',
+      action: { type: 'postback', label: it.label.slice(0, 20), data: it.data, displayText: it.label },
+    })) },
+  };
+}
+function ageQuestion_() {
+  return quick_('Q1. 年代を教えてください', AGES.map(v => ({ label: v, data: 'q=age&v=' + v })));
+}
+function genderQuestion_() {
+  return quick_('Q2. 性別を教えてください', GENDERS.map(v => ({ label: v, data: 'q=gender&v=' + v })));
+}
+function interestQuestion_(chosen) {
+  const left = MAX_INTERESTS - chosen.length;
+  const text = chosen.length === 0
+    ? `Q3. 興味のある分野を選んでください（${MAX_INTERESTS}つまで）\n選んだ分野のニュースを優先してお届けします📰`
+    : `✓ ${chosen.join('、')}\nほかにもあれば選んでください（あと${left}つ）`;
+  const items = THEMES.filter(t => chosen.indexOf(t) === -1).map(t => ({ label: t, data: 'q=int&v=' + t }));
+  if (chosen.length > 0) items.unshift({ label: 'これで完了', data: 'q=done' });
+  return quick_(text, items);
+}
+function parse_(data) {
+  const o = {};
+  String(data || '').split('&').forEach(kv => { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); });
+  return o;
+}
+
+function onAnswer_(userId, replyToken, data) {
+  let me = rows_().find(r => r.userId === userId);
+  if (!me) { onFollow_(userId, null); me = rows_().find(r => r.userId === userId); }
+  if (!me) return;
+  const sh = sheet_();
+  const a = parse_(data);
+  if (a.q === 'age' && AGES.indexOf(a.v) !== -1) {
+    sh.getRange(me.row, COL.age).setValue(a.v);
+    sh.getRange(me.row, COL.interests).setValue(''); // 答え直しのときは興味も選び直し
+    replyMessages_(replyToken, [genderQuestion_()]);
+  } else if (a.q === 'gender' && GENDERS.indexOf(a.v) !== -1) {
+    sh.getRange(me.row, COL.gender).setValue(a.v);
+    replyMessages_(replyToken, [interestQuestion_([])]);
+  } else if (a.q === 'int' && THEMES.indexOf(a.v) !== -1) {
+    const chosen = me.interests.filter(t => THEMES.indexOf(t) !== -1);
+    if (chosen.indexOf(a.v) === -1 && chosen.length < MAX_INTERESTS) chosen.push(a.v);
+    sh.getRange(me.row, COL.interests).setValue(chosen.join(','));
+    replyMessages_(replyToken, [chosen.length >= MAX_INTERESTS ? doneMessage_(chosen) : interestQuestion_(chosen)]);
+  } else if (a.q === 'done') {
+    replyMessages_(replyToken, [doneMessage_(me.interests)]);
+  }
+  sh.getRange(me.row, COL.updatedAt).setValue(new Date());
+}
+function doneMessage_(chosen) {
+  return { type: 'text', text: `設定ありがとうございます🙌\n「${chosen.join('」「')}」のニュースを優先してお届けします。\n\n変えたいときは「設定」と送ってください。` };
 }
 
 function onFollow_(userId, replyToken) {
@@ -121,20 +196,26 @@ function onFollow_(userId, replyToken) {
   if (existing) {
     // ブロック解除などの再登録：並び順は最後尾にする
     order = Math.max(0, ...rows.map(r => Number(r.order) || 0)) + 1;
-    sh.getRange(existing.row, 1, 1, HEADER.length).setValues([[order, userId, profile.displayName || '', now, status, now]]);
+    sh.getRange(existing.row, 1, 1, HEADER.length).setValues([[order, userId, profile.displayName || '', now, status, now, '', '', '']]);
   } else {
     order = rows.length + 1;
-    sh.appendRow([order, userId, profile.displayName || '', now, status, now]);
+    sh.appendRow([order, userId, profile.displayName || '', now, status, now, '', '', '']);
   }
 
   if (status === 'active') {
-    reply_(replyToken, '友だち追加ありがとうございます！\n毎週月曜の朝7:30に「読まなくていい週刊 お金・トレンド新聞」をお届けします📰');
+    replyMessages_(replyToken, [
+      { type: 'text', text: '友だち追加ありがとうございます！\n毎週月曜の朝7:30に「読まなくていい週刊 お金・トレンド新聞」をお届けします📰\n\nあなたに合うニュースを選ぶため、3つだけ質問させてください（10秒で終わります）' },
+      ageQuestion_(),
+    ]);
     if (activeCount + 1 === max) {
       notify_('定員に達しました', `配信対象が定員の${max}人に達しました。\nこれ以降に友だち追加した人は「順番待ち」になり、配信されません（無料枠を超えないため）。`);
     }
   } else {
     const waitCount = rows.filter(r => r.status === 'waitlist').length + (existing && existing.status === 'waitlist' ? 0 : 1);
-    reply_(replyToken, `友だち追加ありがとうございます！\nただいま配信の定員（${max}名）に達しているため、順番待ちとして登録しました。\n空きが出しだい、順番に配信を始めます🙏`);
+    replyMessages_(replyToken, [
+      { type: 'text', text: `友だち追加ありがとうございます！\nただいま配信の定員（${max}名）に達しているため、順番待ちとして登録しました。\n空きが出しだい、順番に配信を始めます🙏\n\n配信が始まったときのために、3つだけ質問させてください` },
+      ageQuestion_(),
+    ]);
     notify_('順番待ちが出ました',
       `${profile.displayName || '（名前なし）'} さんが友だち追加しましたが、定員${max}人を超えているため配信していません。\n現在の順番待ち：${waitCount}人`);
   }
@@ -166,13 +247,13 @@ function lineGet_(path) {
   return res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null;
 }
 
-function reply_(replyToken, text) {
+function replyMessages_(replyToken, messages) {
   if (!replyToken) return;
   UrlFetchApp.fetch('https://api.line.me/v2/bot/message/reply', {
     method: 'post',
     contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + prop_('LINE_CHANNEL_ACCESS_TOKEN', '') },
-    payload: JSON.stringify({ replyToken: replyToken, messages: [{ type: 'text', text: text }] }),
+    payload: JSON.stringify({ replyToken: replyToken, messages: messages.slice(0, 5) }),
     muteHttpExceptions: true,
   });
 }
