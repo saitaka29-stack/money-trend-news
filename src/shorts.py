@@ -305,7 +305,7 @@ def _duration(wav: Path) -> float:
 def _silences(wav: Path) -> list[tuple[float, float]]:
     """音声の中の「間（無音）」の位置を返す。"""
     r = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-i", str(wav), "-af", "silencedetect=n=-40dB:d=0.25", "-f", "null", "-"],
+        ["ffmpeg", "-hide_banner", "-i", str(wav), "-af", "silencedetect=n=-40dB:d=0.15", "-f", "null", "-"],
         capture_output=True, text=True, check=True,
     )
     starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r.stderr)]
@@ -316,21 +316,63 @@ def _silences(wav: Path) -> list[tuple[float, float]]:
 def split_points(texts: list[str], total: float, silences: list[tuple[float, float]]) -> list[float]:
     """まとめて読んだ音声を、場面ごとに切る位置（秒）を決める。
 
-    文字数から「だいたいこのあたりで次の場面」という位置を出し、その近くで一番長い間を選ぶ。
+    音声の中の「間」から場面の数-1個を選ぶ。選び方は、どの場面も話す速さ（文字数÷秒）が
+    そろうように全体でいちばん自然な組み合わせ（動的計画法）。文の途中の短い間は選ばれにくい。
+    間が足りないときは、文字数から割り出した位置も候補に入れる。
     """
-    counts = [len(t) for t in texts]
-    cuts: list[float] = []
+    import math
+
+    k = len(texts) - 1
+    if k <= 0:
+        return []
+    counts = [max(1, len(t)) for t in texts]
+    per_char = total / sum(counts)
+    # 候補：(位置, 間の長さ)。文字数から割り出した位置も「間0秒」の候補として足す
+    cands = [((a + b) / 2, b - a) for a, b in silences if 0.3 < (a + b) / 2 < total - 0.3]
     acc = 0
     for n in counts[:-1]:
         acc += n
-        guess = total * acc / sum(counts)
-        # 場面が多いほど、探す範囲を狭くする（となりの場面の間を拾わないように）
-        window = max(1.0, min(total * 0.15, 0.6 * total / len(counts)))
-        low = cuts[-1] + 0.5 if cuts else 0.0
-        near = [((e - s) - 0.1 * abs((s + e) / 2 - guess), (s + e) / 2) for s, e in silences
-                if abs((s + e) / 2 - guess) <= window and (s + e) / 2 > low]
-        cuts.append(max(near)[1] if near else max(guess, low))
-    return cuts
+        cands.append((acc * per_char, 0.0))
+    cands.sort()
+    pos = [0.0] + [c[0] for c in cands] + [total]
+    gap = [0.0] + [c[1] for c in cands] + [0.0]
+    m = len(pos)
+
+    def seg_cost(i: int, j: int, n: int) -> float:
+        dur = pos[j] - pos[i]
+        if dur <= 0.2:
+            return math.inf
+        return math.log(dur / (counts[n] * per_char)) ** 2
+
+    def bonus(j: int) -> float:  # 長い間ほど場面の区切りらしい。間のない候補は少し損
+        return -0.8 * min(gap[j], 1.0) if gap[j] > 0 else 0.25
+
+    inf = math.inf
+    # best[n][j]：n番目の場面までを、候補 j で区切ったときの最小コスト
+    best = [[inf] * m for _ in range(k + 1)]
+    back = [[-1] * m for _ in range(k + 1)]
+    best[0][0] = 0.0
+    for n in range(k):
+        for i in range(m):
+            if best[n][i] == inf:
+                continue
+            for j in range(i + 1, m - 1):
+                c = best[n][i] + seg_cost(i, j, n) + bonus(j)
+                if c < best[n + 1][j]:
+                    best[n + 1][j], back[n + 1][j] = c, i
+    end, end_cost = -1, inf
+    for j in range(m - 1):
+        if best[k][j] < inf:
+            c = best[k][j] + seg_cost(j, m - 1, k)
+            if c < end_cost:
+                end, end_cost = j, c
+    if end < 0:  # 念のため：文字数どおりに切る
+        return [c[0] for c in cands if c[1] == 0.0][:k]
+    cuts, j = [], end
+    for n in range(k, 0, -1):
+        cuts.append(pos[j])
+        j = back[n][j]
+    return sorted(cuts)
 
 
 def voice_for_topic(texts: list[str], tmp: Path, cache_dir: Path) -> list[Path] | None:

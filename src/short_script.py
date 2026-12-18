@@ -158,4 +158,5 @@ def beats(s: ShortScript) -> list[Beat]:
 
 def narration(b: Beat) -> str:
     """読み上げ用の文（丸数字は読みやすく直す）。"""
-    return b.text.replace("①", "ひとつ目、").replace("②", "ふたつ目、").replace("③", "みっつ目、")
+    text = b.text.replace("①", "ひとつ目、").replace("②", "ふたつ目、").replace("③", "みっつ目、")
+    return text.replace("×", "かける").replace("✕", "かける")  # 「×」は読み上げで崩れるので言い換える
