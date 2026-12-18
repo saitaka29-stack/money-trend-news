@@ -62,9 +62,11 @@ def main() -> int:
 
     # F2 厳選 → F3 文章化
     max_n = int(os.getenv("MAX_TOPICS", "5"))
+    # 興味に合わせて選び分けられるよう、候補は多めに用意する（そこから1人5本）
+    pool_n = max(max_n, int(os.getenv("POOL_SIZE", "8")))
     # AIが使えなくても配信を止めない：失敗した段階だけキーワード方式の予備で作る
     try:
-        chosen = selector.select(fresh, 3, max_n)
+        chosen = selector.select(fresh, 3, pool_n)
         if len(chosen) < 3:
             raise RuntimeError(f"AIが選んだ記事が足りません（{len(chosen)}件）")
     except Exception as exc:

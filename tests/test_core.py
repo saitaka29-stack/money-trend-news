@@ -441,3 +441,26 @@ def test_glossary_annotates_once():
 
     s = annotate("新NISAで投資。NISAは便利。インフレ（＝物価上昇）に強い")
     assert s.count("（＝") == 2 and s.startswith("新NISA（＝")
+
+
+def test_mindset_rendered_and_rule_based_fills_it():
+    from src.formatter.text import render_topic
+    from src.models import Topic
+    t = Topic(headline="h", what="w", chance="c", keywords=["k"], mindset="誰が得するか考えよう")
+    assert "🧠 ここから学ぶ考え方\n誰が得するか考えよう" in render_topic(0, t)
+    assert "🧠" not in render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"]))
+    from pathlib import Path
+    from src import rule_based
+    from src.collector import load_fixture
+    d = rule_based.write(rule_based.select(load_fixture(Path("tests/fixtures/sample_articles.json"))))
+    assert all(t.mindset for t in d.topics)
+
+
+def test_main_falls_back_without_ai(tmp_path):
+    """AIが全部使えなくても、キーワード方式で最後まで作れる（予備の道が壊れていないか）"""
+    import os, subprocess, sys
+    env = {**os.environ, "LLM_PROVIDER": "none"}
+    r = subprocess.run([sys.executable, "main.py", "--dry-run", "--fixture", "tests/fixtures/sample_articles.json"],
+                       capture_output=True, text=True, env=env, timeout=120)
+    assert r.returncode == 0, r.stderr[-800:]
+    assert "🧠 ここから学ぶ考え方" in r.stdout

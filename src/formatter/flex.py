@@ -21,6 +21,7 @@ def _bubble(t: Topic) -> dict:
                 text("🤔 そもそも何？", weight="bold"), text(t.what),
                 text("💰 どこにチャンス？", weight="bold"), text(t.chance),
                 text("👀 " + " / ".join(f"#{k}" for k in t.keywords), color="#888888"),
+                *([text("🧠 ここから学ぶ考え方", weight="bold"), text(t.mindset)] if t.mindset else []),
             ],
         },
         "footer": {

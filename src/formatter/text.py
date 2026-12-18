@@ -21,6 +21,7 @@ def render_topic(i: int, t) -> str:
             "",
             f"👀 注目ポイント\n{kw}",
             "",
+            *([f"🧠 ここから学ぶ考え方\n{t.mindset}", ""] if t.mindset else []),
             f"🔗 {t.source}\n{t.url}",
         ]
     )

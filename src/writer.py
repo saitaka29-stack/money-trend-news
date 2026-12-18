@@ -16,6 +16,7 @@ def from_article(a: Article, **fields) -> Topic:
     used: set[str] = set()
     fields["what"] = annotate(fields.get("what", ""), used)
     fields["chance"] = annotate(fields.get("chance", ""), used)
+    fields["mindset"] = annotate(fields.get("mindset", ""), used)
     return Topic(**fields, url=a.url, source=a.source, category=a.category, theme=a.theme, ai=is_ai(a))
 
 JST = timezone(timedelta(hours=9))
@@ -35,6 +36,11 @@ PROMPT = """次の記事それぞれについて、LINEで読む「週刊お金�
 - what: ① そもそも何？ 専門用語を使わずに1〜2文（60文字以内）
 - chance: ② どこにチャンス/お金がある？ 投資・副業・ビジネス・流行の目線で1〜2文（70文字以内）
 - keywords: ③ 注目キーワード/次に見るポイント。関連する企業・市場・行動のヒントを2〜3個（各15文字以内）
+- mindset: ④ このニュースから身につけたい「考え方のクセ」を1〜2文（70文字以内）。
+  ニュースの感想ではなく、ほかの場面でも使える物の見方にする。例：
+  「値上げのニュースを見たら『誰が損して誰が得するか』を両方考えてみよう」
+  「大企業がお金を出した分野は、数年後に身近になる前ぶれ。小さく試せることを探そう」
+  説教くさい言い方（〜すべき、〜しなさい）は避け、「〜してみよう」「〜がコツ」の口調で
 
 専門用語のルール（とても大事）:
 - 専門用語・カタカナ語・英語の略語は、できるだけ使わずに普通の言葉で言いかえる
@@ -62,6 +68,7 @@ class _WrittenTopic(BaseModel):
     what: str
     chance: str
     keywords: list[str]
+    mindset: str
 
 
 class _Written(BaseModel):
