@@ -28,7 +28,7 @@ from pathlib import Path
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
-from . import bgm, mascot
+from . import bgm, character
 from .short_script import SECTION_LABEL, Beat, ShortScript, beats, narration
 from .short_script import generate as generate_script
 from .models import Digest, Topic
@@ -36,6 +36,8 @@ from .models import Digest, Topic
 log = logging.getLogger(__name__)
 
 W, H = 1080, 1920
+CHARACTER_HEIGHT = 380  # キャラクターの高さ（ショートの下の文字に隠れない位置に置く）
+CHARACTER_BOTTOM = 1600
 BGM_DIR = Path(__file__).parent.parent / "assets/bgm"  # ここに置いた曲をBGMに使う（無ければ自動で作る）
 FPS = 30
 # ショートの画面下（タイトル・ボタン）と右側（いいね等）に隠れない範囲に文字を置く
@@ -224,7 +226,7 @@ def render_beat(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: 
             y += 40
             detail = clean(script.points[b.point_index].detail)
             if detail:
-                font, lines = _fit(detail, width, 3, [66, 60, 54])
+                font, lines = _fit(detail, width, 3, [62, 56, 50])
                 for line in lines:
                     _rich_line(d, MARGIN_X, y, line, font, WHITE)
                     y += int(font.size * 1.4)
@@ -246,11 +248,12 @@ def render_beat(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: 
             for line in lines:
                 _rich_line(d, MARGIN_X, y, line, font, WHITE)
                 y += int(font.size * 1.42)
-    # マスコット（表情は場面ごとに変わる）と出典
-    m = mascot.draw(b.face, 300)
-    img.paste(m, (MARGIN_X - 40, 1230), m)
+    # キャラクター（場面ごとにポーズが変わる）と出典
+    topic_text = " ".join([t.headline, t.what, t.chance, *t.keywords])
+    m = character.draw(character.pose_for(b.section, b.face, topic_text), CHARACTER_HEIGHT, face=b.face)
+    img.paste(m, (MARGIN_X - 40, CHARACTER_BOTTOM - m.height), m)
     if t.source:
-        d.text((MARGIN_X + 290, 1460), f"出典：{clean(t.source)}", font=_font(34), fill=GRAY)
+        d.text((MARGIN_X - 40 + m.width + 20, CHARACTER_BOTTOM - 60), f"出典：{clean(t.source)}", font=_font(34), fill=GRAY)
     return img
 
 
