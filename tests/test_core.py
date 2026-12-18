@@ -472,3 +472,36 @@ def test_insight_rendered_before_chance_and_hidden_when_empty():
     out = render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"], insight="人手不足が背景。広がりそう"))
     assert out.index("🔍 考察") < out.index("💰 どこにチャンス")
     assert "🔍" not in render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"]))
+
+
+def test_busy_gemini_waits_and_retries_another_round(monkeypatch):
+    from pydantic import BaseModel
+    from src import llm_client
+
+    class S(BaseModel):
+        x: int
+
+    calls = []
+
+    def fake(provider, model, prompt, schema, system, retries):
+        calls.append(model)
+        if len(calls) <= 2:  # 1巡目は2モデルとも混雑
+            raise llm_client.TemporaryError("一時的なエラー 503: overloaded")
+        return S(x=1)
+
+    monkeypatch.setattr(llm_client, "_with_retry", fake)
+    monkeypatch.setattr(llm_client.time, "sleep", lambda s: None)
+    assert llm_client._generate_with("gemini", "p", S, "", 0, False).x == 1
+    assert len(calls) == 3
+
+    calls.clear()
+
+    def bad_key(*a):
+        calls.append(1)
+        raise RuntimeError("HTTP 400: API key not valid")
+
+    monkeypatch.setattr(llm_client, "_with_retry", bad_key)
+    import pytest
+    with pytest.raises(RuntimeError):
+        llm_client._generate_with("gemini", "p", S, "", 0, False)
+    assert len(calls) == 2  # 待っても直らないエラーはもう一巡しない
