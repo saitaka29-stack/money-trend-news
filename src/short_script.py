@@ -20,7 +20,9 @@ from .models import Topic
 log = logging.getLogger(__name__)
 
 SYSTEM = """あなたは、最新ビジネスニュースを「どこにチャンスがあるか」の目線で解説するYouTubeショートの台本作家です。
-話し方は、友だちに話すような明るい標準語（〜だよ、〜なんだ、〜かも）。関西弁や特定の人の決まり文句は使わない。
+語り手は、このチャンネルのキャラクターの「三毛の子猫」。明るくかわいい猫の話し方で、文末に「にゃ」「にゃー」をつける
+（例：〜なんだにゃ。〜かもにゃ！〜してみるにゃ。〜だにゃー）。ほとんどの文の終わりを猫らしくするが、
+「〜にゃにゃ」のように重ねすぎない。関西弁や特定の人の決まり文句は使わない。
 1文は短く（字幕1枚に収まる長さ）、テンポよく、視聴者に語りかけます。"""
 
 PROMPT = """次のニュースから、YouTubeショート（50〜70秒）の台本を作ってください。
@@ -34,7 +36,7 @@ PROMPT = """次のニュースから、YouTubeショート（50〜70秒）の台
 キーワード：{keywords}
 
 ルール：
-- 各項目は字幕1枚ぶん（30文字以内）の文にする。体言止めや短い文でテンポよく
+- 各項目は字幕1枚ぶん（30文字以内）の文にする。体言止めや短い文でテンポよく。文末は猫の話し方（〜にゃ）にする
 - hook：最初の一言。問いかけか意外な事実で指を止める（22文字以内）
 - news：何が起きたかを2文。1文目は「{source}によると」など出典から始める
 - why：なぜ今これが起きているのか、背景を1〜2文
@@ -88,7 +90,7 @@ SECTION_LABEL = {
 }
 FACE = {"hook": "surprised", "news": "normal", "why": "normal", "points": "happy",
         "you": "serious", "action": "happy", "closing": "wink", "cta": "happy"}
-CTA = "こんなニュースを毎週5本、LINEで無料配信中。概要欄からどうぞ！"
+CTA = "こんなニュースを毎週5本、LINEで無料配信中だにゃ。概要欄から友だち追加してにゃー！"
 
 
 def generate(t: Topic, summary: str = "") -> ShortScript:
@@ -123,13 +125,17 @@ def fallback(t: Topic) -> ShortScript:
         tag="最新ニュース",
         video_title=_strip(t.headline),
         hook=_strip(t.headline),
-        news=[f"{t.source}のニュースだよ。" if t.source else "今週のニュースだよ。", t.what],
+        news=[f"{t.source}のニュースだにゃ。" if t.source else "今週のニュースだにゃ。", t.what],
         why=[],
         points=[Point(label=k.lstrip("#"), detail="") for k in kws],
         you=[t.chance],
-        action=f"気になったら「{kws[0].lstrip('#')}」で検索してみよう。",
-        closing="チャンスは情報から！",
+        action=f"気になったら「{kws[0].lstrip('#')}」で検索してみるにゃ。",
+        closing="チャンスは情報から、だにゃ！",
     )
+
+
+def label_text(label: str) -> str:
+    return re.sub(r"(にゃ[ー〜]*|[。！!、])+$", "", label.strip())
 
 
 def beats(s: ShortScript) -> list[Beat]:
@@ -137,6 +143,8 @@ def beats(s: ShortScript) -> list[Beat]:
     out = [Beat("hook", s.hook, FACE["hook"])]
     out += [Beat("news", x, FACE["news"]) for x in s.news if x]
     out += [Beat("why", x, FACE["why"]) for x in s.why if x]
+    for p in s.points[:3]:  # 見出しは短いラベルなので、語尾の「にゃ」は付けない
+        p.label = label_text(p.label)
     for i, p in enumerate(s.points[:3]):
         text = f"{'①②③'[i]}{p.label}。{p.detail}" if p.detail else f"{'①②③'[i]}{p.label}。"
         out.append(Beat("points", text, FACE["points"], i))
@@ -149,7 +157,7 @@ def beats(s: ShortScript) -> list[Beat]:
     for b in out:
         prev = merged[-1] if merged else None
         if prev and prev.section == b.section and b.section != "points" and (
-                len(prev.text) < 12 or prev.text.endswith(("によると、", "によると"))):
+                len(prev.text) < 12 or prev.text.endswith(("によると、", "によると", "、", ","))):
             merged[-1].text += b.text
         else:
             merged.append(b)

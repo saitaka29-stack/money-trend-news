@@ -22,6 +22,7 @@ import subprocess
 import tempfile
 import time
 import wave
+from functools import lru_cache
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -62,8 +63,14 @@ LINE_GREEN = (6, 199, 85)
 CATEGORY_LABEL = {"new_business": "新ビジネス", "money": "お金", "opportunity": "チャンス"}
 
 TTS_MODEL = "gemini-2.5-flash-preview-tts"
-TTS_VOICE = "Kore"
-TTS_STYLE = "明るく、少し早口でテンポよく、友だちに話しかけるように読み上げてください。段落の間は0.7秒ほど間をあけてください：\n"
+TTS_VOICE = "Leda"  # 若々しい声（キャラクターの子猫に合わせる）
+TTS_STYLE = ("あなたは三毛の子猫のキャラクターです。かわいく高めの明るい声で、元気にテンポよく、"
+             "視聴者に話しかけるように読み上げてください。語尾の「にゃ」「にゃー」は甘えるようにかわいく。"
+             "段落の間は0.7秒ほど間をあけてください：\n")
+# 400エラーになったときに使う、単純な指示（「読み上げて」だけを伝える）
+TTS_STYLE_SIMPLE = "次の文章を、かわいく明るい子猫のキャラクターの声で、そのまま読み上げてください：\n"
+# 声の高さ（1.0＝そのまま。大きいほど高い声）。読み上げ音声を作り直さずに、あとから何度でも変えられる
+VOICE_PITCH = 1.12
 
 # 行頭に来てはいけない文字（禁則）
 NO_LINE_START = set("、。，．！？!?）」』】ーぁぃぅぇぉっゃゅょァィゥェォッャュョ…・：:")
@@ -262,17 +269,24 @@ class QuotaExhausted(RuntimeError):
 
 
 def tts(text: str, out: Path, retries: int = 7) -> bool:
-    """Geminiで読み上げ音声（wav）を作る。作れなければ False。"""
+    """Geminiで読み上げ音声（wav）を作る。作れなければ False。
+
+    読み上げモデルは、指示文によっては「文章で返事しようとして」400エラーになることがある。
+    そのときは、より単純な「読み上げてください」の指示に切り替えて、2回までだけやり直す（無料枠を無駄にしない）。
+    """
     key = os.getenv("GEMINI_API_KEY", "")
-    body = {
-        "contents": [{"parts": [{"text": TTS_STYLE + text}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": os.getenv("TTS_VOICE", TTS_VOICE)}}},
-        },
-    }
+    voice = os.getenv("TTS_VOICE", TTS_VOICE)
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{TTS_MODEL}:generateContent"
+    style = TTS_STYLE
+    bad_requests = 0
     for attempt in range(retries):
+        body = {
+            "contents": [{"parts": [{"text": style + text}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
+            },
+        }
         try:
             r = requests.post(url, json=body, headers={"x-goog-api-key": key or "none"}, timeout=180)
             if r.status_code == 429 and "PerDay" in r.text:
@@ -281,6 +295,14 @@ def tts(text: str, out: Path, retries: int = 7) -> bool:
                 wait = min(60, 20 * (attempt + 1))  # 無料枠は1分あたりの回数にも上限がある
                 log.info("音声合成が混んでいます（%s）。%d秒待って再試行", r.status_code, wait)
                 time.sleep(wait)
+                continue
+            if r.status_code == 400:
+                bad_requests += 1
+                log.warning("音声合成が断られました（400）: %s", r.text[:300].replace("\n", " "))
+                if bad_requests > 2:
+                    return False
+                style = TTS_STYLE_SIMPLE
+                time.sleep(5)
                 continue
             r.raise_for_status()
             data = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
@@ -303,6 +325,17 @@ def tts(text: str, out: Path, retries: int = 7) -> bool:
 def _duration(wav: Path) -> float:
     with wave.open(str(wav)) as w:
         return w.getnframes() / w.getframerate()
+
+
+@lru_cache(maxsize=1)
+def _has_rubberband() -> bool:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True)
+    return " rubberband " in r.stdout
+
+
+def _sample_rate(wav: Path) -> int:
+    with wave.open(str(wav)) as w:
+        return w.getframerate()
 
 
 def _silences(wav: Path) -> list[tuple[float, float]]:
@@ -384,7 +417,7 @@ def voice_for_topic(texts: list[str], tmp: Path, cache_dir: Path) -> list[Path] 
     無料枠は1日10回なので、1本の動画で1回しか使わない。作った音声は保存して、作り直しでは使い回す。
     """
     joined = "\n\n".join(texts)
-    key = hashlib.sha1(f"{TTS_MODEL}|{os.getenv('TTS_VOICE', TTS_VOICE)}|{joined}".encode()).hexdigest()[:16]
+    key = hashlib.sha1(f"{TTS_MODEL}|{os.getenv('TTS_VOICE', TTS_VOICE)}|{TTS_STYLE}|{joined}".encode()).hexdigest()[:16]
     cache_dir.mkdir(parents=True, exist_ok=True)
     full = cache_dir / f"{key}.wav"
     if not full.exists():
@@ -401,11 +434,20 @@ def voice_for_topic(texts: list[str], tmp: Path, cache_dir: Path) -> list[Path] 
     total = _duration(full)
     bounds = [0.0, *split_points(texts, total, _silences(full)), total]
     wavs = []
+    pitch = float(os.getenv("VOICE_PITCH", VOICE_PITCH))
+    rate = _sample_rate(full)
+    # 声を高くする（速さは変えない）。rubberband なら声の質感を保ったまま高くでき、こもりや機械っぽさが出にくい
+    if abs(pitch - 1) <= 0.001:
+        shift = ""
+    elif _has_rubberband():
+        shift = f",rubberband=pitch={pitch}:pitchq=quality:formant=preserved:transients=smooth"
+    else:
+        shift = f",asetrate={rate * pitch:.0f},aresample={rate},atempo={1 / pitch:.5f}"
     for i in range(len(texts)):
         part = tmp / f"s{i}.wav"
         trim = f"atrim={bounds[i]:.3f}:{bounds[i + 1]:.3f},asetpts=PTS-STARTPTS," \
                "silenceremove=start_periods=1:start_threshold=-45dB,areverse," \
-               "silenceremove=start_periods=1:start_threshold=-45dB,areverse"
+               "silenceremove=start_periods=1:start_threshold=-45dB,areverse" + shift
         _ffmpeg("-i", str(full), "-af", trim, str(part))
         wavs.append(part)
     return wavs
