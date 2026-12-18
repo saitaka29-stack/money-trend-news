@@ -9,11 +9,13 @@
 
 BGMは assets/bgm/ に曲を置けばそれを使い、無ければオリジナル曲を自動で作る。
 
-できあがるもの：output/shorts/日付_番号.mp4 と、YouTubeに貼るタイトル・概要欄（_概要欄.txt）
+できあがるもの：output/shorts/日付_番号.mp4、YouTubeに貼るタイトル・概要欄（_概要欄.txt）、台本（_台本.json）
+台本は保存され、作り直しでは同じ台本を使う。台本を変えたいときは _台本.json を直すか消してから実行する。
 """
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import re
 import sys
@@ -88,7 +90,10 @@ def main() -> int:
         print("トピックが見つかりませんでした。", file=sys.stderr)
         return 1
 
-    shorts = make_shorts(digest, args.out, voice=not args.no_voice, only=args.only, music=not args.no_bgm)
+    sources = ROOT / "output/sources.json"  # 記事の要約（台本の材料）
+    summaries = json.loads(sources.read_text(encoding="utf-8")) if sources.exists() else {}
+    shorts = make_shorts(digest, args.out, voice=not args.no_voice, only=args.only, music=not args.no_bgm,
+                         summaries=summaries)
     print("\nできあがり 🎬")
     for s in shorts:
         print(f"  {s.video}\n  {s.description}")

@@ -34,6 +34,8 @@ src/formatter/flex.py   LINE Flex Message（カルーセル）
 src/line_sender.py      LINE送信（push / subscribers / broadcast。送信前に今月の残り通数を確認）
 make_shorts.py          YouTubeショート動画を作る入口
 src/shorts.py           ショート動画の画面・読み上げ・動画化
+src/short_script.py     ショート動画の台本（AIで作成・場面ごとの字幕に分ける）
+src/mascot.py           オリジナルキャラ「ヨマナイくん」（プログラムで描画）
 src/bgm.py              BGM（オリジナル曲の自動作成・assets/bgm/ の曲の選択）
 gas/Code.gs             友だち名簿・定員管理・通知（Google Apps Script。無料）
 .github/workflows/weekly.yml  毎週月曜 7:30 JST に自動実行
@@ -100,7 +102,11 @@ Flex Message（スワイプできるカード）で送りたいときは `--form
 
 ## YouTubeショート動画を作る（集客用）
 
-その週の5本を、**1本＝1つのショート動画（縦型・30秒前後・AIの読み上げつき）** にします。顔出し・声出しは不要です。
+その週の5本を、**1本＝1つのショート動画（縦型・50秒前後・AIの読み上げつき）** にします。顔出し・声出しは不要です。
+
+- 流れ：つかみ（問いかけ）→ ニュース（出典つき）→ なぜ今？ → ここにチャンス3つ → あなたにも関係ある？ → 今日からできること → 締め → LINE案内
+- 字幕は1文ずつ大きく切り替わり、数字は黄色で強調。上部にタイトル帯、左下にオリジナルキャラ「ヨマナイくん」（場面ごとに表情が変わる）
+- 台本はAIが「最新ビジネスニュースのどこにチャンスがあるか」の目線で書き、`_台本.json` に保存（直してから作り直すこともできます）
 
 ```bash
 python main.py --dry-run     # 今週の配信内容を作る（output/digest.json に保存）

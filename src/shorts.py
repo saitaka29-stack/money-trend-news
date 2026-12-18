@@ -28,7 +28,9 @@ from pathlib import Path
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
-from . import bgm
+from . import bgm, mascot
+from .short_script import SECTION_LABEL, Beat, ShortScript, beats, narration
+from .short_script import generate as generate_script
 from .models import Digest, Topic
 
 log = logging.getLogger(__name__)
@@ -59,7 +61,7 @@ CATEGORY_LABEL = {"new_business": "新ビジネス", "money": "お金", "opportu
 
 TTS_MODEL = "gemini-2.5-flash-preview-tts"
 TTS_VOICE = "Kore"
-TTS_STYLE = "明るく、テンポよく、ニュース解説の口調で読み上げてください。段落の間は1秒ほど間をあけてください：\n"
+TTS_STYLE = "明るく、少し早口でテンポよく、友だちに話しかけるように読み上げてください。段落の間は0.7秒ほど間をあけてください：\n"
 
 # 行頭に来てはいけない文字（禁則）
 NO_LINE_START = set("、。，．！？!?）」』】ーぁぃぅぇぉっゃゅょァィゥェォッャュョ…・：:")
@@ -150,71 +152,106 @@ def _lines(d: ImageDraw.ImageDraw, x: int, y: int, lines: list[str], font, fill,
     return y
 
 
-def render_slides(t: Topic, issue_date: str) -> list[Image.Image]:
-    """1トピック分の4枚の画面を作る。"""
+NUM_RE = re.compile(r"[0-9０-９][0-9０-９.,，．]*\s*(?:[%％倍万億兆円人社件年月日時間歳本台]+)?")
+RED = (230, 60, 80)
+DIM = (120, 140, 175)
+
+
+def _rich_line(d: ImageDraw.ImageDraw, x: int, y: int, line: str, font, fill, accent=YELLOW, stroke=(10, 18, 36)) -> None:
+    """1行を描く。数字（金額・％など）だけ色を変えて目立たせる。"""
+    pos = 0
+    for m in NUM_RE.finditer(line):
+        if m.start() > pos:
+            seg = line[pos:m.start()]
+            d.text((x, y), seg, font=font, fill=fill, stroke_width=6, stroke_fill=stroke)
+            x += int(font.getlength(seg))
+        seg = m.group()
+        d.text((x, y), seg, font=font, fill=accent, stroke_width=6, stroke_fill=stroke)
+        x += int(font.getlength(seg))
+        pos = m.end()
+    if pos < len(line):
+        d.text((x, y), line[pos:], font=font, fill=fill, stroke_width=6, stroke_fill=stroke)
+
+
+def _title_band(d: ImageDraw.ImageDraw, script: ShortScript, issue_date: str) -> None:
+    """画面上部に固定するタイトル帯。"""
+    d.text((MARGIN_X, 120), f"読まなくていい週刊 お金・トレンド新聞  {issue_date}号", font=_font(34), fill=GRAY)
+    d.rounded_rectangle([MARGIN_X - 30, 180, W - MARGIN_X + 30, 420], radius=28, fill=YELLOW)
+    tag = f"【{clean(script.tag)}】"
+    f_tag = _font(52)
+    d.text((MARGIN_X, 205), tag, font=f_tag, fill=RED, stroke_width=1, stroke_fill=RED)
+    font, lines = _fit(clean(script.video_title), W - 2 * MARGIN_X - 30, 2, [64, 58, 52, 46])
+    y = 275 if len(lines) == 1 else 268
+    for line in lines:
+        d.text((MARGIN_X, y), line, font=font, fill=(15, 20, 35), stroke_width=1, stroke_fill=(15, 20, 35))
+        y += int(font.size * 1.25)
+
+
+def render_beat(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: int, total: int) -> Image.Image:
+    """字幕1枚ぶんの画面を作る。"""
+    img, d = _canvas()
+    _title_band(d, script, issue_date)
+    # 進み具合のバー
+    d.rounded_rectangle([MARGIN_X - 30, 445, W - MARGIN_X + 30, 457], radius=6, fill=(50, 70, 110))
+    d.rounded_rectangle([MARGIN_X - 30, 445, MARGIN_X - 30 + int((W - 2 * MARGIN_X + 60) * (index + 1) / total), 457],
+                        radius=6, fill=YELLOW)
     width = TEXT_RIGHT - MARGIN_X
-    slides = []
-
-    # ① つかみ：見出し
-    img, d = _canvas()
-    _header(d, issue_date, 0, 4)
-    y = _pill(d, MARGIN_X, 640, f"今週の{CATEGORY_LABEL.get(t.category, 'ニュース')}ニュース", YELLOW)
-    font, lines = _fit(clean(t.headline), width, 4, [120, 108, 96, 84])
-    _lines(d, MARGIN_X, y + 70, lines, font, WHITE, gap=1.38, highlight=(200, 60, 90))
-    slides.append(img)
-
-    # ② そもそも何？ / ③ どこにチャンス？
-    for step, (label, color, body) in enumerate(
-        [("そもそも何？", SKY, t.what), ("どこにチャンス？", GREEN, t.chance)], start=1
-    ):
-        img, d = _canvas()
-        _header(d, issue_date, step, 4)
-        f_head, head_lines = _fit(clean(t.headline), width, 2, [52, 46, 40])
-        y = _lines(d, MARGIN_X, 520, head_lines, f_head, GRAY, gap=1.3)
-        y = _pill(d, MARGIN_X, y + 40, label, color, size=64)
-        font, lines = _fit(clean(body), width, 7, [84, 76, 68, 60])
-        _lines(d, MARGIN_X, y + 70, lines, font, WHITE, gap=1.5)
-        slides.append(img)
-
-    # ④ まとめ：キーワード＋LINE案内
-    img, d = _canvas()
-    _header(d, issue_date, 3, 4)
-    y = _pill(d, MARGIN_X, 480, "注目キーワード", YELLOW, size=50)
-    y += 40
-    f_kw = _font(60)
-    for kw in t.keywords[:3]:
-        d.text((MARGIN_X, y), f"# {clean(kw).lstrip('#')}", font=f_kw, fill=WHITE, stroke_width=1, stroke_fill=WHITE)
-        y += 90
-    # LINEの案内カード
-    y += 50
-    d.rounded_rectangle([MARGIN_X - 20, y, TEXT_RIGHT + 40, y + 420], radius=36, fill=LINE_GREEN)
-    f1, f2 = _font(58), _font(46)
-    d.text((MARGIN_X + 20, y + 45), "こんな話題を毎週5本", font=f1, fill=WHITE, stroke_width=2, stroke_fill=WHITE)
-    d.text((MARGIN_X + 20, y + 125), "LINEで無料配信中", font=f1, fill=WHITE, stroke_width=2, stroke_fill=WHITE)
-    d.text((MARGIN_X + 20, y + 215), "毎週月曜の朝・1分で読める", font=f2, fill=(230, 255, 240))
-    d.text((MARGIN_X + 20, y + 300), "▼ 概要欄から友だち追加", font=f2, fill=YELLOW, stroke_width=1, stroke_fill=YELLOW)
-    y += 470
-    f_s = _font(36)
+    y = 530
+    if b.section == "cta":
+        y = 560
+        d.rounded_rectangle([MARGIN_X - 20, y, W - MARGIN_X + 20, y + 470], radius=36, fill=LINE_GREEN)
+        f1, f2 = _font(66), _font(48)
+        d.text((MARGIN_X + 25, y + 50), "最新ビジネスニュースを", font=f1, fill=WHITE, stroke_width=2, stroke_fill=WHITE)
+        d.text((MARGIN_X + 25, y + 140), "毎週5本 LINEで無料配信", font=f1, fill=WHITE, stroke_width=2, stroke_fill=WHITE)
+        d.text((MARGIN_X + 25, y + 250), "毎週月曜の朝・1分で読める", font=f2, fill=(230, 255, 240))
+        d.text((MARGIN_X + 25, y + 345), "▼ 概要欄から友だち追加", font=f2, fill=YELLOW, stroke_width=1, stroke_fill=YELLOW)
+        d.text((MARGIN_X, y + 520), "※投資判断はご自身でお願いします", font=_font(38), fill=GRAY)
+    else:
+        label = SECTION_LABEL.get(b.section)
+        if b.section == "points":
+            y = _pill(d, MARGIN_X, y, f"{label} {b.point_index + 1}/3", GREEN, size=50)
+            y += 30
+            for i, p in enumerate(script.points[:3]):  # 3つのチャンスを並べ、今の項目を目立たせる
+                active = i == b.point_index
+                done = i < b.point_index
+                f = _font(60 if active else 46)
+                color = WHITE if active else (GRAY if done else DIM)
+                mark = "①②③"[i]
+                if active:
+                    d.rounded_rectangle([MARGIN_X - 20, y - 12, W - MARGIN_X + 20, y + 84], radius=20, fill=(20, 110, 80))
+                d.text((MARGIN_X, y), f"{mark} {clean(p.label)}", font=f, fill=color, stroke_width=1, stroke_fill=color)
+                y += 100 if active else 72
+            y += 40
+            detail = clean(script.points[b.point_index].detail)
+            if detail:
+                font, lines = _fit(detail, width, 3, [66, 60, 54])
+                for line in lines:
+                    _rich_line(d, MARGIN_X, y, line, font, WHITE)
+                    y += int(font.size * 1.4)
+        elif b.section == "hook":
+            font, lines = _fit(clean(b.text), width, 4, [116, 104, 92, 80])
+            y = 640
+            for line in lines:
+                w = int(font.getlength(line))
+                d.rectangle([MARGIN_X - 8, y + int(font.size * 0.6), MARGIN_X + w + 8, y + int(font.size * 1.1)], fill=RED)
+                _rich_line(d, MARGIN_X, y, line, font, WHITE)
+                y += int(font.size * 1.4)
+        else:
+            if label:
+                color = {"news": SKY, "why": SKY, "you": (255, 140, 60), "action": GREEN}.get(b.section, YELLOW)
+                y = _pill(d, MARGIN_X, y, label, color, size=50) + 50
+            else:
+                y = 680
+            font, lines = _fit(clean(b.text), width, 4, [92, 84, 76, 68, 60])
+            for line in lines:
+                _rich_line(d, MARGIN_X, y, line, font, WHITE)
+                y += int(font.size * 1.42)
+    # マスコット（表情は場面ごとに変わる）と出典
+    m = mascot.draw(b.face, 300)
+    img.paste(m, (MARGIN_X - 40, 1230), m)
     if t.source:
-        d.text((MARGIN_X, y), f"出典：{t.source}", font=f_s, fill=GRAY)
-        y += 55
-    d.text((MARGIN_X, y), "※投資判断はご自身でお願いします", font=f_s, fill=GRAY)
-    slides.append(img)
-    return slides
-
-
-# ---------------------------------------------------------------- 読み上げ
-CTA_NARRATION = "こんな話題を、毎週月曜の朝、5本まとめてLINEで無料配信しています。概要欄から友だち追加してね！"
-
-
-def narrations(t: Topic) -> list[str]:
-    """4枚それぞれの読み上げ原稿。"""
-    return [
-        clean(t.headline),
-        "そもそも何かというと、" + clean(t.what),
-        "どこにチャンスがあるのか。" + clean(t.chance),
-        CTA_NARRATION,
-    ]
+        d.text((MARGIN_X + 290, 1460), f"出典：{clean(t.source)}", font=_font(34), fill=GRAY)
+    return img
 
 
 class QuotaExhausted(RuntimeError):
@@ -287,15 +324,17 @@ def split_points(texts: list[str], total: float, silences: list[tuple[float, flo
     for n in counts[:-1]:
         acc += n
         guess = total * acc / sum(counts)
-        window = total * 0.15
+        # 場面が多いほど、探す範囲を狭くする（となりの場面の間を拾わないように）
+        window = max(1.0, min(total * 0.15, 0.6 * total / len(counts)))
         low = cuts[-1] + 0.5 if cuts else 0.0
-        near = [(e - s, (s + e) / 2) for s, e in silences if abs((s + e) / 2 - guess) <= window and (s + e) / 2 > low]
+        near = [((e - s) - 0.1 * abs((s + e) / 2 - guess), (s + e) / 2) for s, e in silences
+                if abs((s + e) / 2 - guess) <= window and (s + e) / 2 > low]
         cuts.append(max(near)[1] if near else max(guess, low))
     return cuts
 
 
 def voice_for_topic(texts: list[str], tmp: Path, cache_dir: Path) -> list[Path] | None:
-    """4場面ぶんの読み上げを「1回の音声合成」で作り、場面ごとのwavに切り分ける。
+    """全場面ぶんの読み上げを「1回の音声合成」で作り、場面ごとのwavに切り分ける。
 
     無料枠は1日10回なので、1本の動画で1回しか使わない。作った音声は保存して、作り直しでは使い回す。
     """
@@ -339,13 +378,14 @@ def _ffmpeg(*args: str) -> None:
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], check=True)
 
 
-def make_topic_video(t: Topic, issue_date: str, out_path: Path, voice: bool = True,
+def make_topic_video(t: Topic, script: ShortScript, issue_date: str, out_path: Path, voice: bool = True,
                      bgm_index: int | None = None, bgm_dir: Path = BGM_DIR) -> Path:
-    """1トピック分の縦型動画（mp4）を作る。bgm_index を渡すとBGMも入れる。"""
+    """1トピック分の縦型動画（mp4）を作る。字幕は1文ずつ切り替わる。bgm_index を渡すとBGMも入れる。"""
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg が見つかりません（https://ffmpeg.org/ から入れてください）")
-    slides = render_slides(t, issue_date)
-    texts = narrations(t)
+    bs = beats(script)
+    slides = [render_beat(b, script, t, issue_date, i, len(bs)) for i, b in enumerate(bs)]
+    texts = [narration(b) for b in bs]
     with tempfile.TemporaryDirectory() as tmp_s:
         tmp = Path(tmp_s)
         # 読み上げは1本につき1回だけ作って場面ごとに切る。作れなければ全体を音声なしにする
@@ -363,10 +403,10 @@ def make_topic_video(t: Topic, issue_date: str, out_path: Path, voice: bool = Tr
             img.save(png)
             has_voice = voice
             if has_voice:
-                dur = _duration(wav) + 0.6
-            else:  # 音声なし：文字を読める時間だけ表示（1秒あたり約7文字）
-                dur = max(3.0, len(text) / 7)
-            fade = f"fade=t=in:st=0:d=0.25,fade=t=out:st={dur - 0.25:.2f}:d=0.25"
+                dur = _duration(wav) + 0.2  # 間をあけすぎず、テンポよく
+            else:  # 音声なし：字幕を読める時間だけ表示（1秒あたり約6文字）
+                dur = max(2.0, len(text) / 6)
+            fade = f"fade=t=in:st=0:d=0.12,fade=t=out:st={dur - 0.12:.2f}:d=0.12"
             part = tmp / f"p{i}.mp4"
             audio_in = ["-i", str(wav)] if has_voice else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
             _ffmpeg(
@@ -420,34 +460,51 @@ def add_bgm(video: Path, out_path: Path, index: int, bgm_dir: Path, tmp: Path, v
     return out_path
 
 
-def description(t: Topic, line_url: str = "") -> tuple[str, str]:
+def description(t: Topic, script: ShortScript, line_url: str = "") -> tuple[str, str]:
     """YouTubeに貼るタイトルと概要欄の文章を作る。"""
-    title = f"{clean(t.headline)} #Shorts"
-    tags = " ".join(f"#{clean(k).lstrip('#')}" for k in t.keywords[:3])
+    title = f"【{clean(script.tag)}】{clean(script.video_title)} #Shorts"
+    tags = " ".join(f"#{clean(k).lstrip('#').replace(' ', '')}" for k in t.keywords[:3])
     link = line_url or "（ここにLINE友だち追加のURLを貼る）"
+    points = [f"{'①②③'[i]} {clean(p.label)}" + (f"：{clean(p.detail)}" if p.detail else "")
+              for i, p in enumerate(script.points[:3])]
     body = "\n".join(
         [
-            clean(t.headline),
+            clean(script.hook),
             "",
-            f"そもそも何？：{clean(t.what)}",
-            f"どこにチャンス？：{clean(t.chance)}",
+            *[clean(x) for x in script.news],
             "",
-            "📰 こんなニュースを毎週月曜の朝、5本まとめてLINEで無料配信中！",
+            "💡 ここにチャンス",
+            *points,
+            "",
+            "📰 最新ビジネスニュースを毎週月曜の朝、5本まとめてLINEで無料配信中！",
             "1分で読める「読まなくていい週刊 お金・トレンド新聞」",
             f"▼ 友だち追加はこちら\n{link}",
             "",
             f"出典：{t.source}\n{t.url}" if t.source else "",
             "※投資判断はご自身でお願いします",
             "",
-            f"{tags} #お金の勉強 #ニュース解説 #Shorts",
+            f"{tags} #ビジネスニュース #副業 #お金の勉強 #Shorts",
         ]
     )
     return title, body
 
 
+def load_script(t: Topic, path: Path, summary: str = "") -> ShortScript:
+    """台本を読み込む。無ければAIで作って保存する（作り直しで台本と声が変わらないように）。"""
+    if path.exists():
+        return ShortScript.model_validate_json(path.read_text(encoding="utf-8"))
+    script = generate_script(t, summary)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(script.model_dump_json(indent=2), encoding="utf-8")
+    return script
+
+
 def make_shorts(digest: Digest, out_dir: Path, voice: bool = True, only: list[int] | None = None,
-                music: bool = True, bgm_dir: Path = BGM_DIR) -> list[Short]:
-    """全トピックぶんのショート動画と、概要欄テキストを作る。"""
+                music: bool = True, bgm_dir: Path = BGM_DIR, summaries: dict[str, str] | None = None) -> list[Short]:
+    """全トピックぶんのショート動画と、概要欄テキストを作る。
+
+    summaries: 記事URL → RSSの要約（main.py が output/sources.json に保存）。台本の材料にする。
+    """
     stamp = re.sub(r"\D", "", digest.issue_date) or "digest"
     line_url = os.getenv("LINE_FRIEND_URL", "")
     results = []
@@ -456,9 +513,10 @@ def make_shorts(digest: Digest, out_dir: Path, voice: bool = True, only: list[in
             continue
         video = out_dir / f"{stamp}_{i}.mp4"
         log.info("動画 %d/%d を作成中：%s", i, len(digest.topics), clean(t.headline))
-        make_topic_video(t, digest.issue_date, video, voice=voice,
+        script = load_script(t, out_dir / f"{stamp}_{i}_台本.json", (summaries or {}).get(t.url, ""))
+        make_topic_video(t, script, digest.issue_date, video, voice=voice,
                          bgm_index=(i - 1) if music else None, bgm_dir=bgm_dir)
-        title, body = description(t, line_url)
+        title, body = description(t, script, line_url)
         desc = out_dir / f"{stamp}_{i}_概要欄.txt"
         desc.write_text(f"【タイトル】\n{title}\n\n【概要欄】\n{body}\n", encoding="utf-8")
         results.append(Short(video, desc, title))

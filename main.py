@@ -88,6 +88,9 @@ def main() -> int:
     (out / "messages.json").write_text(json.dumps(messages, ensure_ascii=False, indent=2), encoding="utf-8")
     # YouTubeショート動画づくり（make_shorts.py）で使う
     (out / "digest.json").write_text(digest.model_dump_json(indent=2), encoding="utf-8")
+    (out / "sources.json").write_text(
+        json.dumps({a.url: a.summary for a in chosen}, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
     if args.dry_run:
         print("\n" + "=" * 40 + " DRY RUN（LINE送信なし） " + "=" * 40 + "\n")

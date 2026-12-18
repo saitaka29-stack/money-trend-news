@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from make_shorts import parse_text
-from src.shorts import _font, clean, description, narrations, render_slides, wrap
+from src.shorts import _font, clean, description, wrap
 
 ROOT = Path(__file__).parent.parent
 
@@ -24,15 +24,21 @@ def test_wrap_keeps_punctuation_off_line_start():
     assert "".join(lines) == "細かい節約をするより、お金が勝手に増えていく仕組みを作ることが大事なんだよ。"
 
 
-def test_slides_narration_and_description():
+def test_beats_render_and_description():
+    from src.short_script import beats, fallback, narration
+    from src.shorts import render_beat
+
     d = parse_text((ROOT / "docs/sample_output_live.txt").read_text(encoding="utf-8"))
-    t = d.topics[0]
-    slides = render_slides(t, d.issue_date)
-    assert len(slides) == 4 and slides[0].size == (1080, 1920)
-    texts = narrations(t)
-    assert len(texts) == 4 and "💴" not in texts[0]
-    title, body = description(t, "https://lin.ee/example")
-    assert title.endswith("#Shorts") and "https://lin.ee/example" in body
+    t = d.topics[1]
+    script = fallback(t)
+    bs = beats(script)
+    assert bs[0].section == "hook" and bs[-1].section == "cta"
+    assert [b.point_index for b in bs if b.section == "points"] == [0, 1, 2]
+    img = render_beat(bs[0], script, t, d.issue_date, 0, len(bs))
+    assert img.size == (1080, 1920)
+    assert "ひとつ目" in narration(next(b for b in bs if b.section == "points"))
+    title, body = description(t, script, "https://lin.ee/example")
+    assert title.startswith("【") and title.endswith("#Shorts") and "https://lin.ee/example" in body
     assert clean("🚀 テスト！") == "テスト！"
 
 
