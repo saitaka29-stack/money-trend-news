@@ -89,6 +89,23 @@ def notify_owner(message: str) -> None:
         log.warning("通知の送信に失敗: %s", exc)
 
 
+def publish_latest(build: "Builder", groups: list[tuple[str, ...]]) -> None:
+    """今週号を Apps Script に保存する（「今週」と送った人への返信に使う。返信は無料）。
+    実際に送った興味の組み合わせ＋標準＋テーマ1つずつの分を作っておき、途中から登録した人にも近いものを返せるようにする。"""
+    url, token = os.environ.get("SUBSCRIBERS_URL"), os.environ.get("SUBSCRIBERS_TOKEN")
+    if not (url and token):
+        return
+    from .diversity import THEMES
+
+    keys = list(dict.fromkeys([(), *groups, *((t,) for t in THEMES)]))
+    issues = {",".join(k): build(k) for k in keys}
+    try:
+        r = requests.post(url, json={"type": "latest", "token": token, "issues": issues}, timeout=60)
+        log.info("今週号を保存しました（%d種類）: %s", len(issues), r.text[:100])
+    except Exception as exc:  # 保存に失敗しても配信は済んでいるので止めない
+        log.warning("今週号の保存に失敗: %s", exc)
+
+
 def plan_recipients(subscribers: list[str], owner: str | None, max_n: int, remaining: int | None) -> tuple[list[str], list[str]]:
     """送る人と送らない人を決める。自分（owner）を先頭に、登録順で max_n 人・残り通数まで。"""
     ordered = list(dict.fromkeys(([owner] if owner else []) + subscribers))

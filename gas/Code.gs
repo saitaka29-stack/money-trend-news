@@ -21,6 +21,7 @@ const CONFIG = {
  *     → 順番待ちの人には配信しない（＝LINEの無料枠を超えない）
  *  3. 定員に達したとき・順番待ちが出たとき・空きが出たときに、運営者へメールで通知する
  *  4. GitHub Actions から「配信対象の userId 一覧」を取り出せるようにする（合言葉つき）
+ *  5. 「今週」と送られたら、今週号（月曜に配信したもの）を返信する（返信なので無料）
  *
  * 設定は、このファイル一番上の CONFIG に書く（または「プロジェクトの設定 → スクリプト プロパティ」でも可）
  *  LINE_CHANNEL_ACCESS_TOKEN … LINEのチャネルアクセストークン（長期）
@@ -32,6 +33,7 @@ const CONFIG = {
  */
 
 const SHEET_NAME = '名簿';
+const ISSUE_SHEET = '今週号'; // 月曜の配信後に GitHub Actions が書き込む（興味の組み合わせ → メッセージ）
 const HEADER = ['順番', 'userId', '名前', '登録日時', '状態', '更新日時', '年代', '性別', '興味'];
 const COL = { order: 1, userId: 2, name: 3, followedAt: 4, status: 5, updatedAt: 6, age: 7, gender: 8, interests: 9 };
 
@@ -87,6 +89,13 @@ function doPost(e) {
     return json_({ ok: true });
   }
 
+  // GitHub Actions からの「今週号」の保存（「今週」と送られたときの返信に使う）
+  if (body.type === 'latest') {
+    if (body.token !== prop_('SUBSCRIBERS_TOKEN', '')) return json_({ error: 'unauthorized' });
+    saveIssues_(body.issues || {});
+    return json_({ ok: true, saved: Object.keys(body.issues || {}).length });
+  }
+
   const lock = LockService.getScriptLock();
   lock.waitLock(30000); // 同時に友だち追加が来ても順番が狂わないように
   try {
@@ -115,6 +124,14 @@ function handleEvent_(ev) {
   if (ev.type === 'follow') onFollow_(userId, ev.replyToken);
   if (ev.type === 'unfollow') onUnfollow_(userId);
   if (ev.type === 'postback') onAnswer_(userId, ev.replyToken, ev.postback && ev.postback.data);
+  if (ev.type === 'message' && ev.message && ev.message.type === 'text' &&
+      /今週|最新号|最新のニュース|バックナンバー/.test(ev.message.text)) {
+    let me = rows_().find(r => r.userId === userId);
+    if (!me) { onFollow_(userId, null); me = rows_().find(r => r.userId === userId); } // 昔からの友だちも名簿に登録
+    const issue = latestFor_(me ? me.interests : []);
+    replyMessages_(ev.replyToken, issue || [{ type: 'text', text: 'まだ今週号がありません🙏\n毎週月曜の朝7:30に届きます。届いたあとなら「今週」と送るといつでも読めます。' }]);
+    return;
+  }
   if (ev.type === 'message' && ev.message && ev.message.type === 'text' &&
       /設定|アンケート|興味|カスタマイズ/.test(ev.message.text)) {
     if (!rows_().find(r => r.userId === userId)) onFollow_(userId, null); // 名簿にいない人（昔からの友だち）も登録
@@ -170,14 +187,49 @@ function onAnswer_(userId, replyToken, data) {
     const chosen = me.interests.filter(t => THEMES.indexOf(t) !== -1);
     if (chosen.indexOf(a.v) === -1 && chosen.length < MAX_INTERESTS) chosen.push(a.v);
     sh.getRange(me.row, COL.interests).setValue(chosen.join(','));
-    replyMessages_(replyToken, [chosen.length >= MAX_INTERESTS ? doneMessage_(chosen) : interestQuestion_(chosen)]);
+    replyMessages_(replyToken, chosen.length >= MAX_INTERESTS ? finish_(chosen) : [interestQuestion_(chosen)]);
   } else if (a.q === 'done') {
-    replyMessages_(replyToken, [doneMessage_(me.interests)]);
+    replyMessages_(replyToken, finish_(me.interests));
   }
   sh.getRange(me.row, COL.updatedAt).setValue(new Date());
 }
 function doneMessage_(chosen) {
-  return { type: 'text', text: `設定ありがとうございます🙌\n「${chosen.join('」「')}」のニュースを優先してお届けします。\n\n変えたいときは「設定」と送ってください。` };
+  return { type: 'text', text: `設定ありがとうございます🙌\n「${chosen.join('」「')}」のニュースを優先してお届けします。\n\n・「今週」と送ると、今週号がいつでも読めます\n・好みを変えたいときは「設定」と送ってください` };
+}
+/** アンケートが終わったら、お礼と一緒に今週号もすぐ届ける（返信なので無料） */
+function finish_(chosen) {
+  const issue = latestFor_(chosen);
+  return issue ? [doneMessage_(chosen), { type: 'text', text: 'さっそく、あなた向けの今週号です👇' }].concat(issue).slice(0, 5)
+               : [doneMessage_(chosen)];
+}
+
+// ---- 今週号（「今週」と送られたときの返信用）----
+function issueSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(ISSUE_SHEET) || ss.insertSheet(ISSUE_SHEET);
+}
+function saveIssues_(issues) {
+  const sh = issueSheet_();
+  sh.clear();
+  const now = new Date();
+  const rows = [['興味の組み合わせ', 'メッセージ(JSON)', '保存日時']].concat(
+    Object.keys(issues).map(k => [k || '（標準）', JSON.stringify(issues[k]), now]));
+  sh.getRange(1, 1, rows.length, 3).setValues(rows);
+}
+/** その人の興味に一番近い今週号を返す（完全一致 → 重なりが多いもの → 標準）。無ければ null */
+function latestFor_(interests) {
+  const sh = issueSheet_();
+  if (sh.getLastRow() < 2) return null;
+  const want = (interests || []).filter(String);
+  let best = null, bestScore = -1;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(r => {
+    const key = String(r[0]) === '（標準）' ? [] : String(r[0]).split(',').filter(String);
+    const overlap = key.filter(t => want.indexOf(t) !== -1).length;
+    const exact = key.length === want.length && overlap === want.length;
+    const score = exact ? 1000 : (key.length === 0 ? 0.5 : (overlap ? overlap * 10 - key.length : -1));
+    if (score > bestScore) { bestScore = score; best = r[1]; }
+  });
+  try { return best ? JSON.parse(best) : null; } catch (e) { return null; }
 }
 
 function onFollow_(userId, replyToken) {
@@ -204,7 +256,7 @@ function onFollow_(userId, replyToken) {
 
   if (status === 'active') {
     replyMessages_(replyToken, [
-      { type: 'text', text: '友だち追加ありがとうございます！\n毎週月曜の朝7:30に「読まなくていい週刊 お金・トレンド新聞」をお届けします📰\n\nあなたに合うニュースを選ぶため、3つだけ質問させてください（10秒で終わります）' },
+      { type: 'text', text: '友だち追加ありがとうございます！\n毎週月曜の朝7:30に「読まなくていい週刊 お金・トレンド新聞」をお届けします📰\n（今週号は、アンケートのあとすぐ読めます）\n\nあなたに合うニュースを選ぶため、3つだけ質問させてください（10秒で終わります）' },
       ageQuestion_(),
     ]);
     if (activeCount + 1 === max) {

@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 from src import collector, rule_based, selector, writer
 from src.dedup import SentStore
 from src.formatter import flex, text
-from src.line_sender import send, to_messages
+from src.line_sender import publish_latest, send, to_messages
 from src.personalize import digest_for
 
 ROOT = Path(__file__).parent
@@ -106,6 +106,8 @@ def main() -> int:
         return 0
 
     groups = send(build, args.mode)
+    if groups:
+        publish_latest(build, groups)  # 「今週」と送った人に返す用
     delivered = {t.url for g in groups for t in digest_for(pool, g, max_n).topics}
     store.add(sorted(delivered))
     store.save()

@@ -505,3 +505,21 @@ def test_busy_gemini_waits_and_retries_another_round(monkeypatch):
     with pytest.raises(RuntimeError):
         llm_client._generate_with("gemini", "p", S, "", 0, False)
     assert len(calls) == 2  # 待っても直らないエラーはもう一巡しない
+
+
+def test_publish_latest_posts_groups_default_and_single_themes(monkeypatch):
+    from src import line_sender
+    from src.diversity import THEMES
+    sent = {}
+
+    class R:
+        text = '{"ok":true}'
+
+    monkeypatch.setenv("SUBSCRIBERS_URL", "https://gas.example/exec")
+    monkeypatch.setenv("SUBSCRIBERS_TOKEN", "tok")
+    monkeypatch.setattr(line_sender.requests, "post", lambda url, json, timeout: sent.update(json) or R())
+    line_sender.publish_latest(lambda k: [{"type": "text", "text": "|".join(k) or "std"}], [("投資・資産運用", "副業・稼ぎ方")])
+    assert sent["type"] == "latest" and sent["token"] == "tok"
+    assert sent["issues"][""] == [{"type": "text", "text": "std"}]
+    assert "投資・資産運用,副業・稼ぎ方" in sent["issues"]
+    assert all(t in sent["issues"] for t in THEMES)
