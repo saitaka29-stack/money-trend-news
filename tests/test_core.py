@@ -464,3 +464,11 @@ def test_main_falls_back_without_ai(tmp_path):
                        capture_output=True, text=True, env=env, timeout=120)
     assert r.returncode == 0, r.stderr[-800:]
     assert "🧠 ここから学ぶ考え方" in r.stdout
+
+
+def test_insight_rendered_before_chance_and_hidden_when_empty():
+    from src.formatter.text import render_topic
+    from src.models import Topic
+    out = render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"], insight="人手不足が背景。広がりそう"))
+    assert out.index("🔍 考察") < out.index("💰 どこにチャンス")
+    assert "🔍" not in render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"]))

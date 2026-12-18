@@ -17,6 +17,7 @@ def render_topic(i: int, t) -> str:
             "",
             f"🤔 そもそも何？\n{t.what}",
             "",
+            *([f"🔍 考察（なぜ今？この先は？）\n{t.insight}", ""] if t.insight else []),
             f"💰 どこにチャンス？\n{t.chance}",
             "",
             f"👀 注目ポイント\n{kw}",

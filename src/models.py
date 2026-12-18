@@ -51,6 +51,7 @@ class Topic(BaseModel):
     what: str = Field(description="① そもそも何？専門用語なしで1〜2行")
     chance: str = Field(description="② どこにチャンス/お金がある？1〜2行")
     keywords: list[str] = Field(description="③ 注目キーワード・次に見るポイント 2〜3個")
+    insight: str = Field(default="", description="考察：なぜ今起きているか・この先どうなりそうか 1〜2文")
     mindset: str = Field(default="", description="④ このニュースから身につけたい考え方 1〜2文")
     hook: str = Field(default="", description="通知の1行目に出す、思わず開きたくなる一言（25文字以内）")
     url: str = ""
