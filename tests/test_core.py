@@ -277,7 +277,7 @@ def test_send_subscribers_never_exceeds_quota(monkeypatch):
     monkeypatch.setenv("LINE_CHANNEL_ACCESS_TOKEN", "t")
     monkeypatch.setenv("LINE_USER_ID", "OWNER")
     monkeypatch.setattr(line_sender, "remaining_quota", lambda: 5)
-    monkeypatch.setattr(line_sender, "fetch_subscribers", lambda: [f"U{i}" for i in range(50)])
+    monkeypatch.setattr(line_sender, "fetch_subscribers", lambda: [{"id": f"U{i}", "interests": []} for i in range(50)])
     monkeypatch.setattr(line_sender, "_post", lambda kind, body: posted.append((kind, len(body["to"]))))
     monkeypatch.setattr(line_sender, "notify_owner", lambda m: notes.append(m))
     line_sender.send([{"type": "text", "text": "x"}], "subscribers")
@@ -394,3 +394,133 @@ def test_gemini_key_loaded_from_apps_script(monkeypatch):
     import os
 
     assert os.environ["GEMINI_API_KEY"] == "AQ.fromsheet" and got == {"token": "secret", "want": "gemini"}
+
+
+def test_personalize_interest_first_and_rules():
+    from src.personalize import pick_for
+    from src.models import Topic
+
+    def tp(h, theme, ai=False):
+        return Topic(headline=h, what="w", chance="c", keywords=["k"], theme=theme, ai=ai, url=f"https://e/{h}")
+
+    pool = [
+        tp("税", "家計・制度・税金"), tp("AI1", "テクノロジー・AI", True), tp("株", "投資・資産運用"),
+        tp("起業", "新ビジネス・起業"), tp("旅", "不動産・地域・観光"), tp("流行", "消費・流行"),
+        tp("副業", "副業・稼ぎ方"), tp("会社", "経済・企業動向"),
+    ]
+    got = [t.headline for t in pick_for(pool, ("消費・流行", "副業・稼ぎ方"), 5)]
+    assert got[:2] == ["流行", "副業"] and len(got) == 5
+    default = [t.headline for t in pick_for(pool, (), 5)]
+    assert "起業" in default and len(default) == 5
+
+
+def test_send_groups_by_interest(monkeypatch):
+    from src import line_sender
+
+    posted = []
+    monkeypatch.setenv("LINE_USER_ID", "OWNER")
+    monkeypatch.setattr(line_sender, "remaining_quota", lambda: 200)
+    monkeypatch.setattr(line_sender, "fetch_subscribers", lambda: [
+        {"id": "A", "interests": ["投資・資産運用"]}, {"id": "B", "interests": ["投資・資産運用"]}, {"id": "C", "interests": []}])
+    monkeypatch.setattr(line_sender, "_post", lambda kind, body: posted.append((sorted(body["to"]), body["messages"][0]["text"])))
+    groups = line_sender.send(lambda i: [{"type": "text", "text": "|".join(i) or "標準"}], "subscribers")
+    assert sorted(posted) == [(["A", "B"], "投資・資産運用"), (["C", "OWNER"], "標準")]
+    assert set(groups) == {("投資・資産運用",), ()}
+
+
+def test_teaser_is_first_line():
+    from src.models import Topic
+
+    t = Topic(headline="見出し", hook="食費が下がる？来年4月に起きること", what="w", chance="c", keywords=["k"])
+    d = Digest(issue_date="2026/12/21", intro="i", topics=[t, t, t])
+    assert text.render(d)[0].split("\n")[0] == "🔥食費が下がる？来年4月に起きること｜ほか2本"
+
+
+def test_glossary_annotates_once():
+    from src.glossary import annotate
+
+    s = annotate("新NISAで投資。NISAは便利。インフレ（＝物価上昇）に強い")
+    assert s.count("（＝") == 2 and s.startswith("新NISA（＝")
+
+
+def test_mindset_rendered_and_rule_based_fills_it():
+    from src.formatter.text import render_topic
+    from src.models import Topic
+    t = Topic(headline="h", what="w", chance="c", keywords=["k"], mindset="誰が得するか考えよう")
+    assert "🧠 ここから学ぶ考え方\n誰が得するか考えよう" in render_topic(0, t)
+    assert "🧠" not in render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"]))
+    from pathlib import Path
+    from src import rule_based
+    from src.collector import load_fixture
+    d = rule_based.write(rule_based.select(load_fixture(Path("tests/fixtures/sample_articles.json"))))
+    assert all(t.mindset for t in d.topics)
+
+
+def test_main_falls_back_without_ai(tmp_path):
+    """AIが全部使えなくても、キーワード方式で最後まで作れる（予備の道が壊れていないか）"""
+    import os, subprocess, sys
+    env = {**os.environ, "LLM_PROVIDER": "none"}
+    r = subprocess.run([sys.executable, "main.py", "--dry-run", "--fixture", "tests/fixtures/sample_articles.json"],
+                       capture_output=True, text=True, env=env, timeout=120)
+    assert r.returncode == 0, r.stderr[-800:]
+    assert "🧠 ここから学ぶ考え方" in r.stdout
+
+
+def test_insight_rendered_before_chance_and_hidden_when_empty():
+    from src.formatter.text import render_topic
+    from src.models import Topic
+    out = render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"], insight="人手不足が背景。広がりそう"))
+    assert out.index("🔍 考察") < out.index("💰 どこにチャンス")
+    assert "🔍" not in render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"]))
+
+
+def test_busy_gemini_waits_and_retries_another_round(monkeypatch):
+    from pydantic import BaseModel
+    from src import llm_client
+
+    class S(BaseModel):
+        x: int
+
+    calls = []
+
+    def fake(provider, model, prompt, schema, system, retries):
+        calls.append(model)
+        if len(calls) <= 2:  # 1巡目は2モデルとも混雑
+            raise llm_client.TemporaryError("一時的なエラー 503: overloaded")
+        return S(x=1)
+
+    monkeypatch.setitem(llm_client.DEFAULTS, "gemini", {"model": "m1", "fallbacks": "m2"})  # 2モデルで確かめる
+    monkeypatch.setattr(llm_client, "_with_retry", fake)
+    monkeypatch.setattr(llm_client.time, "sleep", lambda s: None)
+    assert llm_client._generate_with("gemini", "p", S, "", 0, False).x == 1
+    assert len(calls) == 3
+
+    calls.clear()
+
+    def bad_key(*a):
+        calls.append(1)
+        raise RuntimeError("HTTP 400: API key not valid")
+
+    monkeypatch.setattr(llm_client, "_with_retry", bad_key)
+    import pytest
+    with pytest.raises(RuntimeError):
+        llm_client._generate_with("gemini", "p", S, "", 0, False)
+    assert len(calls) == 2  # 待っても直らないエラーはもう一巡しない
+
+
+def test_publish_latest_posts_groups_default_and_single_themes(monkeypatch):
+    from src import line_sender
+    from src.diversity import THEMES
+    sent = {}
+
+    class R:
+        text = '{"ok":true}'
+
+    monkeypatch.setenv("SUBSCRIBERS_URL", "https://gas.example/exec")
+    monkeypatch.setenv("SUBSCRIBERS_TOKEN", "tok")
+    monkeypatch.setattr(line_sender.requests, "post", lambda url, json, timeout: sent.update(json) or R())
+    line_sender.publish_latest(lambda k: [{"type": "text", "text": "|".join(k) or "std"}], [("投資・資産運用", "副業・稼ぎ方")])
+    assert sent["type"] == "latest" and sent["token"] == "tok"
+    assert sent["issues"][""] == [{"type": "text", "text": "std"}]
+    assert "投資・資産運用,副業・稼ぎ方" in sent["issues"]
+    assert all(t in sent["issues"] for t in THEMES)

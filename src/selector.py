@@ -20,7 +20,7 @@ SYSTEM = """あなたは「新聞を読まない忙しい社会人」向けの�
 
 PROMPT = """以下は今週集めたニュース候補です（タイトルと要約のみ）。
 次の3つの基準でそれぞれ採点し、合計点（0〜100）が高い順に {n_candidates} 本の候補を選んでください。
-（最終的にこの中から、種類がかぶらない {max_n} 本をプログラムで選びます）
+（最終的にこの中から、種類がかぶらない最大 {max_n} 本をプログラムで選び、読む人の興味に合わせて5本ずつ届けます。なるべく8種類すべてから候補を出すこと）
 
 基準:
 1. 投資・副業・新規ビジネスのヒントになるか（40点）
@@ -65,7 +65,7 @@ def select(
         total += len(line) + 1
     pool = kept
     items = "\n".join(lines)
-    prompt = PROMPT.format(n_candidates=max_n + 5, max_n=max_n, themes=" / ".join(THEMES), items=items)
+    prompt = PROMPT.format(n_candidates=max_n + 4, max_n=max_n, themes=" / ".join(THEMES), items=items)
     result = generate_json(prompt, Selection, SYSTEM)
 
     by_id = {a.id: a for a in pool}
@@ -81,6 +81,8 @@ def select(
     for a, t in chosen:
         p = reasons.get(a.id)
         log.info("選定 [%s] %s点 [%s] %s（%s）", t, p.score if p else "-", a.source, a.title, p.reason if p else "キーワードで補充")
+    for a, t in chosen:
+        a.theme = t
     return [a for a, _ in chosen]
 
 

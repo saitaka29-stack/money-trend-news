@@ -136,19 +136,38 @@ def _generate_with(provider: str, prompt: str, schema: type[T], system: str, ret
         # 無料AIはモデル名がよく変わるので、まず「指定なし（おまかせ）」、次に最新の一覧から選ぶ
         models = [""] + _pollinations_models() + models
     last_err: Exception | None = None
-    invalid_streak = 0
-    for model in dict.fromkeys(models):
-        try:
-            return _with_retry(provider, model, prompt, schema, system, retries)
-        except Exception as exc:
-            last_err = exc
-            log.warning("モデル %s を諦めて次を試します: %s", model or "（おまかせ）", str(exc)[:160])
-            invalid_streak = invalid_streak + 1 if "Invalid model" in str(exc) else 0
-            if provider == "pollinations" and invalid_streak >= 2:
-                # 続けて「モデル無効」＝サービス側の不具合。待っても直らないので打ち切る
-                log.warning("無料AI（Pollinations）側の不具合のため、今回は使いません")
-                break
+    # 混雑（503・タイムアウト）で全モデルに断られたときは、少し待ってもう一巡する（週1回なので時間は気にしない）
+    rounds = 1 if provider == "pollinations" else 1 + int(os.getenv("LLM_BUSY_ROUNDS", "2"))
+    for rnd in range(rounds):
+        if rnd:
+            wait = float(os.getenv("LLM_BUSY_WAIT", "90")) * rnd
+            log.warning("AIが混み合っているので %d 秒待ってもう一度試します（%d/%d）", wait, rnd, rounds - 1)
+            time.sleep(wait)
+        invalid_streak = 0
+        busy = True
+        for model in dict.fromkeys(models):
+            try:
+                return _with_retry(provider, model, prompt, schema, system, retries)
+            except Exception as exc:
+                last_err = exc
+                busy = busy and _is_busy(exc)
+                log.warning("モデル %s を諦めて次を試します: %s", model or "（おまかせ）", str(exc)[:160])
+                invalid_streak = invalid_streak + 1 if "Invalid model" in str(exc) else 0
+                if provider == "pollinations" and invalid_streak >= 2:
+                    # 続けて「モデル無効」＝サービス側の不具合。待っても直らないので打ち切る
+                    log.warning("無料AI（Pollinations）側の不具合のため、今回は使いません")
+                    break
+        if not busy:  # キー違い・モデル名違いなどは待っても直らない
+            break
     raise RuntimeError(f"LLMの呼び出しに失敗しました: {last_err}")
+
+
+def _is_busy(exc: Exception) -> bool:
+    """混雑・一時的な不調（待てば直りそう）かどうか"""
+    text = str(exc)
+    return isinstance(exc, (TemporaryError, requests.Timeout, requests.ConnectionError)) or any(
+        k in text for k in ("503", "429", "500", "timed out", "UNAVAILABLE", "overloaded")
+    )
 
 
 def _pollinations_models(limit: int = 4) -> list[str]:

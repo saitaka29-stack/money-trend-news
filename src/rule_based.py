@@ -4,8 +4,8 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from .models import Article, Digest, Topic
-from .writer import JST
+from .models import Article, Digest
+from .writer import JST, from_article
 
 # (キーワード, 点数, 「どこにチャンス？」のヒント)
 RULES: list[tuple[str, int, str]] = [
@@ -81,7 +81,10 @@ def select(articles: list[Article], max_n: int = 5) -> list[Article]:
     for a in sorted(articles, key=lambda a: _score(a)[0], reverse=True):
         if _score(a)[0] > 0 and not any(_similar(a, c) for c in ranked):
             ranked.append(a)
-    return [a for a, _ in pick_diverse([(a, guess_theme(a)) for a in ranked], max_n)]
+    chosen = pick_diverse([(a, guess_theme(a)) for a in ranked], max_n)
+    for a, t in chosen:
+        a.theme = t
+    return [a for a, _ in chosen]
 
 
 def _shorten(s: str, n: int) -> str:
@@ -93,6 +96,19 @@ def _shorten(s: str, n: int) -> str:
     return (cut[: m + 1] if m > n // 2 else cut).rstrip("、 ") + "…"
 
 
+# AIが使えないときの「考え方」（テーマごとの定番）
+MINDSET = {
+    "新ビジネス・起業": "新しいサービスを見たら「誰のどんな困りごとを解決しているか」を考えるのがコツ。自分の周りにも同じ困りごとがないか探してみよう。",
+    "副業・稼ぎ方": "「自分の得意×人の困りごと」が稼ぐ種。まずは小さく試して、反応を見てから広げてみよう。",
+    "投資・資産運用": "1つのニュースで一喜一憂せず「10年後も続く流れか？」で考えるのがコツ。",
+    "家計・制度・税金": "制度が変わるときは「誰が得して誰が損するか」を両方考えてみよう。得する側に回る方法が見えてくるよ。",
+    "テクノロジー・AI": "新しい技術は「自分の仕事のどの手間を減らせるか」で見るのがコツ。触ってみるのが一番の近道。",
+    "不動産・地域・観光": "人やお金が「どこに集まり始めているか」を見ると、次の商機が見えてくるよ。",
+    "消費・流行": "流行は「なぜ今それが選ばれるのか」を一言で言えると、次の流行も読めるようになるよ。",
+    "経済・企業動向": "大きな会社の動きは「その次に誰が忙しくなるか」まで想像してみよう。",
+}
+
+
 def write(articles: list[Article]) -> Digest:
     topics = []
     for a in articles:
@@ -100,18 +116,18 @@ def write(articles: list[Article]) -> Digest:
         title = re.sub(r"【[^】]*】", "", a.title).strip()
         first = re.split(r"(?<=。)", a.summary or "")[0] if a.summary else ""
         topics.append(
-            Topic(
+            from_article(
+                a,
                 headline=_shorten(title, 30),
+                hook=_shorten(title, 25),
                 what=_shorten(first or title, 80),
                 chance=hint,
                 keywords=(hits[:3] or [a.source]),
-                url=a.url,
-                source=a.source,
-                category=a.category,
+                mindset=MINDSET.get(a.theme, MINDSET["経済・企業動向"]),
             )
         )
     return Digest(
         issue_date=datetime.now(JST).strftime("%Y/%m/%d"),
-        intro="今週の気になるお金・トレンドをピックアップ📌",
+        intro="今週の気になるお金とトレンドをお届け📌",
         topics=topics,
     )

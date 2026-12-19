@@ -17,18 +17,30 @@ def render_topic(i: int, t) -> str:
             "",
             f"🤔 そもそも何？\n{t.what}",
             "",
+            *([f"🔍 考察（なぜ今？この先は？）\n{t.insight}", ""] if t.insight else []),
             f"💰 どこにチャンス？\n{t.chance}",
             "",
             f"👀 注目ポイント\n{kw}",
             "",
+            *([f"🧠 ここから学ぶ考え方\n{t.mindset}", ""] if t.mindset else []),
             f"🔗 {t.source}\n{t.url}",
         ]
     )
 
 
+def teaser(d: Digest) -> str:
+    """LINEの通知（開く前）に出る1行目。1本目の「思わず開きたくなる一言」を使う。"""
+    if not d.topics:
+        return "📰 今週のお金・トレンド新聞が届きました"
+    first = d.topics[0].hook or d.topics[0].headline
+    rest = len(d.topics) - 1
+    return f"🔥{first}" + (f"｜ほか{rest}本" if rest > 0 else "")
+
+
 def render(d: Digest) -> list[str]:
-    """LINEで送るテキストのリストを返す（1通5000字・1回5通まで）。"""
-    header = f"📰 読まなくていい週刊\n「お金・トレンド」新聞\n{d.issue_date}号\n\n{d.intro}\n{SEP}"
+    """LINEで送るテキストのリストを返す（1通5000字・1回5通まで）。
+    1行目は通知に表示されるので、新聞名ではなく「続きが気になる一言」にする。"""
+    header = f"{teaser(d)}\n\n📰 読まなくていい週刊「お金・トレンド」新聞｜{d.issue_date}号\n{d.intro}\n{SEP}"
     footer = f"{SEP}\n⏱ 今週はここまで！また来週👋\n※投資判断はご自身でお願いします"
     body = f"\n{SEP}\n".join(render_topic(i, t) for i, t in enumerate(d.topics))
     full = f"{header}\n{body}\n{footer}"

@@ -19,7 +19,8 @@ from dotenv import load_dotenv
 from src import collector, rule_based, selector, writer
 from src.dedup import SentStore
 from src.formatter import flex, text
-from src.line_sender import send, to_messages
+from src.line_sender import publish_latest, send, to_messages
+from src.personalize import digest_for
 
 ROOT = Path(__file__).parent
 
@@ -61,26 +62,33 @@ def main() -> int:
 
     # F2 厳選 → F3 文章化
     max_n = int(os.getenv("MAX_TOPICS", "5"))
+    # 興味に合わせて選び分けられるよう、候補は多めに用意する（そこから1人5本）
+    pool_n = max(max_n, int(os.getenv("POOL_SIZE", "8")))
     # AIが使えなくても配信を止めない：失敗した段階だけキーワード方式の予備で作る
     try:
-        chosen = selector.select(fresh, 3, max_n)
+        chosen = selector.select(fresh, 3, pool_n)
         if len(chosen) < 3:
             raise RuntimeError(f"AIが選んだ記事が足りません（{len(chosen)}件）")
     except Exception as exc:
         log.warning("記事選びはAIなし（キーワード方式）で行います: %s", str(exc)[:200])
-        chosen = rule_based.select(fresh, max_n)
+        chosen = rule_based.select(fresh, pool_n)
         if len(chosen) < 3:
             log.error("配信できる記事が足りません（%d件）。今週の配信は中止します。", len(chosen))
             return 1
     try:
-        digest = writer.write(chosen)
+        pool = writer.write(chosen)
     except Exception as exc:
         log.warning("文章はAIなし（決まった型）で作ります: %s", str(exc)[:200])
-        digest = rule_based.write(chosen)
+        pool = rule_based.write(chosen)
 
-    # F4 整形・送信
+    # F4 整形・送信（読む人の興味ごとに5本を選んで作る）
+    def build(interests: tuple[str, ...]) -> list[dict]:
+        d = digest_for(pool, interests, max_n)
+        return flex.render(d) if args.format == "flex" else to_messages(text.render(d))
+
+    digest = digest_for(pool, (), max_n)  # 興味が未回答の人向け（標準）
     texts = text.render(digest)
-    messages = flex.render(digest) if args.format == "flex" else to_messages(texts)
+    messages = build(())
 
     out = ROOT / "output"
     out.mkdir(exist_ok=True)
@@ -96,11 +104,17 @@ def main() -> int:
         print("\n" + "=" * 40 + " DRY RUN（LINE送信なし） " + "=" * 40 + "\n")
         print("\n\n=== 次のメッセージ ===\n\n".join(texts))
         print(f"\n（{sum(len(t) for t in texts)}文字 / {len(texts)}通。output/ にも保存しました）")
+        sample = ("投資・資産運用", "副業・稼ぎ方")
+        log.info("（例）興味が「%s」の人には: %s", "・".join(sample),
+                 " / ".join(t.headline for t in digest_for(pool, sample, max_n).topics))
         check_delivery(args.mode)
         return 0
 
-    send(messages, args.mode)
-    store.add([t.url for t in digest.topics])
+    groups = send(build, args.mode)
+    if groups:
+        publish_latest(build, groups)  # 「今週」と送った人に返す用
+    delivered = {t.url for g in groups for t in digest_for(pool, g, max_n).topics}
+    store.add(sorted(delivered))
     store.save()
     log.info("配信履歴を更新しました: %s", args.history)
     return 0
@@ -126,9 +140,10 @@ def check_delivery(mode: str) -> None:
     try:
         subs = line_sender.fetch_subscribers()
         max_n = int(os.getenv("MAX_RECIPIENTS", line_sender.DEFAULT_MAX_RECIPIENTS))
-        to, skipped = line_sender.plan_recipients(subs, os.getenv("LINE_USER_ID"), max_n, remaining)
-        log.info("✓ 名簿を取得できました：登録 %d人 → 今回送るなら %d人（自分を含む）、送らない %d人（定員 %d人）",
-                 len(subs), len(to), len(skipped), max_n)
+        to, skipped = line_sender.plan_recipients([s["id"] for s in subs], os.getenv("LINE_USER_ID"), max_n, remaining)
+        answered = sum(1 for s in subs if s["interests"])
+        log.info("✓ 名簿を取得できました：登録 %d人（うちアンケート回答 %d人）→ 今回送るなら %d人（自分を含む）、送らない %d人（定員 %d人）",
+                 len(subs), answered, len(to), len(skipped), max_n)
     except Exception as exc:
         log.error("✗ 名簿（Apps Script）を取得できません: %s", str(exc)[:300])
 
