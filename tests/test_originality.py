@@ -92,3 +92,16 @@ def test_generic_labels_become_specific_without_repeating():
     assert "いいところ" not in labels and "気をつけたいところ" not in labels
     texts = [b.text for b in beats(s) if b.section in ("merit", "caution")]
     assert all(t.count("賃貸") == 1 for t in texts)
+
+
+def test_posting_list_is_minimal_and_has_no_placeholder():
+    from src.shorts import POSTING_GUIDE, posting_list
+    d = parse_text((Path(__file__).parent.parent / "docs/sample_output_live.txt").read_text(encoding="utf-8"))
+    from src.short_script import fallback
+    s = fallback(d.topics[1])
+    title, body = description(d.topics[1], s, "")
+    assert "ここに" not in body and "友だち追加" not in body  # URLが無いときはLINE案内を書かない
+    assert "ネコの考察" in body and "AI音声" in body and "#Shorts" in title
+    assert "https://lin.ee/x" in description(d.topics[1], s, "https://lin.ee/x")[1]
+    text = posting_list([("a.mp4", title, body)])
+    assert text.startswith(POSTING_GUIDE) and "▼タイトル" in text and "▼説明欄" in text

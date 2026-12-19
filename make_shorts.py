@@ -11,7 +11,7 @@
 
 BGMは assets/bgm/ に曲を置けばそれを使い、無ければオリジナル曲を自動で作る。
 
-できあがるもの：output/shorts/日付_番号.mp4、YouTubeに貼るタイトル・概要欄（_概要欄.txt）、台本（_台本.json）
+できあがるもの：output/shorts/日付_番号.mp4、YouTubeに貼るタイトルと説明欄（日付_投稿リスト.txt に全部まとめて）、台本（_台本.json）
 台本は保存され、作り直しでは同じ台本を使う。台本を変えたいときは _台本.json を直すか消してから実行する。
 """
 from __future__ import annotations
@@ -79,7 +79,7 @@ def main() -> int:
     ap.add_argument("--no-voice", action="store_true", help="読み上げ音声を入れない")
     ap.add_argument("--no-bgm", action="store_true", help="BGMを入れない")
     ap.add_argument("--script-only", action="store_true",
-                    help="台本と概要欄だけ作って止める（「ネコの考察」を自分の言葉に直してから動画にする用）")
+                    help="台本と投稿リストだけ作って止める（「ネコの考察」を自分の言葉に直してから動画にする用）")
     ap.add_argument("--fetch", type=int, metavar="N",
                     help="新しいニュースをN本集めて、そのぶん作る（一度使ったニュースは選ばない）")
     args = ap.parse_args()

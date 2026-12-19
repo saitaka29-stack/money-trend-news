@@ -374,6 +374,10 @@ def render_beat(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: 
 SHOW_LINE_END = os.getenv("SHOW_LINE_END", "").lower() in ("1", "true", "yes")
 
 
+# サムネイル画像を別に保存するか。ショートは動画の中から選べるので、既定は保存しない（容量節約）
+SAVE_THUMB = os.getenv("SAVE_THUMB", "").lower() in ("1", "true", "yes")
+
+
 class QuotaExhausted(RuntimeError):
     """今日の無料枠を使い切った（明日まで待つ必要がある）。"""
 
@@ -660,51 +664,50 @@ def add_bgm(video: Path, out_path: Path, index: int, bgm_dir: Path, tmp: Path, v
     return out_path
 
 
-AI_NOTE = "※ナレーションはAI音声合成（キャラクターボイス）、キャラクターはイラストです。"
-POSTING_CHECKLIST = """【投稿前のチェック（YouTubeの方針に合わせるため）】
-□ 台本（_台本.json）の「ネコの考察」と「問いかけ」を読み、自分の考えと違えば自分の言葉に直した
-□ 数字・会社名が元記事と合っている（元記事のリンクで確認）
-□ 「改変されたコンテンツ（AI生成）」の質問：この動画はイラストのキャラと、人間と間違えない
-  キャラ声なので、YouTubeの基準では開示は必須ではない。迷ったら「はい」にしても収益化に不利にはならない
-□ 同じ日に似た動画を何本も出していない（1日1本ずつ）"""
+AI_NOTE = "※ナレーションはAI音声（キャラクターボイス）、キャラクターはイラストです。"
+
+# 投稿リストの先頭に1回だけ書く、毎回同じ設定と確認事項
+POSTING_GUIDE = """【毎回同じ設定】
+・視聴者：「いいえ、子ども向けではありません」
+・改変されたコンテンツ（AI生成）：「いいえ」でOK（イラストの猫と、人と間違えない猫の声のため。迷ったら「はい」でも不利になりません）
+・1日1本ずつ公開する
+
+【投稿前に10秒だけ確認】
+・「ネコの考察」が自分の考えと違えば、説明欄の考察を自分の言葉に直す
+・数字や会社名が気になったら、説明欄の出典リンクで確かめる"""
+
+# 互換のため残す（以前の概要欄ファイルの末尾に付けていたもの）
+POSTING_CHECKLIST = POSTING_GUIDE
 
 
 def description(t: Topic, script: ShortScript, line_url: str = "") -> tuple[str, str]:
-    """YouTubeに貼るタイトルと概要欄の文章を作る。動画の中身（考察・問いかけ）を入れる。"""
+    """YouTubeショートに貼るタイトルと説明欄（最低限）。動画の中身（考察・問いかけ）は入れる。"""
     title = f"【{clean(script.tag)}】{clean(script.video_title)} #Shorts"
     tags = " ".join(f"#{clean(k).lstrip('#').replace(' ', '')}" for k in t.keywords[:3])
-    link = line_url or "（ここにLINE友だち追加のURLを貼る）"
-    items = [f"・{clean(x.label)}" + (f"：{clean(x.text)}" if x.text else "")
-             for x in script.lines if x.section in LIST_SECTIONS]
-    qa = [f"Q. {clean(x.text)}" if x.section == "question" else f"A. {clean(x.text)}"
-          for x in script.lines if x.section in ("question", "answer")]
-    hook = script.texts("hook")
-    body = "\n".join(
-        [
-            clean(hook[0]) if hook else clean(script.video_title),
-            "",
-            *[clean(x) for x in script.texts("news")],
-            "",
-            *(["💡 ポイント", *items, ""] if items else []),
-            *(["❓ Q&A", *qa, ""] if qa else []),
-            "🐱 ネコの考察",
-            *[clean(x) for x in script.texts("opinion")],
-            "",
-            "💬 " + " ".join(clean(x) for x in script.texts("ask")),
-            "",
-            "📰 最新ビジネスニュースを毎週月曜の朝、5本まとめてLINEで無料配信中！",
-            "1分で読める「読まなくていい週刊 お金・トレンド新聞」",
-            f"▼ 友だち追加はこちら\n{link}",
-            "",
-            f"出典：{t.source}\n{t.url}" if t.source else "",
-            "※ニュースの要約に、チャンネル独自の解説・考察を加えています。",
-            AI_NOTE,
-            "※投資判断はご自身でお願いします",
-            "",
-            f"{tags} #ビジネスニュース #副業 #お金の勉強 #Shorts",
-        ]
-    )
-    return title, body
+    hook, news = script.texts("hook"), script.texts("news")
+    opinion, ask = script.texts("opinion"), script.texts("ask")
+    lines = [clean(hook[0]) if hook else clean(script.video_title)]
+    if news:
+        lines.append(clean(news[0]))
+    lines += ["", "🐱 ネコの考察：" + "".join(clean(x) for x in opinion)]
+    if ask:
+        lines.append("💬 " + " ".join(clean(x) for x in ask))
+    if line_url:  # URLが無いときは書かない（貼り忘れの「ここにURL」が残らないように）
+        lines += ["", "📰 最新ビジネスニュースを毎週月曜、LINEで無料配信中", f"▼ 友だち追加 {line_url}"]
+    lines += [""]
+    if t.source:
+        lines.append(f"出典：{t.source} {t.url}".strip())
+    lines += ["※ニュースの要約に、チャンネル独自の解説・考察を加えています。" + AI_NOTE[1:].replace("※", ""),
+              "※投資判断はご自身でお願いします", "", f"{tags} #ビジネスニュース #Shorts"]
+    return title, "\n".join(lines)
+
+
+def posting_list(entries: list[tuple[str, str, str]]) -> str:
+    """投稿に必要なものだけを1つのテキストにまとめる。entries は (動画ファイル名, タイトル, 説明欄)。"""
+    out = [POSTING_GUIDE, ""]
+    for k, (name, title, body) in enumerate(entries, 1):
+        out += [f"━━━━ {k}本目：{name} ━━━━", "▼タイトル", title, "", "▼説明欄", body, ""]
+    return "\n".join(out)
 
 
 HISTORY_FILE = Path(__file__).parent.parent / "data/shorts_history.json"
@@ -748,7 +751,7 @@ def load_script(t: Topic, path: Path, summary: str = "", history: list[dict] | N
 def make_shorts(digest: Digest, out_dir: Path, voice: bool = True, only: list[int] | None = None,
                 music: bool = True, bgm_dir: Path = BGM_DIR, summaries: dict[str, str] | None = None,
                 script_only: bool = False, history_path: Path = HISTORY_FILE) -> list[Short]:
-    """全トピックぶんのショート動画と、概要欄テキストを作る。
+    """全トピックぶんのショート動画と、投稿リスト（タイトル・説明欄）を作る。
 
     summaries: 記事URL → RSSの要約（main.py が output/sources.json に保存）。台本の材料にする。
     script_only: 台本だけ作って止める（考察を自分の言葉に直してから動画にするため）。
@@ -756,6 +759,8 @@ def make_shorts(digest: Digest, out_dir: Path, voice: bool = True, only: list[in
     stamp = re.sub(r"\D", "", digest.issue_date) or "digest"
     line_url = os.getenv("LINE_FRIEND_URL", "")
     history = load_history(history_path)
+    listing = out_dir / f"{stamp}_投稿リスト.txt"
+    out_dir.mkdir(parents=True, exist_ok=True)
     results = []
     for i, t in enumerate(digest.topics, start=1):
         if only and i not in only:
@@ -764,14 +769,20 @@ def make_shorts(digest: Digest, out_dir: Path, voice: bool = True, only: list[in
         log.info("動画 %d/%d を作成中：%s", i, len(digest.topics), clean(t.headline))
         script = load_script(t, out_dir / f"{stamp}_{i}_台本.json", (summaries or {}).get(t.url, ""), history)
         save_history(history, history_path)
-        title, body = description(t, script, line_url)
-        desc = out_dir / f"{stamp}_{i}_概要欄.txt"
-        desc.write_text(f"【タイトル】\n{title}\n\n【概要欄】\n{body}\n\n{POSTING_CHECKLIST}\n", encoding="utf-8")
+        title, _ = description(t, script, line_url)
         if script_only:
-            results.append(Short(out_dir / f"{stamp}_{i}_台本.json", desc, title))
+            results.append(Short(out_dir / f"{stamp}_{i}_台本.json", listing, title))
             continue
         make_topic_video(t, script, digest.issue_date, video, voice=voice,
                          bgm_index=(i - 1) if music else None, bgm_dir=bgm_dir,
-                         thumb_path=out_dir / f"{stamp}_{i}_サムネ.png")
-        results.append(Short(video, desc, title))
+                         thumb_path=out_dir / f"{stamp}_{i}_サムネ.png" if SAVE_THUMB else None)
+        results.append(Short(video, listing, title))
+    # 投稿に必要なもの（タイトル・説明欄）を1つのファイルにまとめる。今ある動画すべてぶん
+    entries = []
+    for i, t in enumerate(digest.topics, start=1):
+        sp = out_dir / f"{stamp}_{i}_台本.json"
+        if sp.exists() and ((out_dir / f"{stamp}_{i}.mp4").exists() or script_only):
+            title, body = description(t, ShortScript.model_validate_json(sp.read_text(encoding="utf-8")), line_url)
+            entries.append((f"{stamp}_{i}.mp4", title, body))
+    listing.write_text(posting_list(entries), encoding="utf-8")
     return results
