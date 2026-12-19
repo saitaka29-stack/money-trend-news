@@ -33,34 +33,37 @@ SYSTEM = """あなたは、最新ビジネスニュースを「どこにチャ�
 # 構成のパターン：説明, 並び（section の順番。×n は同じ種類を n 個）
 FORMATS: dict[str, tuple[str, str]] = {
     "chance3": ("ここにチャンス3つ型",
-                "hook → news×1〜2 → why×1 → point×3（label=チャンスの見出し） → opinion×1〜2 → ask×1 → closing"),
+                "hook → news×1〜2 → why×1 → point×3（label=チャンスの見出し） → opinion×1〜2 → lesson×1 → ask×1 → closing"),
     "qa": ("Q&A型（視聴者が気になる疑問に答える）",
-           "hook → news×1 → question→answer を3組（question=視聴者が思いそうな疑問、answer=子猫の答え） → opinion×1 → ask×1 → closing"),
+           "hook → news×1 → question→answer を3組（question=視聴者が思いそうな疑問、answer=子猫の答え） → opinion×1 → lesson×1 → ask×1 → closing"),
     "proscons": ("いいところ・気をつけたいところ型",
-                 "hook → news×1〜2 → merit×2（いいところ。label はその中身の具体的な見出し） → caution×2（気をつけたいところ。label は中身の具体的な見出し） → opinion×1〜2 → ask×1 → closing"),
+                 "hook → news×1〜2 → merit×2（いいところ。label はその中身の具体的な見出し） → caution×2（気をつけたいところ。label は中身の具体的な見出し） → opinion×1〜2 → lesson×1 → ask×1 → closing"),
     "future": ("これからどうなる？予想型",
-               "hook → news×1 → why×1 → future×3（label=起こりそうな変化。近い順に） → opinion×1 → action×1 → ask×1 → closing"),
+               "hook → news×1 → why×1 → future×3（label=起こりそうな変化。近い順に） → opinion×1 → lesson×1 → action×1 → ask×1 → closing"),
     "conclusion": ("結論ファースト型",
-                   "hook（結論をズバッと言う） → summary×1（結論をひとことで） → news×1〜2 → why×1〜2 → opinion×2 → action×1 → ask×1 → closing"),
+                   "hook（結論をズバッと言う） → summary×1（結論をひとことで） → news×1〜2 → why×1〜2 → opinion×1〜2 → lesson×1 → action×1 → ask×1 → closing"),
 }
 
 PROMPT = """次のニュースから、YouTubeショート（40〜60秒）の台本を作ってください。
 
 ニュース：
 見出し：{headline}
+日付：{date}
 出典：{source}
 記事の要約：{summary}
 そもそも何？：{what}
 どこにチャンス？：{chance}
 キーワード：{keywords}
+考察のヒント（なぜ今？この先は？）：{insight}
+考え方のヒント：{mindset}
 
 今回の構成：{format_name}
 並び：{format_lines}
 
 lines の各要素は section（種類）・label（見出し。point/merit/caution/future のときだけ。その項目の中身がわかる具体的な言葉で14文字以内。「いいところ」「チャンス」のような種類名だけは不可。語尾に「にゃ」を付けない）・text（字幕＝読み上げる文）。
 section に使える種類：
-- hook：最初の一言。問いかけか意外な事実で指を止める（22文字以内）
-- news：何が起きたか。最初の news は「{source}によると」など出典から始める。記事の文を写さず、自分の言葉で言い換える
+- hook：最初の一言。問いかけか意外な事実で指を止める（22文字以内）。「{date}、こんなニュースがあったにゃ！」のように日付で始めてもよい
+- news：何が起きたか。{news_rule}記事の文を写さず、自分の言葉で言い換える
 - why：なぜ今これが起きているのか（背景）
 - point：ここにチャンス（稼ぐ・仕事・副業・投資・ビジネスの目線）
 - question / answer：視聴者が思いそうな疑問と、子猫の答え
@@ -68,6 +71,7 @@ section に使える種類：
 - future：これから起こりそうな変化（予想だとわかる言い方にする）
 - summary：結論をひとことで
 - opinion：子猫自身の考察・意見。「ボクは〜だと思うにゃ。なぜなら〜」のように、理由をつけて自分の視点を言う（記事に書いていない独自の見方）
+- lesson：このニュースから分かること・身につけたい考え方（仕事・お金・生き方に使える、ほかの場面でも役立つ考え方。「ここから分かるのは〜だにゃ」など）
 - action：今日からできる小さな一歩（調べる・比べる・メモする等。特定の銘柄や商品の購入は勧めない）
 - ask：視聴者への問いかけ（「あなたなら〜？コメントで教えてにゃ」など。答えたくなる具体的な質問）
 - closing：ニュースの内容を受けた締めの一言（20文字以内。そのニュースならではの言葉にする。「次も見てね」「楽しみにしてて」のような次回予告や、チャンネル登録・フォローのお願いは書かない）
@@ -89,7 +93,7 @@ SECTION_LABEL = {
     "news": "ニュース", "why": "なぜ今？", "point": "ここにチャンス", "merit": "いいところ",
     "caution": "気をつけたいところ", "future": "これからどうなる？", "question": "Q.", "answer": "A.",
     "summary": "結論", "opinion": "ネコの考察", "you": "あなたにも関係ある？", "action": "今日からできること",
-    "ask": "あなたはどう思う？",
+    "ask": "あなたはどう思う？", "lesson": "ここから学べること",
 }
 VALID_SECTIONS = set(SECTION_LABEL) | {"hook", "closing"}
 GENERIC_LABELS = {"いいところ", "気をつけたいところ", "注意点", "メリット", "デメリット", "チャンス", "ここにチャンス",
@@ -156,7 +160,7 @@ class Beat:
 
 FACE = {"hook": "surprised", "news": "normal", "why": "normal", "point": "happy", "merit": "happy",
         "caution": "serious", "future": "normal", "question": "normal", "answer": "happy", "summary": "wink",
-        "opinion": "happy", "you": "serious", "action": "happy", "ask": "happy", "closing": "wink", "cta": "happy"}
+        "opinion": "happy", "lesson": "wink", "you": "serious", "action": "happy", "ask": "happy", "closing": "wink", "cta": "happy"}
 
 
 # ---------------------------------------------------------------- 作る
@@ -178,6 +182,9 @@ def generate(t: Topic, summary: str = "", fmt: str = "chance3", avoid: list[str]
         prompt = PROMPT.format(
             headline=t.headline, source=t.source or "ニュース", summary=summary or "（要約なし）",
             what=t.what, chance=t.chance, keywords="、".join(t.keywords),
+            date=t.date or "（不明）", insight=t.insight or "（なし）", mindset=t.mindset or "（なし）",
+            news_rule=(f"最初の news は「{t.date}、{t.source or 'ニュース'}によると」のように、日付と出典から始める。"
+                       if t.date else f"最初の news は「{t.source or 'ニュース'}によると」など出典から始める。"),
             format_name=FORMATS[fmt][0], format_lines=FORMATS[fmt][1],
             avoid="、".join(f"「{a}」" for a in (avoid or [])[:12]) or "（なし）", feedback=feedback,
         )
@@ -186,7 +193,7 @@ def generate(t: Topic, summary: str = "", fmt: str = "chance3", avoid: list[str]
         except Exception as exc:  # noqa: BLE001
             log.warning("台本の作成に失敗: %s", str(exc)[:200])
             continue
-        problems = check(script, sources)
+        problems = check(script, sources, t.date)
         if not problems:
             return script
         log.info("台本を書き直します: %s", " / ".join(problems))
@@ -230,9 +237,14 @@ def copied_lines(s: ShortScript, sources: list[str], min_len: int = 18) -> list[
     return out
 
 
-def check(s: ShortScript, sources: list[str]) -> list[str]:
+def check(s: ShortScript, sources: list[str], date: str = "") -> list[str]:
     """YouTubeの「独自性」の観点で足りないところを返す。"""
     problems = []
+    if not s.texts("lesson"):
+        problems.append("lesson（このニュースから分かること・考え方）がない")
+    news = s.texts("news")
+    if date and news and date not in news[0] and not any(date in h for h in s.texts("hook")):
+        problems.append(f"いつのニュースか分からない（最初の news を「{date}、〜によると」で始める）")
     if not s.texts("opinion"):
         problems.append("opinion（子猫自身の考察・意見と理由）がない")
     if not s.texts("ask"):
@@ -250,6 +262,12 @@ def check(s: ShortScript, sources: list[str]) -> list[str]:
 
 def repair(s: ShortScript, t: Topic) -> ShortScript:
     """書き直してもだめだったところを、最低限の形で補う。"""
+    news = [x for x in s.lines if x.section == "news"]
+    if t.date and news and t.date not in news[0].text and not any(t.date in h for h in s.texts("hook")):
+        news[0].text = f"{t.date}、" + news[0].text
+    if not s.texts("lesson"):
+        idx = next((i for i, x in enumerate(s.lines) if x.section in ("action", "ask", "closing")), len(s.lines))
+        s.lines.insert(idx, Line(section="lesson", text=_lesson(t)))
     if not s.texts("opinion"):
         idx = next((i for i, x in enumerate(s.lines) if x.section in ("ask", "closing")), len(s.lines))
         s.lines.insert(idx, Line(section="opinion", text="ボクは、ここが一番のチャンスだと思うにゃ。"))
@@ -257,6 +275,11 @@ def repair(s: ShortScript, t: Topic) -> ShortScript:
         idx = next((i for i, x in enumerate(s.lines) if x.section == "closing"), len(s.lines))
         s.lines.insert(idx, Line(section="ask", text="あなたならどう活かすにゃ？コメントで教えてにゃ！"))
     return s
+
+
+def _lesson(t: Topic) -> str:
+    m = _strip(t.mindset)
+    return m if m else "ニュースの裏には、いつも「困っている人」がいるにゃ。そこにチャンスがあるにゃ。"
 
 
 def _strip(text: str) -> str:
@@ -272,10 +295,12 @@ def fallback(t: Topic) -> ShortScript:
         video_title=_strip(t.headline),
         lines=[
             Line(section="hook", text=_strip(t.headline)),
-            Line(section="news", text=f"{t.source}のニュースだにゃ。" if t.source else "今週のニュースだにゃ。"),
+            Line(section="news", text=(f"{t.date}、" if t.date else "") + (
+                f"{t.source}のニュースだにゃ。" if t.source else "今週のニュースだにゃ。")),
             Line(section="news", text=t.what),
             *[Line(section="point", label=k, text="") for k in kws],
             Line(section="opinion", text=t.chance),
+            Line(section="lesson", text=_lesson(t)),
             Line(section="ask", text=f"あなたは「{kws[0]}」、どう思うにゃ？コメントで教えてにゃ！"),
             Line(section="closing", text="チャンスは情報から、だにゃ！"),
         ],

@@ -18,7 +18,18 @@ def from_article(a: Article, **fields) -> Topic:
     fields["chance"] = annotate(fields.get("chance", ""), used)
     fields["insight"] = annotate(fields.get("insight", ""), used)
     fields["mindset"] = annotate(fields.get("mindset", ""), used)
-    return Topic(**fields, url=a.url, source=a.source, category=a.category, theme=a.theme, ai=is_ai(a))
+    return Topic(**fields, url=a.url, source=a.source, date=jp_date(a.published), category=a.category,
+                 theme=a.theme, ai=is_ai(a))
+
+
+def jp_date(dt) -> str:
+    """記事の日時を日本時間の「12月30日」の形にする（分からなければ空）。"""
+    if dt is None:
+        return ""
+    from datetime import timedelta, timezone
+
+    d = dt.astimezone(timezone(timedelta(hours=9))) if dt.tzinfo else dt
+    return f"{d.month}月{d.day}日"
 
 JST = timezone(timedelta(hours=9))
 

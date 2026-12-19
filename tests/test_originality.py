@@ -105,3 +105,28 @@ def test_posting_list_is_minimal_and_has_no_placeholder():
     assert "https://lin.ee/x" in description(d.topics[1], s, "https://lin.ee/x")[1]
     text = posting_list([("a.mp4", title, body)])
     assert text.startswith(POSTING_GUIDE) and "▼タイトル" in text and "▼説明欄" in text
+
+
+def test_news_date_and_lesson_are_required():
+    from datetime import datetime, timezone
+
+    from src.short_script import fallback
+    from src.writer import jp_date
+
+    assert jp_date(datetime(2026, 12, 29, 16, 0, tzinfo=timezone.utc)) == "12月30日"  # 日本時間に直す
+    assert jp_date(None) == ""
+    d = parse_text((Path(__file__).parent.parent / "docs/sample_output_live.txt").read_text(encoding="utf-8"))
+    t = d.topics[1].model_copy(update={"date": "12月30日", "mindset": "変化の裏に仕事ありにゃ。"})
+    s = ShortScript.model_validate({"format": "chance3", "tag": "x", "video_title": "x", "lines": [
+        {"section": "hook", "text": "びっくりにゃ"}, {"section": "news", "text": "PR TIMESによると、何かが起きたにゃ。"},
+        {"section": "opinion", "text": "ボクは良いと思うにゃ。"}, {"section": "ask", "text": "どう思う？"}]})
+    probs = check(s, [], "12月30日")
+    assert any("lesson" in p for p in probs) and any("いつのニュース" in p for p in probs)
+    fixed = repair(s, t)
+    assert fixed.texts("news")[0].startswith("12月30日、") and fixed.texts("lesson") == ["変化の裏に仕事ありにゃ。"]
+    assert not check(fixed, [], "12月30日")
+    fb = fallback(t)
+    assert fb.texts("news")[0].startswith("12月30日、") and fb.texts("lesson")
+    for i, b in enumerate(beats(fb)):
+        render_beat(b, fb, t, d.issue_date, i, 3)
+    assert "ここから学べること" in description(t, fb)[1]

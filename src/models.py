@@ -56,6 +56,7 @@ class Topic(BaseModel):
     hook: str = Field(default="", description="通知の1行目に出す、思わず開きたくなる一言（25文字以内）")
     url: str = ""
     source: str = ""
+    date: str = ""  # 記事が出た日（例：12月30日）。ショート動画で「〇月〇日、こんなニュースが」と言うため
     category: Category = "money"
     theme: str = ""
     ai: bool = False  # AI関連の話題か（1人あたり1本までにするため）

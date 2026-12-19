@@ -93,7 +93,7 @@ def pose_for(section: str, face: str, topic_text: str = "") -> str:
     return {
         "hook": "surprised", "news": "search", "why": "think", "point": "cheer", "points": "cheer",
         "merit": "cheer", "caution": "trouble", "future": "think", "question": "think", "answer": "point",
-        "summary": "thumbsup", "opinion": "point", "you": "trouble", "action": "search", "ask": "phone",
+        "summary": "thumbsup", "opinion": "point", "lesson": "think", "you": "trouble", "action": "search", "ask": "phone",
         "closing": "thumbsup", "cta": "phone",
     }.get(section, LEGACY_FACE.get(face, "point"))
 

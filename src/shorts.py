@@ -271,7 +271,7 @@ def _title_band(d: ImageDraw.ImageDraw, script: ShortScript, issue_date: str, th
 
 SECTION_COLOR = {
     "news": SKY, "why": SKY, "point": GREEN, "merit": GREEN, "caution": (255, 140, 60), "future": (170, 130, 255),
-    "summary": YELLOW, "opinion": (255, 170, 200), "you": (255, 140, 60), "action": GREEN, "ask": (255, 214, 0),
+    "summary": YELLOW, "opinion": (255, 170, 200), "lesson": (120, 220, 255), "you": (255, 140, 60), "action": GREEN, "ask": (255, 214, 0),
 }
 
 
@@ -328,7 +328,7 @@ def render_beat(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: 
         d.ellipse([MARGIN_X, y, MARGIN_X + 130, y + 130], fill=bc)
         d.text((MARGIN_X + 36, y + 14), badge, font=_font(96), fill=WHITE, stroke_width=3, stroke_fill=WHITE)
         _body_text(d, b.text, y + 180, width, th.accent, max_lines=4)
-    elif b.section in ("opinion", "summary", "ask"):
+    elif b.section in ("opinion", "summary", "ask", "lesson"):
         y = _pill(d, MARGIN_X, y, label, color, size=50) + 40
         # 吹き出し（ネコの考察・結論・問いかけは、カードで目立たせる）
         font, lines = _fit(clean(b.text), width - 40, 4, [80, 72, 66, 60])
@@ -690,6 +690,9 @@ def description(t: Topic, script: ShortScript, line_url: str = "") -> tuple[str,
     if news:
         lines.append(clean(news[0]))
     lines += ["", "🐱 ネコの考察：" + "".join(clean(x) for x in opinion)]
+    lesson = script.texts("lesson")
+    if lesson:
+        lines.append("💡 ここから学べること：" + "".join(clean(x) for x in lesson))
     if ask:
         lines.append("💬 " + " ".join(clean(x) for x in ask))
     if line_url:  # URLが無いときは書かない（貼り忘れの「ここにURL」が残らないように）
