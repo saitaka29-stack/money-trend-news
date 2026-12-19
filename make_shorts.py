@@ -6,6 +6,7 @@
   python make_shorts.py --only 1    # 1本目だけ作る
   python make_shorts.py --no-voice  # 読み上げ音声なし（あとで自分の声を足す用）
   python make_shorts.py --no-bgm    # BGMなし
+  python make_shorts.py --fetch 10   # 新しいニュースを10本集めて、10本作る（週刊の配信とは別）
   python make_shorts.py --script-only  # 台本だけ作る → 「ネコの考察」を自分の言葉に直す → もう一度実行して動画に
 
 BGMは assets/bgm/ に曲を置けばそれを使い、無ければオリジナル曲を自動で作る。
@@ -79,10 +80,23 @@ def main() -> int:
     ap.add_argument("--no-bgm", action="store_true", help="BGMを入れない")
     ap.add_argument("--script-only", action="store_true",
                     help="台本と概要欄だけ作って止める（「ネコの考察」を自分の言葉に直してから動画にする用）")
+    ap.add_argument("--fetch", type=int, metavar="N",
+                    help="新しいニュースをN本集めて、そのぶん作る（一度使ったニュースは選ばない）")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
-    if args.from_text:
+    summaries: dict[str, str] = {}
+    if args.fetch:
+        from src import stock
+
+        digest, summaries = stock.fetch(args.fetch)
+        args.out.mkdir(parents=True, exist_ok=True)
+        stamp = re.sub(r"\D", "", digest.issue_date)
+        (args.out / f"{stamp}_ニュース.json").write_text(digest.model_dump_json(indent=2), encoding="utf-8")
+        (args.out / f"{stamp}_要約.json").write_text(json.dumps(summaries, ensure_ascii=False, indent=2),
+                                                    encoding="utf-8")
+        stock.mark_used([t.url for t in digest.topics])
+    elif args.from_text:
         digest = parse_text(args.from_text.read_text(encoding="utf-8"))
     elif args.digest.exists():
         digest = Digest.model_validate_json(args.digest.read_text(encoding="utf-8"))
@@ -94,7 +108,8 @@ def main() -> int:
         return 1
 
     sources = ROOT / "output/sources.json"  # 記事の要約（台本の材料）
-    summaries = json.loads(sources.read_text(encoding="utf-8")) if sources.exists() else {}
+    if not summaries and sources.exists():
+        summaries = json.loads(sources.read_text(encoding="utf-8"))
     shorts = make_shorts(digest, args.out, voice=not args.no_voice, only=args.only, music=not args.no_bgm,
                          summaries=summaries, script_only=args.script_only)
     print("\nできあがり 🎬")
