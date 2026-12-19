@@ -1,15 +1,6 @@
 // ============================================================
-// ★★★ ここに3つ入れてください（' ' の間に貼り付け）★★★
-// ============================================================
-const CONFIG = {
-  LINE_CHANNEL_ACCESS_TOKEN: 'ここにLINEのチャネルアクセストークンを貼る',
-  SUBSCRIBERS_TOKEN: 'ここに自分で決めた合言葉を書く',
-  MAX_SUBSCRIBERS: '40',
-  NOTIFY_EMAIL: '',  // 空のままでOK（このGoogleアカウントに通知が届きます）
-  GEMINI_API_KEY: '',  // ← GeminiのAPIキーを ' ' の間に貼る（GitHubに登録できない場合の代わり）
-};
-// ============================================================
-// ↓ここから下は触らなくてOKです
+// 本体のプログラム（更新のときは、このファイルだけ丸ごと貼り替えればOK）
+// トークンや合言葉は「設定.gs」に書きます。このファイルには書きません
 // ============================================================
 
 /**
@@ -23,7 +14,7 @@ const CONFIG = {
  *  4. GitHub Actions から「配信対象の userId 一覧」を取り出せるようにする（合言葉つき）
  *  5. 「今週」と送られたら、今週号（月曜に配信したもの）を返信する（返信なので無料）
  *
- * 設定は、このファイル一番上の CONFIG に書く（または「プロジェクトの設定 → スクリプト プロパティ」でも可）
+ * 設定は、別ファイル「設定.gs」の CONFIG に書く（または「プロジェクトの設定 → スクリプト プロパティ」でも可）
  *  LINE_CHANNEL_ACCESS_TOKEN … LINEのチャネルアクセストークン（長期）
  *  SUBSCRIBERS_TOKEN         … GitHub Actions と共有する合言葉（自分で決めた長い文字列）
  *  MAX_SUBSCRIBERS           … 定員（省略時 40）
@@ -47,7 +38,7 @@ const MAX_INTERESTS = 3;
 function prop_(key, fallback) {
   const v = PropertiesService.getScriptProperties().getProperty(key);
   if (v !== null && v !== '') return v;
-  const c = CONFIG[key];
+  const c = typeof CONFIG === 'undefined' ? undefined : CONFIG[key]; // 設定.gs が無くても止まらない
   return c === undefined || c === '' || String(c).indexOf('ここに') === 0 ? fallback : String(c).trim();
 }
 function maxSubscribers_() { return parseInt(prop_('MAX_SUBSCRIBERS', '40'), 10); }
