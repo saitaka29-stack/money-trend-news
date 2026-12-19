@@ -88,11 +88,13 @@ def available(folder: Path = ASSET_DIR) -> list[str]:
 
 def pose_for(section: str, face: str, topic_text: str = "") -> str:
     """場面に合うポーズ名を決める。"""
-    if section == "points" and any(w in topic_text for w in HOUSE_WORDS):
+    if section in ("point", "points", "merit") and any(w in topic_text for w in HOUSE_WORDS):
         return "house"
     return {
-        "hook": "surprised", "news": "search", "why": "think", "points": "cheer",
-        "you": "trouble", "action": "search", "closing": "thumbsup", "cta": "phone",
+        "hook": "surprised", "news": "search", "why": "think", "point": "cheer", "points": "cheer",
+        "merit": "cheer", "caution": "trouble", "future": "think", "question": "think", "answer": "point",
+        "summary": "thumbsup", "opinion": "point", "you": "trouble", "action": "search", "ask": "phone",
+        "closing": "thumbsup", "cta": "phone",
     }.get(section, LEGACY_FACE.get(face, "point"))
 
 

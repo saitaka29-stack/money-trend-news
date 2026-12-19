@@ -33,10 +33,11 @@ def test_beats_render_and_description():
     script = fallback(t)
     bs = beats(script)
     assert bs[0].section == "hook" and bs[-1].section == "cta"
-    assert [b.point_index for b in bs if b.section == "points"] == [0, 1, 2]
+    assert [b.index for b in bs if b.section == "point"] == [0, 1, 2]
+    assert any(b.section == "opinion" for b in bs) and any(b.section == "ask" for b in bs)
     img = render_beat(bs[0], script, t, d.issue_date, 0, len(bs))
     assert img.size == (1080, 1920)
-    assert "ひとつ目" in narration(next(b for b in bs if b.section == "points"))
+    assert "ひとつ目" in narration(next(b for b in bs if b.section == "point"))
     title, body = description(t, script, "https://lin.ee/example")
     assert title.startswith("【") and title.endswith("#Shorts") and "https://lin.ee/example" in body
     assert clean("🚀 テスト！") == "テスト！"

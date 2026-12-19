@@ -6,6 +6,7 @@
   python make_shorts.py --only 1    # 1本目だけ作る
   python make_shorts.py --no-voice  # 読み上げ音声なし（あとで自分の声を足す用）
   python make_shorts.py --no-bgm    # BGMなし
+  python make_shorts.py --script-only  # 台本だけ作る → 「ネコの考察」を自分の言葉に直す → もう一度実行して動画に
 
 BGMは assets/bgm/ に曲を置けばそれを使い、無ければオリジナル曲を自動で作る。
 
@@ -76,6 +77,8 @@ def main() -> int:
     ap.add_argument("--only", type=int, nargs="*", help="作る番号（例：--only 1 3）")
     ap.add_argument("--no-voice", action="store_true", help="読み上げ音声を入れない")
     ap.add_argument("--no-bgm", action="store_true", help="BGMを入れない")
+    ap.add_argument("--script-only", action="store_true",
+                    help="台本と概要欄だけ作って止める（「ネコの考察」を自分の言葉に直してから動画にする用）")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -93,7 +96,7 @@ def main() -> int:
     sources = ROOT / "output/sources.json"  # 記事の要約（台本の材料）
     summaries = json.loads(sources.read_text(encoding="utf-8")) if sources.exists() else {}
     shorts = make_shorts(digest, args.out, voice=not args.no_voice, only=args.only, music=not args.no_bgm,
-                         summaries=summaries)
+                         summaries=summaries, script_only=args.script_only)
     print("\nできあがり 🎬")
     for s in shorts:
         print(f"  {s.video}\n  {s.description}")
