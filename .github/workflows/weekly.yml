@@ -13,7 +13,7 @@ on:
       mode:
         description: "配信モード"
         type: choice
-        options: [push, subscribers, broadcast]
+        options: [push, subscribers, broadcast, openchat]
         default: push
 
 permissions:
@@ -69,6 +69,8 @@ jobs:
           SUBSCRIBERS_URL: ${{ secrets.SUBSCRIBERS_URL }}
           SUBSCRIBERS_TOKEN: ${{ secrets.SUBSCRIBERS_TOKEN }}
           MAX_RECIPIENTS: ${{ vars.MAX_RECIPIENTS || '40' }}
+          # openchat モード用（任意）：オープンチャットの参加URL。貼る文章の最後に「友だちにも教えてね」として付く
+          OPENCHAT_URL: ${{ vars.OPENCHAT_URL }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python main.py --dry-run

@@ -4,6 +4,7 @@
   python main.py --dry-run --fixture tests/fixtures/sample_articles.json
   python main.py                           # .env の DELIVERY_MODE で送信（push/broadcast）
   python main.py --mode subscribers        # 友だち登録の先着40人に送信（無料枠を超えない）
+  python main.py --mode openchat           # オープンチャットに貼る用の文章を自分のLINEに送る
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from dotenv import load_dotenv
 
 from src import collector, rule_based, selector, writer
 from src.dedup import SentStore
-from src.formatter import flex, text
+from src.formatter import flex, openchat, text
 from src.line_sender import send, to_messages
 from src.personalize import digest_for
 
@@ -29,7 +30,7 @@ def main() -> int:
     load_dotenv(ROOT / ".env")
     ap = argparse.ArgumentParser(description="週刊お金・トレンドAI新聞")
     ap.add_argument("--dry-run", action="store_true", help="LINE送信せず文面を表示する")
-    ap.add_argument("--mode", choices=["push", "subscribers", "broadcast"], default=os.getenv("DELIVERY_MODE", "push"))
+    ap.add_argument("--mode", choices=["push", "subscribers", "broadcast", "openchat"], default=os.getenv("DELIVERY_MODE", "push"))
     ap.add_argument("--format", choices=["text", "flex"], default="text", help="LINEメッセージ形式")
     ap.add_argument("--fixture", type=Path, help="RSSの代わりに保存済み記事JSONを使う（オフライン確認用）")
     ap.add_argument("--save-articles", type=Path, help="収集した記事をJSONに保存する（fixture作成用）")
@@ -82,16 +83,24 @@ def main() -> int:
         pool = rule_based.write(chosen)
 
     # F4 整形・送信（読む人の興味ごとに5本を選んで作る）
+    invite_url = os.getenv("OPENCHAT_URL", "").strip()
+
     def build(interests: tuple[str, ...]) -> list[dict]:
         d = digest_for(pool, interests, max_n)
+        if args.mode == "openchat":  # みんなで読むので興味は使わず標準の5本。貼るのでテキストのみ
+            return to_messages(openchat.kit(d, invite_url))
         return flex.render(d) if args.format == "flex" else to_messages(text.render(d))
 
     digest = digest_for(pool, (), max_n)  # 興味が未回答の人向け（標準）
-    texts = text.render(digest)
+    texts = openchat.kit(digest, invite_url) if args.mode == "openchat" else text.render(digest)
     messages = build(())
 
     out = ROOT / "output"
     out.mkdir(exist_ok=True)
+    # 貼る用の文章は毎回ファイルにも残す（LINEに届かなかったときは Actions の Artifacts から取れる）
+    (out / "openchat.txt").write_text(
+        "\n\n=== ここで区切って貼る ===\n\n".join(openchat.render(digest, invite_url)), encoding="utf-8"
+    )
     (out / "preview.txt").write_text("\n\n=== 次のメッセージ ===\n\n".join(texts), encoding="utf-8")
     (out / "messages.json").write_text(json.dumps(messages, ensure_ascii=False, indent=2), encoding="utf-8")
 

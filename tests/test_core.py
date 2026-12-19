@@ -472,3 +472,28 @@ def test_insight_rendered_before_chance_and_hidden_when_empty():
     out = render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"], insight="人手不足が背景。広がりそう"))
     assert out.index("🔍 考察") < out.index("💰 どこにチャンス")
     assert "🔍" not in render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"]))
+
+
+def test_openchat_kit_guide_then_paste_text():
+    from src.formatter import openchat
+
+    t = Topic(headline="見出し", what="何", chance="チャンス", keywords=["A"], url="https://e.com", source="S")
+    d = Digest(issue_date="2026/12/21", intro="導入", topics=[t] * 3)
+    kit = openchat.kit(d, "https://line.me/ti/g2/xxx")
+    assert kit[0].startswith("📋") and len(kit) == 2
+    assert "1️⃣" in kit[1] and kit[1].rstrip().endswith("https://line.me/ti/g2/xxx")
+    # 長くて5つに分かれたときは、案内を省いて貼る文章を優先（LINEは1回5吹き出しまで）
+    long = Topic(headline="長", what="あ" * 1500, chance="い" * 300, keywords=["A"], url="https://e.com", source="S")
+    big = openchat.kit(Digest(issue_date="x", intro="y", topics=[long] * 4))
+    assert len(big) == 5 and not big[0].startswith("📋")
+
+
+def test_send_openchat_goes_only_to_owner(monkeypatch):
+    from src import line_sender
+
+    posted = []
+    monkeypatch.setenv("LINE_USER_ID", "OWNER")
+    monkeypatch.setattr(line_sender, "remaining_quota", lambda: 3)
+    monkeypatch.setattr(line_sender, "_post", lambda kind, body: posted.append((kind, body["to"])))
+    assert line_sender.send([{"type": "text", "text": "x"}], "openchat") == [()]
+    assert posted == [("push", "OWNER")]

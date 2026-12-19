@@ -18,6 +18,25 @@ RSS収集 → 配信済み・重複を除外 → AIで採点・厳選 → AIで�
 > ⚠️ LINEは「受け取る人数」で数えます。月曜が5回ある月は「人数×5通」になるため、無料枠（月200通）に必ず収まるのは **40人まで**。
 > 一般公開するときは `DELIVERY_MODE=subscribers` にして、**先着40人だけに配信・41人目からは順番待ち＋運営者へメール通知** する仕組み（[gas/README.md](gas/README.md)）を使ってください。送信前に今月の残り通数も確認し、足りない分は送りません。
 
+### 40人より多く届けたいとき：オープンチャット方式（0円・人数の上限なし）
+
+LINEオープンチャットは参加人数が多くても無料です。ただしBotで自動投稿する公式の方法がないため、**最後の「貼る」だけを人がやり、それ以外は全部自動**にします。
+
+```
+月曜 7:30  記事を自動で作る → 自分のLINEに「貼る用の文章」が届く（LINEの通数は週1通だけ）
+自分       吹き出しを長押し →「コピー」→ オープンチャットに貼る（30秒）
+読者       オープンチャットの通知で読む
+```
+
+1. LINEアプリでオープンチャットを作る（参加者の発言を制限する設定があれば使うと読みやすい）
+2. GitHub の **Variables** に `DELIVERY_MODE` = `openchat` を登録（Secrets は `LINE_CHANNEL_ACCESS_TOKEN` と `LINE_USER_ID` だけでOK）
+3. （任意）**Variables** に `OPENCHAT_URL`（オープンチャットの参加URL）を登録すると、貼る文章の最後に「友だちにも教えてね」として付きます
+4. 毎週月曜、自分のLINEに「📋 オープンチャット用の今週号」と貼る用の文章が届きます
+
+- オープンチャットでは全員が同じ号を読むので、アンケートの興味による選び分けは使わず、標準の5本になります
+- 貼る用の文章は毎回 `output/openchat.txt` にも保存されます（LINEに届かなかったときは Actions の Artifacts「preview」から取れます）
+- 参加してもらうときは「通知をオンにしてね」と一言添えると、読まれやすくなります
+
 ## ディレクトリ構成
 
 ```
@@ -33,7 +52,8 @@ src/writer.py           AIによる文章化（見出し／そもそも何？／
 src/llm_client.py       AI呼び出し（GitHub Models / Gemini / OpenAI互換。JSONスキーマで出力固定・失敗時は別モデルに切替）
 src/formatter/text.py   LINEテキストメッセージ（MVP）
 src/formatter/flex.py   LINE Flex Message（カルーセル）
-src/line_sender.py      LINE送信（push / subscribers / broadcast。送信前に今月の残り通数を確認）
+src/formatter/openchat.py  オープンチャットに貼る用の文章（自分に送ってコピー＆貼り付け）
+src/line_sender.py      LINE送信（push / subscribers / broadcast / openchat。送信前に今月の残り通数を確認）
 gas/Code.gs             友だち名簿・定員管理・通知（Google Apps Script。無料）
 .github/workflows/weekly.yml  毎週月曜 7:30 JST に自動実行
 ```
@@ -81,6 +101,9 @@ python main.py --mode push
 
 # ④ 友だち全員に送信
 python main.py --mode broadcast
+
+# ⑤ オープンチャットに貼る用の文章を自分のLINEに送る
+python main.py --mode openchat
 ```
 
 `--dry-run` の結果は `output/preview.txt` と `output/messages.json` にも保存されます。

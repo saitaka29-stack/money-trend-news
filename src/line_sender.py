@@ -5,6 +5,8 @@
   subscribers … 友だち登録の先着 MAX_RECIPIENTS 人（既定40人）だけに送る ← 一般公開はこれ
                  （名簿は Google Apps Script の Webhook が作る。gas/Code.gs 参照）
   broadcast   … 友だち全員に送る（人数を制限できないので非推奨）
+  openchat    … 自分（LINE_USER_ID）だけに「オープンチャットに貼る用の文章」を送る
+                 （コピーして貼れば人数の上限なし・0円。LINEの通数は週1通だけ）
 
 どのモードでも、送る前に「今月あと何通送れるか」をLINEに問い合わせ、
 足りない分は送らない（＝無料枠を絶対に超えない）。
@@ -108,7 +110,7 @@ def send(build: Builder | list[dict], mode: str = "push") -> list[tuple[str, ...
     max_n = int(os.getenv("MAX_RECIPIENTS", DEFAULT_MAX_RECIPIENTS))
     remaining = remaining_quota()
 
-    if mode == "push":
+    if mode in ("push", "openchat"):
         if remaining is not None and remaining < 1:
             notify_owner("今月のLINE無料枠（200通）を使い切ったため、今週の配信を止めました。")
             return []
@@ -146,7 +148,7 @@ def send(build: Builder | list[dict], mode: str = "push") -> list[tuple[str, ...
         log.info("興味の組み合わせ %d通りで配信しました", len(groups))
         return list(groups)
 
-    raise ValueError(f"不明な配信モード: {mode}（push / subscribers / broadcast）")
+    raise ValueError(f"不明な配信モード: {mode}（push / subscribers / broadcast / openchat）")
 
 
 def _post(kind: str, body: dict) -> None:
