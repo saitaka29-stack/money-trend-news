@@ -8,15 +8,17 @@
 | `cat_search.png` | ニュース／今日からできること | ✅ |
 | `cat_trouble.png` | あなたにも関係ある？ | ✅ |
 | `cat_house.png` | 住まい・不動産の話題の「ここにチャンス」 | ✅ |
-| `cat_surprised.png` | つかみ（最初の問いかけ） | まだ（今は point で代用） |
-| `cat_think.png` | なぜ今？ | まだ（今は search で代用） |
-| `cat_cheer.png` | ここにチャンス3つ | まだ（今は point で代用） |
-| `cat_thumbsup.png` | 締めの一言 | まだ（今は point で代用） |
-| `cat_phone.png` | LINEの案内 | まだ（今は point で代用） |
+| `cat_surprised.png` | つかみ（最初の問いかけ） | ✅ |
+| `cat_think.png` | なぜ今？ | ✅ |
+| `cat_cheer.png` | ここにチャンス3つ | ✅ |
+| `cat_thumbsup.png` | 締めの一言 | ✅ |
+| `cat_phone.png` | LINEの案内 | ✅ |
 
 `cat_avatar.png`（丸いアイコン）はYouTube・LINEのアイコン用、`original_sheet.webp` は元の画像（見本）です。
 
-## 足りないポーズの作り方
+## ポーズを増やすときの作り方
+
+プロンプトは ChatGPT・Gemini アプリどちらでも使えます。複数作るときは1つのメッセージにまとめて貼ってください（`.claude/skills/image-prompts`）。
 
 ファイルを置けば、次に動画を作るときから自動で使われます。**白い背景のままでOK**（動画にするとき自動で透明にします）。
 
