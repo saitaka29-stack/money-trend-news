@@ -349,7 +349,8 @@ def beats(s: ShortScript, cta: str | None = None) -> list[Beat]:
         for part in split_long(x.text):
             out.append(Beat(x.section, part, FACE.get(x.section, "normal")))
         i += 1
-    out.append(Beat("cta", cta or CTA_VARIANTS[0], FACE["cta"]))
+    if cta:  # LINE案内の画面は、文言を渡されたときだけ最後に付ける
+        out.append(Beat("cta", cta, FACE["cta"]))
     # 「〇〇によると、」のような短すぎる字幕や、読点で終わる字幕は次の文とまとめる
     merged: list[Beat] = []
     for b in out:

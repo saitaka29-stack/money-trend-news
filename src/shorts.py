@@ -356,7 +356,14 @@ def render_beat(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: 
     img.paste(m, (MARGIN_X - 40, CHARACTER_BOTTOM - m.height), m)
     if t.source:
         d.text((MARGIN_X - 40 + m.width + 20, CHARACTER_BOTTOM - 60), f"出典：{clean(t.source)}", font=_font(34), fill=GRAY)
+    if b.section == "closing":  # 最後の場面に注意書き（LINE案内の画面をなくしたので、ここに出す）
+        d.text((MARGIN_X - 40 + m.width + 20, CHARACTER_BOTTOM - 110), "※投資判断はご自身でお願いします",
+               font=_font(34), fill=GRAY)
     return img
+
+
+# 動画の最後に「LINEで無料配信中」の画面を入れるか。既定はなし（LINEの案内は概要欄だけ）
+SHOW_LINE_END = os.getenv("SHOW_LINE_END", "").lower() in ("1", "true", "yes")
 
 
 class QuotaExhausted(RuntimeError):
@@ -565,7 +572,7 @@ def make_topic_video(t: Topic, script: ShortScript, issue_date: str, out_path: P
     """1トピック分の縦型動画（mp4）を作る。字幕は1文ずつ切り替わる。bgm_index を渡すとBGMも入れる。"""
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg が見つかりません（https://ffmpeg.org/ から入れてください）")
-    bs = beats(script, script.cta or None)
+    bs = beats(script, script.cta if SHOW_LINE_END else None)
     th = theme_by_name(script.theme)
     slides = [render_beat(b, script, t, issue_date, i, len(bs), th) for i, b in enumerate(bs)]
     texts = [narration(b) for b in bs]

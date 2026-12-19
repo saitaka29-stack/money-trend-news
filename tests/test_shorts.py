@@ -32,7 +32,8 @@ def test_beats_render_and_description():
     t = d.topics[1]
     script = fallback(t)
     bs = beats(script)
-    assert bs[0].section == "hook" and bs[-1].section == "cta"
+    assert bs[0].section == "hook" and bs[-1].section != "cta"
+    assert beats(script, "LINEで配信中")[-1].section == "cta"
     assert [b.index for b in bs if b.section == "point"] == [0, 1, 2]
     assert any(b.section == "opinion" for b in bs) and any(b.section == "ask" for b in bs)
     img = render_beat(bs[0], script, t, d.issue_date, 0, len(bs))
