@@ -212,6 +212,14 @@ def theme_by_name(name: str) -> Theme:
     return next((th for th in THEMES if th.name == name), THEMES[0])
 
 
+def _mark_color(th: "Theme") -> tuple:
+    """つかみの文字の下に引くマーカーの色。白っぽい色だと白い文字が読めないので、濃い色にする。"""
+    r, g, b = th.tag[:3]
+    if 0.299 * r + 0.587 * g + 0.114 * b > 170:
+        return tuple(int(c * 0.45) for c in th.accent[:3])
+    return th.tag
+
+
 def themes_by_recency(recent: list[str]) -> list[str]:
     """使っていない順に見た目を並べる（recent は新しい順）。"""
     order = [th.name for th in THEMES]
@@ -341,7 +349,7 @@ def render_beat(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: 
         y = 640
         for line in lines:
             w = int(font.getlength(line))
-            d.rectangle([MARGIN_X - 8, y + int(font.size * 0.6), MARGIN_X + w + 8, y + int(font.size * 1.1)], fill=th.tag)
+            d.rectangle([MARGIN_X - 8, y + int(font.size * 0.6), MARGIN_X + w + 8, y + int(font.size * 1.1)], fill=_mark_color(th))
             _rich_line(d, MARGIN_X, y, line, font, WHITE, accent=th.accent)
             y += int(font.size * 1.4)
     else:
