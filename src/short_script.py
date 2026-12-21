@@ -98,7 +98,7 @@ SECTION_LABEL = {
 VALID_SECTIONS = set(SECTION_LABEL) | {"hook", "closing"}
 GENERIC_LABELS = {"いいところ", "気をつけたいところ", "注意点", "メリット", "デメリット", "チャンス", "ここにチャンス",
                   "これからどうなる？", "変化", "ポイント"}
-MAX_CAPTION = 34  # 字幕1枚に収める文字数の目安。超える文は「。」で分ける
+MAX_CAPTION = 26  # 字幕1枚に収める文字数の目安（テンポよく切り替えるため短め）。超える文は「。」や「、」で分ける
 CTA_VARIANTS = [
     "こんなニュースを毎週5本、LINEで無料配信中だにゃ。概要欄から友だち追加してにゃー！",
     "続きの4本はLINEで読めるにゃ。毎週月曜の朝に届くから、概要欄からどうぞにゃ！",
@@ -313,8 +313,23 @@ def split_long(text: str, limit: int = MAX_CAPTION) -> list[str]:
     if len(text) <= limit:
         return [text]
     parts = [p for p in re.split(r"(?<=[。！？!?])", text) if p.strip()]
+    pieces: list[str] = []
+    for p in parts:  # 1文がまだ長すぎるときは「、」でも分ける（「〇〇によると、」だけの短い切れ端は作らない）
+        if len(p) > limit:
+            sub = [q for q in re.split(r"(?<=、)", p) if q]
+            buf = ""
+            for q in sub:
+                if buf and len(buf) + len(q) > limit and len(buf) >= 10:
+                    pieces.append(buf)
+                    buf = q
+                else:
+                    buf += q
+            if buf:
+                pieces.append(buf)
+        else:
+            pieces.append(p)
     out: list[str] = []
-    for p in parts:
+    for p in pieces:
         if out and len(out[-1]) + len(p) <= limit:
             out[-1] += p
         else:
@@ -381,7 +396,8 @@ def beats(s: ShortScript, cta: str | None = None) -> list[Beat]:
     for b in out:
         prev = merged[-1] if merged else None
         if prev and prev.section == b.section and b.section not in LIST_SECTIONS and b.section != "cta" and (
-                len(prev.text) < 12 or prev.text.endswith(("によると、", "によると", "、", ","))):
+                len(prev.text) < 10 or (prev.text.endswith(("によると、", "によると")) and len(prev.text) < 14)
+                or (prev.text.endswith(("、", ",")) and len(prev.text) + len(b.text) <= MAX_CAPTION + 8)):
             prev.text += b.text
         else:
             merged.append(b)

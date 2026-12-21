@@ -1,11 +1,10 @@
-"""YouTubeショート動画（縦型・1本30〜45秒）を、配信内容（Digest）から自動で作る。
+"""YouTubeショート動画（縦型・1本40〜60秒）を、配信内容（Digest）から自動で作る。
 
-1トピック = 1本の動画。画面は4枚の紙芝居で、それぞれにAIの読み上げ音声がつく。
+1トピック = 1本の動画。台本を字幕1枚ずつの場面に分け、場面ごとにAIの読み上げ音声がつく。
 
-  ① つかみ   … 見出しを大きく
-  ② そもそも何？
-  ③ どこにチャンス？
-  ④ まとめ   … キーワード＋「毎週LINEで無料配信中」の案内
+見た目（render_layers）：明るい紙の背景＋上に白いタイトルカード＋大きな字幕＋画面の主役の大きな猫。
+場面が変わるたびに字幕がポンと出て、猫が小さく跳ね、短い効果音（src/sfx.py）が鳴る。
+背景の色と柄は6種類（THEMES）を動画ごとに回す。
 
 読み上げは Gemini の音声合成を使う（GEMINI_API_KEY）。使えないときは音声なしで作るので、
 あとから CapCut / VREW などで自分の声やBGMを足せばよい。
@@ -30,7 +29,7 @@ from pathlib import Path
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
-from . import bgm, character
+from . import bgm, character, sfx
 from .short_script import LIST_SECTIONS, SECTION_LABEL, Beat, ShortScript, beats, cta_for, narration
 from .short_script import formats_by_recency
 from .short_script import generate as generate_script
@@ -39,27 +38,18 @@ from .models import Digest, Topic
 log = logging.getLogger(__name__)
 
 W, H = 1080, 1920
-CHARACTER_HEIGHT = 380  # キャラクターの高さ（ショートの下の文字に隠れない位置に置く）
-CHARACTER_BOTTOM = 1600
 BGM_DIR = Path(__file__).parent.parent / "assets/bgm"  # ここに置いた曲をBGMに使う（無ければ自動で作る）
 FPS = 30
-# ショートの画面下（タイトル・ボタン）と右側（いいね等）に隠れない範囲に文字を置く
-MARGIN_X = 90
-TEXT_RIGHT = W - 150
+FONT_DIR = Path(__file__).parent.parent / "assets/fonts"
 FONT_CANDIDATES = [
+    str(FONT_DIR / "MPLUSRounded1c_800ExtraBold.ttf"),  # 太い丸ゴシック（SIL OFL。assets/fonts/OFL.txt）
     "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf",
     "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf",
     "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc",
     "C:/Windows/Fonts/meiryob.ttc",
 ]
 
-BG_TOP = (14, 24, 48)
-BG_BOTTOM = (28, 52, 96)
 WHITE = (255, 255, 255)
-YELLOW = (255, 214, 0)
-GREEN = (0, 200, 120)
-SKY = (80, 170, 255)
-GRAY = (190, 200, 215)
 LINE_GREEN = (6, 199, 85)
 
 CATEGORY_LABEL = {"new_business": "新ビジネス", "money": "お金", "opportunity": "チャンス"}
@@ -93,14 +83,47 @@ def wrap(text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
     lines: list[str] = []
     cur = ""
     for ch in text:
-        if font.getlength(cur + ch) <= max_width or not cur or ch in NO_LINE_START:
+        if font.getlength(cur + ch) <= max_width or not cur:
             cur += ch
+        elif ch in NO_LINE_START:  # 行頭に来られない文字は、前の文字と一緒に次の行へ送る（はみ出さないように）
+            if len(cur) >= 2 and cur[-1] not in NO_LINE_START:
+                cut = min(_soft_break(cur + ch), len(cur) - 1)
+                lines.append(cur[:cut])
+                cur = cur[cut:] + ch
+            else:
+                cur += ch
         else:
-            lines.append(cur)
-            cur = ch
+            cut = _soft_break(cur + ch)
+            lines.append(cur[:cut])
+            cur = cur[cut:] + ch
     if cur:
         lines.append(cur)
     return lines
+
+
+def _is_hira(c: str) -> bool:
+    return "ぁ" <= c <= "ゟ"
+
+
+def _soft_break(text: str, back: int = 8) -> int:
+    """改行する位置を、少し手前の「切れ目」（、の後／ひらがな→漢字・カタカナ）に寄せる。
+    単語の途中（「ロ／ボット」など）で切れにくくする。見つからなければ今の位置で切る。"""
+    end = len(text) - 1
+    for j in range(end, max(1, end - back) - 1, -1):
+        prev, nxt = text[j - 1], text[j]
+        if nxt in NO_LINE_START or (_is_word(prev) and _is_word(nxt)):
+            continue
+        if prev in "、。！？!?」』）" or (_is_hira(prev) and not _is_hira(nxt) and nxt not in "ー") \
+                or (_is_word(nxt) and not _is_word(prev)):
+            return j
+    j = end  # 英単語（PR TIMES など）の途中なら、単語の頭まで戻る
+    while j > 1 and _is_word(text[j - 1]) and _is_word(text[j]) and end - j < 16:
+        j -= 1
+    return j if 0 < j < end and not (_is_word(text[j - 1]) and _is_word(text[j])) else end
+
+
+def _is_word(c: str) -> bool:
+    return c.isascii() and (c.isalnum() or c in "&.-' ")  # 英字の名前（PR TIMES など）はひとかたまり
 
 
 def _font(size: int) -> ImageFont.FreeTypeFont:
@@ -112,112 +135,71 @@ def _font(size: int) -> ImageFont.FreeTypeFont:
 
 def _fit(text: str, max_width: int, max_lines: int, sizes: list[int]) -> tuple[ImageFont.FreeTypeFont, list[str]]:
     """指定行数に収まる一番大きい文字サイズを選ぶ。"""
+    first = None
     for size in sizes:
         font = _font(size)
         lines = wrap(text, font, max_width)
         if len(lines) <= max_lines:
-            return font, lines
+            # 「と、」のような1〜2文字だけの行ができる大きさは避ける（少し小さくして収まるならそちら）
+            if len(lines) == 1 or min(len(x) for x in lines) >= 3:
+                return font, lines
+            first = first or (font, lines)
+    if first:
+        return first
     font = _font(sizes[-1])
     return font, wrap(text, font, max_width)[:max_lines]
 
 
 # ---------------------------------------------------------------- 画面（紙芝居）
-def _canvas() -> tuple[Image.Image, ImageDraw.ImageDraw]:
-    img = Image.new("RGB", (W, H), BG_TOP)
-    d = ImageDraw.Draw(img)
-    for y in range(H):  # 縦のグラデーション
-        t = y / H
-        d.line([(0, y), (W, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(BG_TOP, BG_BOTTOM)))
-    return img, d
+# 見せ方の方針（人気の解説ショートの「型」を参考に、うちの猫・うちの色で作る）：
+#   ・背景は明るいクリーム系の紙＋うすい柄（暗い色は使わない）。つかみの画面だけ放射線で目を引く
+#   ・上に白いタイトルカード（常に表示）。字幕は太い丸ゴシック＋白フチで大きく、1枚1〜3行
+#   ・猫は画面の主役。字幕の下に大きく置き、字幕とは重ならないように大きさを自動で決める
+#   ・場面が変わるたびに字幕がポンと出て、猫が小さく跳ねる（効果音つき）
+INK = (38, 34, 48)  # 字幕の文字色（濃い墨色）
+RED = (226, 48, 64)  # 数字・金額の強調
+DIM = (150, 146, 160)
+CARD = (255, 255, 255)
 
-
-def _header(d: ImageDraw.ImageDraw, issue_date: str, step: int, total: int) -> None:
-    f = _font(40)
-    d.text((MARGIN_X, 150), "読まなくていい週刊", font=f, fill=GRAY)
-    d.text((MARGIN_X, 200), "お金・トレンド新聞", font=_font(56), fill=WHITE, stroke_width=1, stroke_fill=WHITE)
-    d.text((MARGIN_X, 275), f"{issue_date}号", font=f, fill=GRAY)
-    # 進み具合（4つの点）
-    for i in range(total):
-        x = W - 150 - (total - 1 - i) * 44
-        color = YELLOW if i <= step else (70, 90, 130)
-        d.ellipse([x, 200, x + 26, 226], fill=color)
-
-
-def _pill(d: ImageDraw.ImageDraw, x: int, y: int, text: str, bg, fg=(10, 20, 40), size: int = 54) -> int:
-    f = _font(size)
-    w = int(f.getlength(text))
-    d.rounded_rectangle([x, y, x + w + 60, y + size + 40], radius=(size + 40) // 2, fill=bg)
-    d.text((x + 30, y + 18), text, font=f, fill=fg, stroke_width=1, stroke_fill=fg)
-    return y + size + 40
-
-
-def _lines(d: ImageDraw.ImageDraw, x: int, y: int, lines: list[str], font, fill, gap: float = 1.45,
-           highlight=None) -> int:
-    step = int(font.size * gap)
-    for line in lines:
-        if highlight:  # 蛍光ペン風の下線
-            w = int(font.getlength(line))
-            d.rectangle([x - 6, y + int(font.size * 0.62), x + w + 6, y + int(font.size * 1.08)], fill=highlight)
-        d.text((x, y), line, font=font, fill=fill, stroke_width=2, stroke_fill=fill)
-        y += step
-    return y
-
+# 画面の配置（縦の位置）。ショートの上の検索ボタン・下のタイトル・右のいいねボタンに隠れない範囲
+TITLE_TOP = 150
+TITLE_BOTTOM = 412
+BODY_TOP = 470  # 見出しの札・字幕を置き始める位置
+BODY_X = 70
+BODY_W = W - 2 * BODY_X
+CAT_BOTTOM = 1655  # 猫の足もと
+CAT_MAX = 820  # 猫の高さ（最大）。字幕が長いときは自動で小さくする（最小 CAT_MIN）
+CAT_MIN = 600
+CAT_CENTER_X = 520
+POP_SCALES = (0.80, 0.97, 1.06, 1.02, 1.0)  # 字幕がポンと出るときの大きさ（1コマずつ）
+CAT_HOPS = (26, 10, -14, -5, 0)  # 猫が跳ねる高さ（1コマずつ。マイナスが上）
 
 NUM_RE = re.compile(r"[0-9０-９][0-9０-９.,，．]*\s*(?:[%％倍万億兆円人社件年月日時間歳本台]+)?")
-RED = (230, 60, 80)
-DIM = (120, 140, 175)
-
-
-def _rich_line(d: ImageDraw.ImageDraw, x: int, y: int, line: str, font, fill, accent=YELLOW, stroke=(10, 18, 36)) -> None:
-    """1行を描く。数字（金額・％など）だけ色を変えて目立たせる。"""
-    pos = 0
-    for m in NUM_RE.finditer(line):
-        if m.start() > pos:
-            seg = line[pos:m.start()]
-            d.text((x, y), seg, font=font, fill=fill, stroke_width=6, stroke_fill=stroke)
-            x += int(font.getlength(seg))
-        seg = m.group()
-        d.text((x, y), seg, font=font, fill=accent, stroke_width=6, stroke_fill=stroke)
-        x += int(font.getlength(seg))
-        pos = m.end()
-    if pos < len(line):
-        d.text((x, y), line[pos:], font=font, fill=fill, stroke_width=6, stroke_fill=stroke)
 
 
 @dataclass
 class Theme:
-    """動画ごとに変える見た目（背景色・柄・タイトル帯の色・強調色）。"""
+    """動画ごとに変える見た目（背景の紙の色・柄・強調色）。どれも明るく見やすい色にする。"""
 
     name: str
-    top: tuple
-    bottom: tuple
-    band: tuple  # タイトル帯
-    band_text: tuple
-    tag: tuple  # 【タグ】の色
-    accent: tuple  # 数字の強調・進み具合
-    pattern: str  # 背景の柄
+    top: tuple  # 背景（上）
+    bottom: tuple  # 背景（下）
+    accent: tuple  # タグのリボン・進み具合・つかみの放射線の色
+    pattern: str  # 背景のうすい柄
 
 
 THEMES = [
-    Theme("navy", (14, 24, 48), (28, 52, 96), (255, 214, 0), (15, 20, 35), (220, 40, 60), (255, 214, 0), "dots"),
-    Theme("forest", (10, 40, 34), (20, 80, 64), (255, 255, 255), (15, 40, 30), (0, 150, 90), (140, 255, 190), "stripes"),
-    Theme("wine", (48, 14, 30), (92, 30, 56), (255, 190, 210), (60, 10, 30), (200, 20, 80), (255, 210, 120), "circles"),
-    Theme("ink", (22, 22, 28), (48, 48, 60), (0, 200, 255), (10, 20, 30), (255, 255, 255), (0, 220, 255), "grid"),
-    Theme("sunset", (60, 24, 10), (120, 52, 20), (255, 236, 200), (70, 30, 10), (230, 80, 20), (255, 220, 90), "waves"),
-    Theme("violet", (30, 16, 60), (66, 36, 120), (190, 240, 120), (30, 40, 10), (90, 30, 160), (200, 255, 130), "plain"),
+    Theme("cream", (252, 248, 238), (246, 236, 214), (255, 122, 48), "paws"),
+    Theme("mint", (240, 250, 244), (216, 241, 228), (0, 166, 118), "dots"),
+    Theme("lemon", (255, 252, 232), (255, 240, 190), (236, 146, 0), "stripes"),
+    Theme("sakura", (255, 244, 246), (252, 224, 234), (236, 76, 128), "circles"),
+    Theme("sky", (242, 248, 255), (218, 236, 252), (34, 128, 226), "grid"),
+    Theme("lavender", (247, 244, 255), (230, 222, 252), (128, 88, 220), "check"),
 ]
 
 
 def theme_by_name(name: str) -> Theme:
     return next((th for th in THEMES if th.name == name), THEMES[0])
-
-
-def _mark_color(th: "Theme") -> tuple:
-    """つかみの文字の下に引くマーカーの色。白っぽい色だと白い文字が読めないので、濃い色にする。"""
-    r, g, b = th.tag[:3]
-    if 0.299 * r + 0.587 * g + 0.114 * b > 170:
-        return tuple(int(c * 0.45) for c in th.accent[:3])
-    return th.tag
 
 
 def themes_by_recency(recent: list[str]) -> list[str]:
@@ -226,152 +208,315 @@ def themes_by_recency(recent: list[str]) -> list[str]:
     return sorted(order, key=lambda n: (1, -recent.index(n)) if n in recent else (0, order.index(n)))
 
 
-def _themed_canvas(th: Theme) -> tuple[Image.Image, ImageDraw.ImageDraw]:
+def _mix(a: tuple, b: tuple, k: float) -> tuple:
+    return tuple(int(x + (y - x) * k) for x, y in zip(a[:3], b[:3]))
+
+
+def _paw(d: ImageDraw.ImageDraw, x: int, y: int, r: int, fill) -> None:
+    """肉球の柄（うちの猫のチャンネルらしさ）。"""
+    d.ellipse([x - r, y - int(r * 0.6), x + r, y + int(r * 1.1)], fill=fill)
+    for dx, dy in ((-1.15, -1.05), (-0.4, -1.55), (0.4, -1.55), (1.15, -1.05)):
+        cx, cy, rr = x + int(dx * r), y + int(dy * r), int(r * 0.38)
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=fill)
+
+
+@lru_cache(maxsize=None)
+def _background(name: str, hook: bool = False) -> Image.Image:
+    """背景（紙の色＋うすい柄＋紙のざらつき）。つかみの画面は放射線。テーマごとに1回だけ作る。"""
+    import math
+
+    import numpy as np
+
+    th = theme_by_name(name)
     img = Image.new("RGB", (W, H), th.top)
     d = ImageDraw.Draw(img)
     for y in range(H):
         k = y / H
-        d.line([(0, y), (W, y)], fill=tuple(int(a + (b - a) * k) for a, b in zip(th.top, th.bottom)))
-    faint = tuple(min(255, c + 14) for c in th.bottom)
-    if th.pattern == "dots":
-        for y in range(40, H, 70):
-            for x in range(40 + (35 if (y // 70) % 2 else 0), W, 70):
-                d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=faint)
+        d.line([(0, y), (W, y)], fill=_mix(th.top, th.bottom, k))
+    faint = _mix(th.bottom, th.accent, 0.13)
+    if hook:  # つかみ：画面の中心から広がる放射線で、指を止める
+        cx, cy = W // 2, 980
+        ray = _mix((255, 255, 255), th.accent, 0.30)
+        n = 36
+        for i in range(n):
+            if i % 2:
+                continue
+            a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+            far = 2400
+            d.polygon([(cx, cy), (cx + far * math.cos(a0), cy + far * math.sin(a0)),
+                       (cx + far * math.cos(a1), cy + far * math.sin(a1))], fill=ray)
+        glow = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(glow).ellipse([cx - 420, cy - 420, cx + 420, cy + 420], fill=200)
+        from PIL import ImageFilter
+        glow = glow.filter(ImageFilter.GaussianBlur(160))
+        img = Image.composite(Image.new("RGB", (W, H), (255, 255, 250)), img, glow)
+        d = ImageDraw.Draw(img)
+    elif th.pattern == "paws":
+        for row, y in enumerate(range(60, H, 210)):
+            for x in range(70 + (105 if row % 2 else 0), W, 210):
+                _paw(d, x, y, 22, faint)
+    elif th.pattern == "dots":
+        for row, y in enumerate(range(40, H, 64)):
+            for x in range(40 + (32 if row % 2 else 0), W, 64):
+                d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=faint)
     elif th.pattern == "stripes":
-        for x in range(-H, W, 90):
-            d.line([(x, H), (x + H, 0)], fill=faint, width=18)
+        for x in range(-H, W, 110):
+            d.line([(x, H), (x + H, 0)], fill=faint, width=34)
     elif th.pattern == "circles":
-        for cx, cy, r in ((980, 560, 260), (80, 1500, 320), (900, 1750, 180)):
-            d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=faint, width=14)
-    elif th.pattern == "grid":
-        for x in range(0, W, 90):
-            d.line([(x, 0), (x, H)], fill=faint, width=2)
-        for y in range(0, H, 90):
-            d.line([(0, y), (W, y)], fill=faint, width=2)
-    elif th.pattern == "waves":
-        import math
-        for base in range(500, H, 160):
-            pts = [(x, base + 26 * math.sin(x / 90)) for x in range(0, W + 20, 20)]
-            d.line(pts, fill=faint, width=8)
-    return img, d
+        for row, y in enumerate(range(80, H, 190)):
+            for x in range(80 + (95 if row % 2 else 0), W, 190):
+                d.ellipse([x - 34, y - 34, x + 34, y + 34], outline=faint, width=9)
+    elif th.pattern == "grid":  # 方眼ノート
+        for x in range(0, W, 60):
+            d.line([(x, 0), (x, H)], fill=faint, width=3)
+        for y in range(0, H, 60):
+            d.line([(0, y), (W, y)], fill=faint, width=3)
+    elif th.pattern == "check":
+        for x in range(0, W, 120):
+            for y in range(0, H, 120):
+                if (x // 120 + y // 120) % 2:
+                    d.rectangle([x, y, x + 119, y + 119], fill=_mix(th.bottom, th.accent, 0.07))
+    # 紙のざらつき（ベタ塗りに見えないように、ごく弱いノイズ）
+    rng = np.random.default_rng(7)
+    a = np.asarray(img).astype(np.int16) + rng.integers(-5, 6, (H, W, 1), dtype=np.int16)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
-def _title_band(d: ImageDraw.ImageDraw, script: ShortScript, issue_date: str, th: Theme) -> None:
-    """画面上部に固定するタイトル帯。"""
-    d.text((MARGIN_X, 120), f"読まなくていい週刊 お金・トレンド新聞  {issue_date}号", font=_font(34), fill=GRAY)
-    d.rounded_rectangle([MARGIN_X - 30, 180, W - MARGIN_X + 30, 420], radius=28, fill=th.band)
-    tag = f"【{clean(script.tag)}】"
-    d.text((MARGIN_X, 205), tag, font=_font(52), fill=th.tag, stroke_width=1, stroke_fill=th.tag)
-    font, lines = _fit(clean(script.video_title), W - 2 * MARGIN_X - 30, 2, [64, 58, 52, 46])
-    y = 275 if len(lines) == 1 else 268
+def _shadow_card(img: Image.Image, box: tuple, radius: int = 36, fill=CARD, outline=None, width: int = 0,
+                 offset: int = 10, blur: int = 14) -> None:
+    """影つきの角丸カード。"""
+    from PIL import ImageFilter
+
+    x0, y0, x1, y1 = box
+    sh = Image.new("L", img.size, 0)
+    ImageDraw.Draw(sh).rounded_rectangle([x0, y0 + offset, x1, y1 + offset], radius=radius, fill=70)
+    sh = sh.filter(ImageFilter.GaussianBlur(blur))
+    img.paste(Image.new("RGBA", img.size, (90, 70, 60, 255)), (0, 0), sh)
+    ImageDraw.Draw(img).rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
+
+
+def _title_card(img: Image.Image, script: ShortScript, t: Topic, issue_date: str, th: Theme) -> None:
+    """画面の上に固定する白いタイトルカード（何の話かがいつでも分かるように）。"""
+    d = ImageDraw.Draw(img)
+    _shadow_card(img, (48, TITLE_TOP, W - 48, TITLE_BOTTOM), radius=40)
+    tag = clean(script.tag)
+    f = _font(44)
+    tw = int(f.getlength(tag))
+    d.rounded_rectangle([86, TITLE_TOP - 34, 86 + tw + 64, TITLE_TOP + 40], radius=37, fill=th.accent)
+    d.text((86 + 32, TITLE_TOP - 26), tag, font=f, fill=(255, 255, 255))
+    font, lines = _fit(clean(script.video_title), W - 2 * 110, 2, [64, 58, 52, 48, 44])
+    lh = int(font.size * 1.2)
+    y = TITLE_TOP + 58 + (2 - len(lines)) * lh // 2
     for line in lines:
-        d.text((MARGIN_X, y), line, font=font, fill=th.band_text, stroke_width=1, stroke_fill=th.band_text)
-        y += int(font.size * 1.25)
+        x = (W - int(font.getlength(line))) // 2
+        d.text((x, y), line, font=font, fill=INK)
+        y += lh
+    foot = f"読まなくていい週刊 お金・トレンド新聞　{issue_date}号"
+    if t.source:
+        foot += f"　出典：{clean(t.source)}"
+    ff, fl = _fit(foot, W - 2 * 100, 1, [28, 26, 24, 22])
+    d.text(((W - int(ff.getlength(fl[0]))) // 2, TITLE_BOTTOM - 46), fl[0], font=ff, fill=DIM)
+
+
+def _progress(d: ImageDraw.ImageDraw, index: int, total: int, th: Theme) -> None:
+    x0, x1, y = 100, W - 100, TITLE_BOTTOM + 24
+    d.rounded_rectangle([x0, y, x1, y + 12], radius=6, fill=_mix(th.bottom, (0, 0, 0), 0.08))
+    d.rounded_rectangle([x0, y, x0 + int((x1 - x0) * (index + 1) / max(1, total)), y + 12], radius=6, fill=th.accent)
+
+
+def _pill(d: ImageDraw.ImageDraw, y: int, text: str, bg, size: int = 50, x: int | None = None) -> int:
+    """場面の見出しの札（例：ネコの考察）。中央に置く。下の端の y を返す。"""
+    f = _font(size)
+    w = int(f.getlength(text)) + 76
+    x = (W - w) // 2 if x is None else x
+    d.rounded_rectangle([x, y, x + w, y + size + 34], radius=(size + 34) // 2, fill=bg)
+    d.text((x + 38, y + 14), text, font=f, fill=(255, 255, 255))
+    return y + size + 34
+
+
+def _rich_line(d: ImageDraw.ImageDraw, x: int, y: int, line: str, font, fill=INK, accent=RED,
+               stroke=(255, 255, 255), stroke_width: int = 12) -> None:
+    """1行を描く。数字（金額・％など）だけ赤くして目立たせる。白い太フチで、どんな背景でも読める。"""
+    segs, pos = [], 0
+    for m in NUM_RE.finditer(line):
+        if m.start() > pos:
+            segs.append((line[pos:m.start()], fill))
+        segs.append((m.group(), accent))
+        pos = m.end()
+    if pos < len(line):
+        segs.append((line[pos:], fill))
+    if stroke_width:  # フチを先に全部描いてから文字を描く（隣の文字のフチで欠けないように）
+        xx = x
+        for seg, _ in segs:
+            d.text((xx, y), seg, font=font, fill=stroke, stroke_width=stroke_width, stroke_fill=stroke)
+            xx += int(font.getlength(seg))
+    for seg, color in segs:
+        d.text((x, y), seg, font=font, fill=color)
+        x += int(font.getlength(seg))
+
+
+def _caption(d: ImageDraw.ImageDraw, text: str, y: int, sizes=(104, 96, 88, 80, 72), max_lines: int = 3,
+             width: int = BODY_W, fill=INK, stroke_width: int = 12) -> int:
+    """大きな字幕（中央ぞろえ）。下の端の y を返す。"""
+    font, lines = _fit(clean(text), width - 50, max_lines, list(sizes))  # 句読点のはみ出しぶん余白をとる
+    lh = int(font.size * 1.3)
+    for line in lines:
+        _rich_line(d, (W - int(font.getlength(line))) // 2, y, line, font, fill=fill, stroke_width=stroke_width)
+        y += lh
+    return y
 
 
 SECTION_COLOR = {
-    "news": SKY, "why": SKY, "point": GREEN, "merit": GREEN, "caution": (255, 140, 60), "future": (170, 130, 255),
-    "summary": YELLOW, "opinion": (255, 170, 200), "lesson": (120, 220, 255), "you": (255, 140, 60), "action": GREEN, "ask": (255, 214, 0),
+    "news": (34, 128, 226), "why": (60, 150, 210), "point": (0, 166, 110), "merit": (0, 166, 110),
+    "caution": (240, 120, 30), "future": (130, 88, 220), "summary": (236, 146, 0), "opinion": (236, 76, 128),
+    "lesson": (0, 150, 170), "you": (240, 120, 30), "action": (0, 166, 110), "ask": (226, 48, 64),
+    "question": (34, 128, 226), "answer": (236, 76, 128),
 }
+CARD_SECTIONS = ("opinion", "summary", "ask", "lesson")
 
 
-def _body_text(d, text: str, y: int, width: int, accent, sizes=(92, 84, 76, 68, 60), max_lines: int = 4) -> int:
-    font, lines = _fit(clean(text), width, max_lines, list(sizes))
-    for line in lines:
-        _rich_line(d, MARGIN_X, y, line, font, WHITE, accent=accent)
-        y += int(font.size * 1.42)
-    return y
+@dataclass
+class Layers:
+    """1場面を「背景」「字幕など（ポンと出す）」「猫（跳ねる）」に分けたもの。"""
+
+    base: Image.Image
+    fg: Image.Image
+    fg_box: tuple  # 字幕などがある範囲（ポンと出すときの中心）
+    cat: Image.Image
+    cat_xy: tuple
+
+
+def render_layers(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: int, total: int,
+                  theme: Theme | None = None) -> Layers:
+    th = theme or theme_by_name(getattr(script, "theme", "") or THEMES[0].name)
+    base = _background(th.name, b.section == "hook").copy().convert("RGBA")
+    _title_card(base, script, t, issue_date, th)
+    _progress(ImageDraw.Draw(base), index, total, th)
+    fg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(fg)
+    label = SECTION_LABEL.get(b.section)
+    color = SECTION_COLOR.get(b.section, th.accent)
+    y = BODY_TOP
+    if b.section == "cta":
+        _shadow_card(fg, (BODY_X, y, W - BODY_X, y + 400), fill=LINE_GREEN)
+        d.text((BODY_X + 50, y + 40), "LINEで無料配信中", font=_font(70), fill=WHITE)
+        bottom = _caption(d, b.text, y + 150, sizes=(50, 46, 42), max_lines=4, width=BODY_W - 100,
+                          fill=WHITE, stroke_width=0)
+        y = max(bottom, y + 400) + 20
+    elif b.section == "hook":  # つかみ：一番大きな文字に、マーカーを引く
+        font, lines = _fit(clean(b.text), BODY_W - 90, 3, [120, 108, 98, 88])
+        lh = int(font.size * 1.32)
+        y = BODY_TOP + 40
+        for line in lines:
+            w = int(font.getlength(line))
+            x = (W - w) // 2
+            d.rounded_rectangle([x - 14, y + int(font.size * 0.58), x + w + 14, y + int(font.size * 1.12)],
+                                radius=12, fill=_mix((255, 255, 255), th.accent, 0.55))
+            _rich_line(d, x, y, line, font, stroke_width=14)
+            y += lh
+    elif b.section in LIST_SECTIONS:  # 並べる項目：一覧カードの中で今の項目を目立たせる
+        n = len(b.group)
+        y = _pill(d, y, f"{label} {b.index + 1}/{n}", color) + 22
+        rows = []
+        for i, lab in enumerate(b.group):
+            active = i == b.index
+            rows.append((i, lab, active, 64 if active else 46))
+        h = sum(r[3] + 36 for r in rows) + 30
+        _shadow_card(fg, (BODY_X, y, W - BODY_X, y + h), radius=32)
+        yy = y + 22
+        for i, lab, active, size in rows:
+            f = _font(size)
+            text = f"{'①②③④⑤'[i] if i < 5 else ''} {clean(lab)}"
+            if active:
+                d.rounded_rectangle([BODY_X + 18, yy - 6, W - BODY_X - 18, yy + size + 26], radius=22, fill=color)
+            d.text((BODY_X + 44, yy + 10), text, font=f, fill=WHITE if active else (DIM if i > b.index else INK))
+            yy += size + 36
+        y += h + 22
+        if b.detail and clean(b.detail) != clean(b.group[b.index]):
+            y = _caption(d, b.detail, y, sizes=(76, 70, 64, 58), max_lines=2)
+    elif b.section in CARD_SECTIONS:  # ネコの考察・学べること・問いかけ：吹き出しカードで目立たせる
+        y = _pill(d, y, label, color) + 22
+        font, lines = _fit(clean(b.text), BODY_W - 130, 4, [84, 78, 72, 66, 60])
+        lh = int(font.size * 1.32)
+        h = len(lines) * lh + 64
+        _shadow_card(fg, (BODY_X, y, W - BODY_X, y + h), radius=40, outline=color, width=10)
+        # しっぽ（下の猫の方へ）
+        tx = CAT_CENTER_X + 60
+        d.polygon([(tx - 50, y + h - 6), (tx + 40, y + h - 6), (tx - 20, y + h + 60)], fill=CARD)
+        d.line([(tx - 50, y + h - 1), (tx - 20, y + h + 60), (tx + 40, y + h - 1)], fill=color, width=10)
+        yy = y + 34
+        for line in lines:
+            _rich_line(d, (W - int(font.getlength(line))) // 2, yy, line, font, stroke_width=0)
+            yy += lh
+        y += h + 60
+        if b.section == "ask":
+            y = _caption(d, "▼ コメントで教えてにゃ", y + 8, sizes=(52,), max_lines=1, fill=RED, stroke_width=8)
+    elif b.section in ("question", "answer"):
+        badge = "Q" if b.section == "question" else "A"
+        r = 70
+        d.ellipse([W // 2 - r, y, W // 2 + r, y + 2 * r], fill=color)
+        f = _font(100)
+        d.text(((W - int(f.getlength(badge))) // 2, y + 6), badge, font=f, fill=WHITE)
+        y = _caption(d, b.text, y + 2 * r + 30)
+    else:
+        if label:
+            y = _pill(d, y, label, color) + 34
+        else:
+            y += 60
+        y = _caption(d, b.text, y)
+        if b.section == "closing":  # 最後の場面に注意書き
+            y = _caption(d, "※投資判断はご自身でお願いします", y + 10, sizes=(34,), max_lines=1, fill=DIM,
+                         stroke_width=6)
+    fg_box = (BODY_X, BODY_TOP, W - BODY_X, max(y, BODY_TOP + 100))
+    # 猫：字幕の下の空きいっぱいに大きく（字幕と重ならない）
+    topic_text = " ".join([t.headline, t.what, t.chance, *t.keywords])
+    height = max(CAT_MIN, min(CAT_MAX, CAT_BOTTOM - y - 30))
+    cat = character.draw(character.pose_for(b.section, b.face, topic_text), height, face=b.face)
+    cat_xy = (CAT_CENTER_X - cat.width // 2, CAT_BOTTOM - cat.height)
+    # 足もとの影
+    sh = ImageDraw.Draw(base)
+    sw = int(cat.width * 0.42)
+    sh.ellipse([CAT_CENTER_X - sw, CAT_BOTTOM - 26, CAT_CENTER_X + sw, CAT_BOTTOM + 18],
+               fill=_mix(th.bottom, (60, 40, 30), 0.18))
+    return Layers(base, fg, fg_box, cat, cat_xy)
+
+
+def compose(L: Layers, scale: float = 1.0, hop: int = 0) -> Image.Image:
+    """背景・字幕・猫を重ねる。scale で字幕をポンと拡大縮小、hop で猫を上下に動かす。"""
+    img = L.base.copy()
+    img.alpha_composite(L.cat, (L.cat_xy[0], L.cat_xy[1] + hop))
+    if abs(scale - 1) < 1e-3:
+        img.alpha_composite(L.fg)
+    else:
+        x0, y0, x1, y1 = L.fg_box
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        sw, sh = int(W * scale), int(H * scale)
+        big = L.fg.resize((sw, sh), Image.BILINEAR)
+        img.alpha_composite(big, (int(cx - cx * scale), int(cy - cy * scale))) if scale <= 1 else \
+            img.alpha_composite(big.crop((int(cx * scale - cx), int(cy * scale - cy),
+                                          int(cx * scale - cx) + W, int(cy * scale - cy) + H)))
+    return img.convert("RGB")
 
 
 def render_beat(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: int, total: int,
                 theme: Theme | None = None) -> Image.Image:
-    """字幕1枚ぶんの画面を作る。"""
-    th = theme or theme_by_name(getattr(script, "theme", "") or "navy")
-    img, d = _themed_canvas(th)
-    _title_band(d, script, issue_date, th)
-    # 進み具合のバー
-    d.rounded_rectangle([MARGIN_X - 30, 445, W - MARGIN_X + 30, 457], radius=6, fill=(255, 255, 255, 60))
-    d.rounded_rectangle([MARGIN_X - 30, 445, MARGIN_X - 30 + int((W - 2 * MARGIN_X + 60) * (index + 1) / total), 457],
-                        radius=6, fill=th.accent)
-    width = TEXT_RIGHT - MARGIN_X
-    y = 530
-    label = SECTION_LABEL.get(b.section)
-    color = SECTION_COLOR.get(b.section, YELLOW)
-    if b.section == "cta":
-        y = 560
-        d.rounded_rectangle([MARGIN_X - 20, y, W - MARGIN_X + 20, y + 500], radius=36, fill=LINE_GREEN)
-        d.text((MARGIN_X + 25, y + 45), "LINEで無料配信中", font=_font(70), fill=WHITE, stroke_width=2, stroke_fill=WHITE)
-        font, lines = _fit(clean(b.text), W - 2 * MARGIN_X - 40, 4, [50, 46, 42])
-        yy = y + 150
-        for line in lines:
-            d.text((MARGIN_X + 25, yy), line, font=font, fill=(235, 255, 240))
-            yy += int(font.size * 1.4)
-        d.text((MARGIN_X + 25, y + 420), "▼ 概要欄から友だち追加", font=_font(48), fill=YELLOW, stroke_width=1, stroke_fill=YELLOW)
-        d.text((MARGIN_X, y + 550), "※投資判断はご自身でお願いします", font=_font(38), fill=GRAY)
-    elif b.section in LIST_SECTIONS:
-        n = len(b.group)
-        y = _pill(d, MARGIN_X, y, f"{label} {b.index + 1}/{n}", color, size=50) + 30
-        for i, lab in enumerate(b.group):  # 項目を並べ、今の項目を目立たせる
-            active = i == b.index
-            f = _font(60 if active else 46)
-            c = WHITE if active else (GRAY if i < b.index else DIM)
-            if active:
-                dark = tuple(int(v * 0.55) for v in color)
-                d.rounded_rectangle([MARGIN_X - 20, y - 12, W - MARGIN_X + 20, y + 84], radius=20, fill=dark)
-            d.text((MARGIN_X, y), f"{'①②③④⑤'[i] if i < 5 else ''} {clean(lab)}", font=f, fill=c, stroke_width=1, stroke_fill=c)
-            y += 100 if active else 72
-        if b.detail and clean(b.detail) != clean(b.group[b.index]):
-            _body_text(d, b.detail, y + 40, width, th.accent, sizes=(62, 56, 50), max_lines=3)
-    elif b.section in ("question", "answer"):
-        badge = "Q" if b.section == "question" else "A"
-        bc = SKY if badge == "Q" else (255, 120, 150)
-        d.ellipse([MARGIN_X, y, MARGIN_X + 130, y + 130], fill=bc)
-        d.text((MARGIN_X + 36, y + 14), badge, font=_font(96), fill=WHITE, stroke_width=3, stroke_fill=WHITE)
-        _body_text(d, b.text, y + 180, width, th.accent, max_lines=4)
-    elif b.section in ("opinion", "summary", "ask", "lesson"):
-        y = _pill(d, MARGIN_X, y, label, color, size=50) + 40
-        # 吹き出し（ネコの考察・結論・問いかけは、カードで目立たせる）
-        font, lines = _fit(clean(b.text), width - 40, 4, [80, 72, 66, 60])
-        h = int(len(lines) * font.size * 1.42) + 70
-        d.rounded_rectangle([MARGIN_X - 20, y, W - MARGIN_X + 20, y + h], radius=34, fill=(255, 255, 255),
-                            outline=color, width=8)
-        if b.section == "opinion":  # 吹き出しのしっぽ（キャラクターの方へ）
-            d.polygon([(MARGIN_X + 60, y + h - 4), (MARGIN_X + 150, y + h - 4), (MARGIN_X + 70, y + h + 70)],
-                      fill=(255, 255, 255), outline=color)
-        yy = y + 35
-        for line in lines:
-            _rich_line(d, MARGIN_X + 10, yy, line, font, (25, 30, 45), accent=(220, 60, 60), stroke=(255, 255, 255))
-            yy += int(font.size * 1.42)
-        if b.section == "ask":
-            d.text((MARGIN_X, y + h + 30), "▼ コメント欄で教えてにゃ", font=_font(48), fill=YELLOW, stroke_width=1, stroke_fill=YELLOW)
-    elif b.section == "hook":
-        font, lines = _fit(clean(b.text), width, 4, [116, 104, 92, 80])
-        y = 640
-        for line in lines:
-            w = int(font.getlength(line))
-            d.rectangle([MARGIN_X - 8, y + int(font.size * 0.6), MARGIN_X + w + 8, y + int(font.size * 1.1)], fill=_mark_color(th))
-            _rich_line(d, MARGIN_X, y, line, font, WHITE, accent=th.accent)
-            y += int(font.size * 1.4)
-    else:
-        if label:
-            y = _pill(d, MARGIN_X, y, label, color, size=50) + 50
-        else:
-            y = 680
-        _body_text(d, b.text, y, width, th.accent)
-    # キャラクター（場面ごとにポーズが変わる）と出典
-    topic_text = " ".join([t.headline, t.what, t.chance, *t.keywords])
-    m = character.draw(character.pose_for(b.section, b.face, topic_text), CHARACTER_HEIGHT, face=b.face)
-    img.paste(m, (MARGIN_X - 40, CHARACTER_BOTTOM - m.height), m)
-    if t.source:
-        d.text((MARGIN_X - 40 + m.width + 20, CHARACTER_BOTTOM - 60), f"出典：{clean(t.source)}", font=_font(34), fill=GRAY)
-    if b.section == "closing":  # 最後の場面に注意書き（LINE案内の画面をなくしたので、ここに出す）
-        d.text((MARGIN_X - 40 + m.width + 20, CHARACTER_BOTTOM - 110), "※投資判断はご自身でお願いします",
-               font=_font(34), fill=GRAY)
-    return img
+    """字幕1枚ぶんの画面（完成形）を作る。"""
+    return compose(render_layers(b, script, t, issue_date, index, total, theme))
+
+
+def render_beat_frames(b: Beat, script: ShortScript, t: Topic, issue_date: str, index: int, total: int,
+                       theme: Theme | None = None) -> list[Image.Image]:
+    """場面の出だしの数コマ（字幕がポンと出て、猫が跳ねる）。最後のコマがそのまま続く。"""
+    L = render_layers(b, script, t, issue_date, index, total, theme)
+    return [compose(L, s, h) for s, h in zip(POP_SCALES, CAT_HOPS)]
 
 
 # 動画の最後に「LINEで無料配信中」の画面を入れるか。既定はなし（LINEの案内は概要欄だけ）
 SHOW_LINE_END = os.getenv("SHOW_LINE_END", "").lower() in ("1", "true", "yes")
+
+
+# 場面の切り替わりに効果音を入れるか（SFX=0 で入れない）
+SFX = os.getenv("SFX", "1").lower() not in ("0", "false", "no")
 
 
 # サムネイル画像を別に保存するか。ショートは動画の中から選べるので、既定は保存しない（容量節約）
@@ -586,7 +731,7 @@ def make_topic_video(t: Topic, script: ShortScript, issue_date: str, out_path: P
         raise RuntimeError("ffmpeg が見つかりません（https://ffmpeg.org/ から入れてください）")
     bs = beats(script, script.cta if SHOW_LINE_END else None)
     th = theme_by_name(script.theme)
-    slides = [render_beat(b, script, t, issue_date, i, len(bs), th) for i, b in enumerate(bs)]
+    frames = [render_beat_frames(b, script, t, issue_date, i, len(bs), th) for i, b in enumerate(bs)]
     texts = [narration(b) for b in bs]
     with tempfile.TemporaryDirectory() as tmp_s:
         tmp = Path(tmp_s)
@@ -600,26 +745,33 @@ def make_topic_video(t: Topic, script: ShortScript, issue_date: str, out_path: P
         voice = wavs is not None
         wavs = wavs or [tmp / f"s{i}.wav" for i in range(len(texts))]
         parts = []
-        for i, (img, text, wav) in enumerate(zip(slides, texts, wavs)):
-            png = tmp / f"s{i}.png"
-            img.save(png)
-            has_voice = voice
-            if has_voice:
-                dur = _duration(wav) + 0.2  # 間をあけすぎず、テンポよく
+        sounds = {k: sfx.write(k, tmp / f"se_{k}.wav") for k in ("pop", "kira", "pico")} if SFX else {}
+        for i, (imgs, text, wav, b) in enumerate(zip(frames, texts, wavs, bs)):
+            for k, img in enumerate(imgs):  # 出だしの数コマ（字幕がポンと出て、猫が跳ねる）
+                img.save(tmp / f"s{i}_{k:02d}.png")
+            if voice:
+                dur = _duration(wav) + 0.15  # 間をあけすぎず、テンポよく
             else:  # 音声なし：字幕を読める時間だけ表示（1秒あたり約6文字）
-                dur = max(2.0, len(text) / 6)
+                dur = max(1.6, len(text) / 6)
             # 黒へのフェードは入れない（最初のコマが黒いと、サムネイルが真っ黒になるため）。場面はパッと切り替える
             part = tmp / f"p{i}.mp4"
-            audio_in = ["-i", str(wav)] if has_voice else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
+            audio_in = ["-i", str(wav)] if voice else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
+            hold = max(0.0, dur - len(imgs) / FPS)
+            if sounds:  # 場面の頭で効果音を鳴らし、声と重ねる
+                audio_in += ["-i", str(sounds[sfx.for_section(b.section)])]
+                graph = ["-filter_complex", "[1:a]aresample=48000,apad[v];[2:a]aresample=48000,apad[s];"
+                         "[v][s]amix=inputs=2:duration=first:normalize=0[a]", "-map", "0:v", "-map", "[a]"]
+            else:
+                graph = ["-af", "apad,aresample=48000"]
             _ffmpeg(
-                "-loop", "1", "-framerate", str(FPS), "-i", str(png), *audio_in,
-                "-t", f"{dur:.2f}", "-vf", "format=yuv420p", "-af", "apad,aresample=48000",
+                "-framerate", str(FPS), "-i", str(tmp / f"s{i}_%02d.png"), *audio_in,
+                "-t", f"{dur:.2f}", "-vf", f"tpad=stop_mode=clone:stop_duration={hold:.2f},format=yuv420p", *graph,
                 "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p", "-r", str(FPS),
-                "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", str(part),
+                "-c:a", "aac", "-b:a", "160k", "-ac", "2", str(part),
             )
             parts.append(part)
         if thumb_path is not None:  # 最初の画面（つかみ）をサムネイル画像としても保存
-            slides[0].save(thumb_path)
+            frames[0][-1].save(thumb_path)
         listfile = tmp / "list.txt"
         listfile.write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
         out_path.parent.mkdir(parents=True, exist_ok=True)
