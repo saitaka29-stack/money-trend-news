@@ -1,6 +1,6 @@
 # 📰 読まなくていい週刊「お金・トレンド」AI新聞（LINE Bot）
 
-無料公開のRSSから1週間分のニュースを集め、AI（キー不要の無料AI、またはGemini。使えなければAIなしで作成）が「お金・投資・これから流行るビジネス」の目線で3〜5本に厳選。
+無料公開のRSSから1週間分のニュースを集め、AI（キー不要の無料AI、またはGemini。使えなければAIなしで作成）が「お金・投資・これから流行るビジネス」の目線で厳選し、1人3本を届ける。
 スマホで1分で読める文章にして、毎週月曜の朝にLINEで届けます。
 
 ```
@@ -25,7 +25,7 @@ main.py                 実行の入口
 config/sources.yaml     RSSソースの一覧（ここを編集してソースを増減）
 src/collector.py        RSS取得（タイムアウト10秒・1つ落ちても続行・直近7日）
 src/dedup.py            配信済みURLの管理（data/sent_urls.json）
-src/personalize.py      読む人の興味（アンケート）に合わせて候補8本から5本を選ぶ
+src/personalize.py      読む人の興味（アンケート）に合わせて候補8本から3本を選ぶ
 src/glossary.py         専門用語に（＝やさしい説明）を付ける
 src/rule_based.py       AIが使えないときの予備（キーワードで選定・決まった型で文章化）
 src/selector.py         AIによる採点・厳選（3〜5本、テーマ被りを除外）
@@ -101,7 +101,7 @@ Flex Message（スワイプできるカード）で送りたいときは `--form
 
 - **ソースを増やす/減らす**：`config/sources.yaml` を編集（`enabled: false` で一時停止）。`category` は `new_business` / `money` / `opportunity` のいずれか
 - **配信日時を変える**：`.github/workflows/weekly.yml` の `cron`（UTCで指定。日曜 20:00 JST なら `0 11 * * 0`）
-- **本数**：`.env` の `MAX_TOPICS`（3〜5）
+- **本数**：`.env` の `MAX_TOPICS`（既定3。1〜5）
 - **文体や選び方**：`src/selector.py` と `src/writer.py` のプロンプトを編集
 - **別のLLMを使う**：`src/llm_client.py` の `generate_json()` を差し替え
 

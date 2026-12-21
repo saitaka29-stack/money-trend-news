@@ -1,11 +1,11 @@
-"""読む人の興味（アンケート結果）に合わせて、候補の中から5本を選ぶ。"""
+"""読む人の興味（アンケート結果）に合わせて、候補の中から3本を選ぶ。"""
 from __future__ import annotations
 
 from .diversity import BUSINESS_THEMES
 from .models import Digest, Topic
 
 
-def pick_for(pool: list[Topic], interests: list[str] | tuple[str, ...] = (), n: int = 5) -> list[Topic]:
+def pick_for(pool: list[Topic], interests: list[str] | tuple[str, ...] = (), n: int = 3) -> list[Topic]:
     """興味のある種類を先頭に。AIは1本まで・ビジネス系を最低1本・残りは点数順。"""
     chosen: list[Topic] = []
 
@@ -29,7 +29,7 @@ def pick_for(pool: list[Topic], interests: list[str] | tuple[str, ...] = (), n: 
     return interest_first + others
 
 
-def digest_for(pool_digest: Digest, interests: list[str] | tuple[str, ...] = (), n: int = 5) -> Digest:
+def digest_for(pool_digest: Digest, interests: list[str] | tuple[str, ...] = (), n: int = 3) -> Digest:
     topics = pick_for(pool_digest.topics, interests, n)
     intro = pool_digest.intro
     if interests:

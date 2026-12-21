@@ -61,8 +61,8 @@ def main() -> int:
         return 1
 
     # F2 厳選 → F3 文章化
-    max_n = int(os.getenv("MAX_TOPICS", "5"))
-    # 興味に合わせて選び分けられるよう、候補は多めに用意する（そこから1人5本）
+    max_n = int(os.getenv("MAX_TOPICS", "3"))
+    # 興味に合わせて選び分けられるよう、候補は多めに用意する（そこから1人3本）
     pool_n = max(max_n, int(os.getenv("POOL_SIZE", "8")))
     # AIが使えなくても配信を止めない：失敗した段階だけキーワード方式の予備で作る
     try:
@@ -81,7 +81,7 @@ def main() -> int:
         log.warning("文章はAIなし（決まった型）で作ります: %s", str(exc)[:200])
         pool = rule_based.write(chosen)
 
-    # F4 整形・送信（読む人の興味ごとに5本を選んで作る）
+    # F4 整形・送信（読む人の興味ごとに3本を選んで作る）
     def build(interests: tuple[str, ...]) -> list[dict]:
         d = digest_for(pool, interests, max_n)
         return flex.render(d) if args.format == "flex" else to_messages(text.render(d))
