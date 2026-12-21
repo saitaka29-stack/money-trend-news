@@ -118,3 +118,19 @@ def test_build_writes_scripts_history_and_marks_used(tmp_path, monkeypatch):
     assert script["format"] == "future" and script["theme"]
     assert json.loads(hist.read_text())[0]["format"] == "future"
     assert "u1" in used.read_text()
+
+
+def test_shuffle_pick_is_random_skips_notices_and_limits_ai():
+    import random
+
+    items = [{"url": f"u{i}", "title": t, "source": "PR TIMES", "category": "new_business", "score": 20, "date": ""}
+             for i, t in enumerate(["AIで経理が楽に", "生成AIの新サービス", "空き家を店に変える", "NISAの新ルール",
+                                    "副業の確定申告が変わる", "AI活用セミナーを開催", "円安で旅行客が増加"])]
+    seen = set()
+    for seed in range(20):
+        got = tn.shuffle_pick(items, 3, random.Random(seed))
+        assert len(got) == 3
+        assert sum(x["ai"] for x in got) <= 1  # AIは多くても1本（必須ではない）
+        assert all("セミナー" not in x["title"] for x in got)
+        seen.add(tuple(sorted(x["url"] for x in got)))
+    assert len(seen) > 3  # 毎回ちがう組み合わせになる

@@ -311,7 +311,7 @@ def _title_card(img: Image.Image, script: ShortScript, t: Topic, issue_date: str
         x = (W - int(font.getlength(line))) // 2
         d.text((x, y), line, font=font, fill=INK)
         y += lh
-    foot = f"読まなくていい週刊 お金・トレンド新聞　{issue_date}号"
+    foot = f"にゃんでも経済ニュース　{issue_date}号"
     if t.source:
         foot += f"　出典：{clean(t.source)}"
     ff, fl = _fit(foot, W - 2 * 100, 1, [28, 26, 24, 22])

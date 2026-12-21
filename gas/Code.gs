@@ -13,7 +13,7 @@ const CONFIG = {
 // ============================================================
 
 /**
- * 週刊お金・トレンド新聞：友だち名簿と定員管理（Google Apps Script・無料）
+ * にゃんでも経済ニュース：友だち名簿と定員管理（Google Apps Script・無料）
  *
  * 役割
  *  1. LINEの Webhook を受け取り、友だち追加（follow）／ブロック（unfollow）を名簿シートに記録する
@@ -256,7 +256,7 @@ function onFollow_(userId, replyToken) {
 
   if (status === 'active') {
     replyMessages_(replyToken, [
-      { type: 'text', text: '友だち追加ありがとうございます！\n毎週月曜の朝7:30に「読まなくていい週刊 お金・トレンド新聞」をお届けします📰\n（今週号は、アンケートのあとすぐ読めます）\n\nあなたに合うニュースを選ぶため、3つだけ質問させてください（10秒で終わります）' },
+      { type: 'text', text: '友だち追加ありがとうございます！\n毎週月曜の朝7:30に「にゃんでも経済ニュース」をお届けします📰\n（今週号は、アンケートのあとすぐ読めます）\n\nあなたに合うニュースを選ぶため、3つだけ質問させてください（10秒で終わります）' },
       ageQuestion_(),
     ]);
     if (activeCount + 1 === max) {
@@ -312,7 +312,7 @@ function replyMessages_(replyToken, messages) {
 
 function notify_(subject, message) {
   const to = prop_('NOTIFY_EMAIL', Session.getEffectiveUser().getEmail());
-  MailApp.sendEmail(to, '【お金・トレンド新聞】' + subject, message);
+  MailApp.sendEmail(to, '【にゃんでも経済ニュース】' + subject, message);
 }
 
 /** 動作確認用：エディタでこの関数を実行すると、名簿シート作成と通知メールのテストができる */

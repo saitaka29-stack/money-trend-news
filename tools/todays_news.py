@@ -1,7 +1,7 @@
 """「今日のニュース」からショート動画を作るための道具（スキル .claude/skills/todays-news で使う）。
 
   1) 候補を集める
-     python tools/todays_news.py candidates            # 今日（日本時間）の未使用ニュースを点数順に出す
+     python tools/todays_news.py candidates            # 今日（日本時間）の未使用ニュースを点数順に出し、ランダムに3本選ぶ
      → output/today/candidates.json に保存。今日の記事が少なければ前日まで広げる（そのことも表示）
 
   2) Claude が記事を選び、台本を書いて output/today/plan.json に保存する（形は下の PLAN_EXAMPLE）
@@ -18,6 +18,8 @@ import argparse
 import json
 import logging
 import os
+import random
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -27,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 
 from src import collector, rule_based  # noqa: E402
 from src.dedup import SentStore  # noqa: E402
+from src.diversity import is_ai  # noqa: E402
 from src.models import Article, Digest, Topic  # noqa: E402
 from src.short_script import FORMATS, ShortScript, beats, check, clean_script, cta_for  # noqa: E402
 from src.short_script import formats_by_recency  # noqa: E402
@@ -65,8 +68,34 @@ def pick_window(articles: list[Article], now: datetime, want: int) -> tuple[list
     return articles, 2
 
 
+# 動画に向かない記事（セミナー・イベントの告知、入会・出展のお知らせ、CMなど）。ランダムに選ぶときは除く
+NOT_NEWS = re.compile(r"セミナー|ウェビナー|イベント|開催|入会|出展|説明会|CM|キャンペーン|プレゼント|発売記念|受賞")
+
+
+def shuffle_pick(items: list[dict], n: int, rng: random.Random | None = None) -> list[dict]:
+    """良さそうな候補（点数がプラス・告知記事でない）からランダムに n 本選ぶ。
+    AIの話題は無理に入れない（多くても1本）。同じ話題が重ならないようにする。"""
+    rng = rng or random.Random()
+    pool = [c for c in items if c["score"] > 0 and not NOT_NEWS.search(c["title"])]
+    if len(pool) < n:  # 足りなければ点数0の記事も入れる
+        pool += [c for c in items if c not in pool and c["score"] >= 0 and not NOT_NEWS.search(c["title"])]
+    rng.shuffle(pool)
+    out: list[dict] = []
+    for c in pool:
+        a = Article(title=c["title"], url=c["url"], source=c["source"], category=c["category"])
+        if is_ai(a) and any(x["ai"] for x in out):
+            continue
+        if any(rule_based._similar(a, Article(title=x["title"], url=x["url"], source=x["source"],
+                                              category=x["category"])) for x in out):
+            continue
+        out.append({**c, "ai": is_ai(a)})
+        if len(out) >= n:
+            break
+    return out
+
+
 def candidates(want: int, limit: int = 25, articles: list[Article] | None = None,
-               now: datetime | None = None, used_path: Path = USED_FILE) -> dict:
+               now: datetime | None = None, used_path: Path = USED_FILE, rng: random.Random | None = None) -> dict:
     now = now or today_jst()
     if articles is None:
         articles = collector.collect(ROOT / "config/sources.yaml", 3)
@@ -88,6 +117,7 @@ def candidates(want: int, limit: int = 25, articles: list[Article] | None = None
         "note": "" if back == 0 else f"今日の記事が少ないので、{back}日前までのニュースも候補に入れました",
         "next_formats": formats_by_recency([h.get("format", "") for h in recent]),
         "formats": {k: v[0] + "：" + v[1] for k, v in FORMATS.items()},
+        "picks": shuffle_pick(items, want, rng),  # ランダムに選んだおすすめ（これを使う）
         "count": len(items),
         "candidates": items,
     }
@@ -171,6 +201,10 @@ def main() -> int:
         if data["note"]:
             print("※" + data["note"])
         print(f"候補 {data['count']}件 → {OUT / 'candidates.json'}（次に使う型の順：{', '.join(data['next_formats'])}）")
+        print("\nランダムに選んだ{}本：".format(len(data["picks"])))
+        for x in data["picks"]:
+            print(f"  ★ {x['date']} {x['source']}｜{x['title']}")
+        print("\n候補一覧：")
         for k, x in enumerate(data["candidates"], 1):
             print(f"{k:2d}. [{x['score']:3d}] {x['date']} {x['source']}｜{x['title']}")
         return 0

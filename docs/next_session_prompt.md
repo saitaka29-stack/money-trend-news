@@ -7,7 +7,7 @@
 リポジトリ `saitaka29-stack/money-trend-news` のブランチ `claude/gifted-gates-suj48u` で作業してください（このブランチで開発・コミット・プッシュ。PRは作らない）。返事は日本語で、初心者にわかる言葉でお願いします。
 
 ## このアプリ
-毎週のお金・ビジネスニュースをLINEで届ける「読まなくていい週刊 お金・トレンド新聞」。そこからYouTubeショート（縦型・40〜60秒）も作っている。
+毎週のお金・ビジネスニュースをLINEで届ける「にゃんでも経済ニュース」。そこからYouTubeショート（縦型・40〜60秒）も作っている。
 - 動画づくり：`make_shorts.py`（入口）、`src/shorts.py`（画面・音声・動画）、`src/short_script.py`（台本）、`src/character.py`（キャラ）、`src/bgm.py`（BGM自動生成）、`src/stock.py`（ニュースを集める `--fetch N`）
 - キャラ：三毛の子猫（青いスカーフ）。画像は `assets/mascot/cat_*.png`（point / search / trouble / house / surprised / think / cheer / thumbsup / phone）。場面ごとのポーズは `character.pose_for`
 - 声：Gemini の音声合成（`gemini-2.5-flash-preview-tts`、声 Leda、`VOICE_PITCH=1.12` で少し高く）。台本の語尾は「〜にゃ」
