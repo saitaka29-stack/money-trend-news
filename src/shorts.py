@@ -839,8 +839,13 @@ def description(t: Topic, script: ShortScript, line_url: str = "") -> tuple[str,
     hook, news = script.texts("hook"), script.texts("news")
     opinion, ask = script.texts("opinion"), script.texts("ask")
     lines = [clean(hook[0]) if hook else clean(script.video_title)]
-    if news:
-        lines.append(clean(news[0]))
+    if news:  # 「〇〇によると、」で切れないよう、文の終わりまでつなげる
+        first = ""
+        for x in news:
+            first += clean(x)
+            if first.endswith(("。", "！", "？", "!", "?")):
+                break
+        lines.append(first)
     lines += ["", "🐱 ネコの考察：" + "".join(clean(x) for x in opinion)]
     lesson = script.texts("lesson")
     if lesson:
@@ -853,7 +858,7 @@ def description(t: Topic, script: ShortScript, line_url: str = "") -> tuple[str,
     if t.source:
         lines.append(f"出典：{t.source} {t.url}".strip())
     lines += ["※ニュースの要約に、チャンネル独自の解説・考察を加えています。" + AI_NOTE[1:].replace("※", ""),
-              "※投資判断はご自身でお願いします", "", f"{tags} #ビジネスニュース #Shorts"]
+              "※投資判断はご自身でお願いします", "", f"{tags} #にゃんでも経済ニュース #ビジネスニュース #Shorts"]
     return title, "\n".join(lines)
 
 
