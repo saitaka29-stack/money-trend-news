@@ -36,7 +36,7 @@ def test_collect_continues_when_source_fails(tmp_path):
 
 
 def test_render_text_and_flex():
-    t = Topic(headline="見出し", what="何", chance="チャンス", keywords=["A", "B"], url="https://e.com", source="S")
+    t = Topic(headline="見出し", what="何", keywords=["A", "B"], url="https://e.com", source="S")
     d = Digest(issue_date="2026/12/14", intro="導入", topics=[t] * 3)
     msgs = text.render(d)
     assert len(msgs) == 1 and "1️⃣" in msgs[0] and "#A / #B" in msgs[0]
@@ -154,7 +154,7 @@ def test_rule_based_selects_balanced_and_skips_noise():
     assert {a.category for a in chosen} == {"new_business", "money", "opportunity"}
     assert "プロ野球" not in titles and "社長交代" not in titles
     d = rule_based.write(chosen)
-    assert all(t.headline and t.what and t.chance and t.keywords for t in d.topics)
+    assert all(t.headline and t.what and t.act_work and t.keywords for t in d.topics)
     assert text.render(d)[0]
 
 
@@ -401,7 +401,7 @@ def test_personalize_interest_first_and_rules():
     from src.models import Topic
 
     def tp(h, theme, ai=False):
-        return Topic(headline=h, what="w", chance="c", keywords=["k"], theme=theme, ai=ai, url=f"https://e/{h}")
+        return Topic(headline=h, what="w", keywords=["k"], theme=theme, ai=ai, url=f"https://e/{h}")
 
     pool = [
         tp("税", "家計・制度・税金"), tp("AI1", "テクノロジー・AI", True), tp("株", "投資・資産運用"),
@@ -431,7 +431,7 @@ def test_send_groups_by_interest(monkeypatch):
 def test_teaser_is_first_line():
     from src.models import Topic
 
-    t = Topic(headline="見出し", hook="食費が下がる？来年4月に起きること", what="w", chance="c", keywords=["k"])
+    t = Topic(headline="見出し", hook="食費が下がる？来年4月に起きること", what="w", keywords=["k"])
     d = Digest(issue_date="2026/12/21", intro="i", topics=[t, t, t])
     assert text.render(d)[0].split("\n")[0] == "🔥食費が下がる？来年4月に起きること｜ほか2本"
 
@@ -443,17 +443,18 @@ def test_glossary_annotates_once():
     assert s.count("（＝") == 2 and s.startswith("新NISA（＝")
 
 
-def test_mindset_rendered_and_rule_based_fills_it():
+def test_actions_rendered_and_rule_based_fills_them():
     from src.formatter.text import render_topic
     from src.models import Topic
-    t = Topic(headline="h", what="w", chance="c", keywords=["k"], mindset="誰が得するか考えよう")
-    assert "🧠 ここから学ぶ考え方\n誰が得するか考えよう" in render_topic(0, t)
-    assert "🧠" not in render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"]))
+    t = Topic(headline="h", what="w", keywords=["k"], act_work="提案する", act_money="分野に注目", act_self="今日確認")
+    out = render_topic(0, t)
+    assert "🎯 行動（ビジネス視点）\n・仕事で：提案する\n・お金で：分野に注目\n・自分で：今日確認" in out
+    assert "🎯" not in render_topic(0, Topic(headline="h", what="w", keywords=["k"]))
     from pathlib import Path
     from src import rule_based
     from src.collector import load_fixture
     d = rule_based.write(rule_based.select(load_fixture(Path("tests/fixtures/sample_articles.json"))))
-    assert all(t.mindset for t in d.topics)
+    assert all(t.act_work and t.act_money and t.act_self for t in d.topics)
 
 
 def test_main_falls_back_without_ai(tmp_path):
@@ -463,15 +464,16 @@ def test_main_falls_back_without_ai(tmp_path):
     r = subprocess.run([sys.executable, "main.py", "--dry-run", "--fixture", "tests/fixtures/sample_articles.json"],
                        capture_output=True, text=True, env=env, timeout=120)
     assert r.returncode == 0, r.stderr[-800:]
-    assert "🧠 ここから学ぶ考え方" in r.stdout
+    assert "🎯 行動（ビジネス視点）" in r.stdout
 
 
-def test_insight_rendered_before_chance_and_hidden_when_empty():
+def test_reading_comes_before_actions_and_hidden_when_empty():
     from src.formatter.text import render_topic
     from src.models import Topic
-    out = render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"], insight="人手不足が背景。広がりそう"))
-    assert out.index("🔍 考察") < out.index("💰 どこにチャンス")
-    assert "🔍" not in render_topic(0, Topic(headline="h", what="w", chance="c", keywords=["k"]))
+    out = render_topic(0, Topic(headline="h", what="w", keywords=["k"], insight="得するのは守る側", act_work="提案"))
+    assert out.index("🤔 そもそも何") < out.index("🧠 読み解き") < out.index("🎯 行動") < out.index("👀 注目キーワード")
+    assert "🧠" not in render_topic(0, Topic(headline="h", what="w", keywords=["k"]))
+    assert "💰" not in out and "🔍" not in out
 
 
 def test_busy_gemini_waits_and_retries_another_round(monkeypatch):

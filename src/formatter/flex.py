@@ -3,7 +3,7 @@ render() は LINE Messaging API の messages 配列に入れる dict のリス�
 from __future__ import annotations
 
 from ..models import Digest, Topic
-from .text import teaser
+from .text import actions, teaser
 
 
 def _bubble(t: Topic) -> dict:
@@ -19,10 +19,9 @@ def _bubble(t: Topic) -> dict:
             "spacing": "md",
             "contents": [
                 text("🤔 そもそも何？", weight="bold"), text(t.what),
-                *([text("🔍 考察（なぜ今？この先は？）", weight="bold"), text(t.insight)] if t.insight else []),
-                text("💰 どこにチャンス？", weight="bold"), text(t.chance),
+                *([text("🧠 読み解き（なぜ今？誰が得する？）", weight="bold"), text(t.insight)] if t.insight else []),
+                *([text("🎯 行動（ビジネス視点）", weight="bold"), text(actions(t))] if actions(t) else []),
                 text("👀 " + " / ".join(f"#{k}" for k in t.keywords), color="#888888"),
-                *([text("🧠 ここから学ぶ考え方", weight="bold"), text(t.mindset)] if t.mindset else []),
             ],
         },
         "footer": {

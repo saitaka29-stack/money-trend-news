@@ -49,10 +49,11 @@ class Topic(BaseModel):
 
     headline: str = Field(description="キャッチーな見出し（25文字以内）")
     what: str = Field(description="① そもそも何？専門用語なしで1〜2行")
-    chance: str = Field(description="② どこにチャンス/お金がある？1〜2行")
-    keywords: list[str] = Field(description="③ 注目キーワード・次に見るポイント 2〜3個")
-    insight: str = Field(default="", description="考察：なぜ今起きているか・この先どうなりそうか 1〜2文")
-    mindset: str = Field(default="", description="④ このニュースから身につけたい考え方 1〜2文")
+    insight: str = Field(default="", description="② 読み解き：なぜ今？誰が得して誰が損する？次に何が起きそう？")
+    act_work: str = Field(default="", description="③ 行動（仕事・ビジネスで）")
+    act_money: str = Field(default="", description="③ 行動（お金で。分野・確かめ方まで、個別銘柄の売買は勧めない）")
+    act_self: str = Field(default="", description="③ 行動（自分の身の回りで、今週できること）")
+    keywords: list[str] = Field(description="④ 注目キーワード 2〜3個")
     hook: str = Field(default="", description="通知の1行目に出す、思わず開きたくなる一言（25文字以内）")
     url: str = ""
     source: str = ""

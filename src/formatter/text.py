@@ -9,6 +9,12 @@ CATEGORY_ICON = {"new_business": "🚀", "money": "💴", "opportunity": "🏘�
 SEP = "━━━━━━━━━━"
 
 
+def actions(t) -> str:
+    """行動の3行（仕事で・お金で・自分で）。空の行は出さない。"""
+    rows = [("仕事で", t.act_work), ("お金で", t.act_money), ("自分で", t.act_self)]
+    return "\n".join(f"・{label}：{v}" for label, v in rows if v)
+
+
 def render_topic(i: int, t) -> str:
     kw = " / ".join(f"#{k.lstrip('#')}" for k in t.keywords)
     return "\n".join(
@@ -17,12 +23,10 @@ def render_topic(i: int, t) -> str:
             "",
             f"🤔 そもそも何？\n{t.what}",
             "",
-            *([f"🔍 考察（なぜ今？この先は？）\n{t.insight}", ""] if t.insight else []),
-            f"💰 どこにチャンス？\n{t.chance}",
+            *([f"🧠 読み解き（なぜ今？誰が得する？）\n{t.insight}", ""] if t.insight else []),
+            *([f"🎯 行動（ビジネス視点）\n{actions(t)}", ""] if actions(t) else []),
+            f"👀 注目キーワード\n{kw}",
             "",
-            f"👀 注目ポイント\n{kw}",
-            "",
-            *([f"🧠 ここから学ぶ考え方\n{t.mindset}", ""] if t.mindset else []),
             f"🔗 {t.source}\n{t.url}",
         ]
     )
