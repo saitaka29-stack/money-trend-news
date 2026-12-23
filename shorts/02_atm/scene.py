@@ -64,17 +64,18 @@ def note(bad):
         for q in (-1, 1): box((.24, .05, .15), (q * .17, -.13, .07), EYE, r, .03)
         box((.2, .04, .035), (0, -.13, .11), EYE, r, .01)
     return r, f
-N = [note(i == 2) for i in range(5)]
+BAD = 3                                                # 何枚目があやしいお札か
+N = [note(i == BAD) for i in range(5)]
 
 area((-4, -8, 12), (0, 0, 4), 4, 1050, (1, .95, .86)); area((6, -9, 5), (0, 0, 4), 5, 520, (.85, .92, 1)); area((0, 3, 14), (0, 0, 6), 5, 400, (1, .85, .6))
 
 C0 = ((0, -.5, 6.9), (0, -9.6, 7.6)); C1 = ((0, -.5, 4.15), (0, -11.4, 4.9)); C2 = ((0, -.5, 1.75), (0, -10.4, 2.6)); WIDE = ((0, -.5, 4.3), (0, -16.8, 5.4))
 MOVES = [(S[1] - .5, .8, C1), (S[3] - .1, .8, C2), (S[4] - .1, 1.0, WIDE), (S[6] + D[6] * .5, 1.1, C0)]
-SP = 2.75; GATE = length(P_IN[:4]) + 1.35; JUNC = length(P_IN[:5]); L_IN = length(P_IN)
-T0 = [S[1] - .55 + k * .62 for k in range(5)]         # お札ごとの出発時刻
+SP = 2.2; GATE = length(P_IN[:4]) + 1.35; JUNC = length(P_IN[:5]); L_IN = length(P_IN)
+T0 = [S[1] - .1 + k * .85 for k in range(5)]         # お札ごとの出発時刻
 PASS = [a + GATE / SP for a in T0]                     # センサー通過時刻
 PRESS = S[3] + D[3] * .62                              # 確認ボタン
-json.dump(dict(passes=PASS, press=PRESS, go=T0), open(f"{W}/events.json", "w"))
+json.dump(dict(passes=PASS, press=PRESS, go=T0, bad=BAD), open(f"{W}/events.json", "w"))
 GOUT = S[4] + D[4] * .42; L_OUT = length(P_OUT); BACK = GOUT + L_OUT / 3.6
 TOUR = [(-.55, 1.0)] + P_OUT[1:4] + [(0, 5.35)] + P_IN[2:]                 # 金庫→外→また確認、と回り続ける
 
@@ -85,13 +86,13 @@ def update(t):
     BTN.location.y = -1.4 + .14 * (math.sin(math.pi * cl((t - PRESS) / .3)))
     cur = min(range(5), key=lambda k: abs(t - PASS[k])); near = abs(t - PASS[cur]) < .28
     if S[5] < t < S[6] + D[6] * .5: near = (t * 2) % 1 < .6; cur = 0
-    LG.location.z = 5.0 if near and cur != 2 else -50; LR.location.z = 5.0 if near and cur == 2 else -50; LO.location.z = 5.0 if not near else -50
+    LG.location.z = 5.0 if near and cur != BAD else -50; LR.location.z = 5.0 if near and cur == BAD else -50; LO.location.z = 5.0 if not near else -50
     BEAM.location.x = .32 * math.sin(t * 14) if near else 0
     op = ease(t, S[4] - .1, .5) + (1 - ease(t, PRESS + .75, .45)) if t < S[4] - .1 or 1 else 0
     SAFE.rotation_euler = (0, 0, 1.9 * cl(op)); WHEEL.rotation_euler = (0, 6 * ease(t, PRESS + 1.1, .7) + 6 * ease(t, S[4] - .6, .5), 0)
     good = 0
     for k, (r, f) in enumerate(N):
-        s = (t - T0[k]) * SP; bad = k == 2; y = YN; rot = 0; slot = good
+        s = (t - T0[k]) * SP; bad = k == BAD; y = YN; rot = 0; slot = good
         if not bad: good += 1
         if s <= 0:                                     # 入る前：最初のお札だけ顔を出している
             x, z = 0, 6.9 if k == 0 else 5.6; y = YN if k == 0 else HIDE[2]

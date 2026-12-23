@@ -9,21 +9,21 @@ CAP = [(0, .36, .68, C, ["実は、[次の人]が"]), (0, .68, 1.07, C, ["[持�
     (6, 0, .56, C, ["信用は、[確認の仕組み]", "で作れる"]), (6, .56, 1.1, C, ["だから今日も、", "[お札は回っています]"])]
 MUSIC = ([(57, 60, 64, 69), (65, 69, 72, 77), (60, 64, 67, 72), (55, 59, 62, 67)], [0, 1, 2, None, 3, 2, 1, 2], 2)
 def draw(im, t):
-    if t < S[1] - .5:
-        k = 1 + .03 * math.sin(t * 6); text(im, (540, 1190), "入れたお札", 150, k); text(im, (540, 1350), "[どこへ行く!?]", 130, k) if t < S[0] + D[0] * .36 else None
+    if t < S[0] + D[0] * .36:
+        k = 1 + .03 * math.sin(t * 6); text(im, (540, 1190), "入れたお札", 150, k); text(im, (540, 1350), "[どこへ行く!?]", 130, k)
     for i, p in enumerate(EV["passes"]):
-        if p - .05 < t < p + .5:
-            x, y = anchor("gate", t); tag(im, (x + 250, y - 10), "ニセモノ?" if i == 2 else "OK!", 54, pop(t, p - .05, .15), RE if i == 2 else GR)
+        if p - .05 < t < p + .42:
+            x, y = anchor("gate", t); tag(im, (x + 250, y - 10), "ニセモノ?" if i == EV["bad"] else "OK!", 54, pop(t, p - .05, .15), RE if i == EV["bad"] else GR)
     if EV["press"] - .8 < t < S[4] - .2:
         text(im, (540, 215), "確認ボタン", 90, pop(t, EV["press"] - .8)); 
         if t > EV["press"]: text(im, (540, 350), "[ポチッ]", 130, pop(t, EV["press"], .15))
-    if S[2] <= t < S[4]: text(im, (540, 90), "※しくみを簡単にしたイメージです", 34, stroke=5)
+    if S[3] + .6 <= t < S[4]: text(im, (540, 90), "※しくみを簡単にしたイメージです", 34, stroke=5)
 def sound():
     s_whoosh(S[1] - .75, .5); s_whoosh(S[6] + D[6] * .45, .5, .7); s_thud(S[6] + D[6] * .45 + .75, .4)
     for a in EV["go"]: s_whoosh(a, .25, .3)
-    for i, p in enumerate(EV["passes"]): (s_ng if i == 2 else s_ok)(p)
+    for i, p in enumerate(EV["passes"]): (s_ng if i == EV["bad"] else s_ok)(p)
     for i, p in enumerate(EV["passes"]):
-        if i != 2: s_pop(p + 1.6, 330 + i * 40, .2)
+        if i != EV["bad"]: s_pop(p + 1.6, 330 + i * 40, .2)
     s_pop(EV["press"], 700, .4); s_thud(EV["press"] + 1.1, .7)
     for k in range(6): s_tick(EV["press"] + 1.2 + k * .09, .12)
     s_whoosh(S[4] - .1, .5); g = S[4] + D[4] * .42; s_whoosh(g, .45, 1.2); s_tada(g + 2.6)
