@@ -309,7 +309,7 @@ def update(t):
             rc[j].rotation_euler = gc[j].rotation_euler = (0, -2 * gx, 0)
             pop = 1 + .18 * math.sin(math.pi * cl((t - tu) / .25)); rc[j].scale = (pop, pop, 1)
         pre += n
-    for i, l in enumerate(LAN): l.rotation_euler = (0, .035 * math.sin(2 * math.pi * 6 * t / END + i), 0)
+    for i, l in enumerate(LAN): l.rotation_euler = (0, .035 * math.sin(2 * math.pi * 6 * t / 31 + i), 0)
     tg, ps = camera(t)
     cam.location = ps
     cam.rotation_euler = (Vector(tg) - Vector(ps)).to_track_quat("-Z", "Y").to_euler()
