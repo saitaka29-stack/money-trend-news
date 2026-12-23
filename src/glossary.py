@@ -48,7 +48,9 @@ def annotate(text: str, used: set[str] | None = None, limit: int = 2) -> str:
             continue
         end = i + len(term)
         # 長い語の一部（「新NISA」の中の「NISA」など）や、注釈済みは飛ばす
-        if end < len(text) and text[end] in "（(":
+        before = text[:i]
+        inside = (before.count("（") + before.count("(")) > (before.count("）") + before.count(")"))
+        if (end < len(text) and text[end] in "（(") or inside:  # すでに説明つき・説明の中にある
             used.add(term)
             continue
         if any(term in u and term != u for u in used):

@@ -525,3 +525,10 @@ def test_publish_latest_posts_groups_default_and_single_themes(monkeypatch):
     assert sent["issues"][""] == [{"type": "text", "text": "std"}]
     assert "投資・資産運用,副業・稼ぎ方" in sent["issues"]
     assert all(t in sent["issues"] for t in THEMES)
+
+
+def test_annotate_skips_terms_inside_existing_explanation():
+    from src.glossary import annotate
+
+    s = "投資の詰め合わせパック（＝投資信託）の順位"
+    assert annotate(s) == s
