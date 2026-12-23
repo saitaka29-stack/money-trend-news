@@ -62,7 +62,7 @@ def overlay(im, t):
     for x, y, s, a in ((237, 985, "25円", S[4] + .6), (540, 740, "85円", S[4] + .9), (848, 760, "80円", S[4] + 1.2)):
         if on(a, m): text(im, (x, y), s, 76, pop(t, a), YE)
     if on(m + 1.1, S[5] - .05):
-        k = pop(t, m + 1.1, .3); text(im, (835, 600), "利益", 70, k); text(im, (835, 720), "190円", 130, k, YE)
+        k = pop(t, m + 1.1, .3); text(im, (835, 600), "粗利", 70, k); text(im, (835, 720), "190円", 130, k, YE)
     if on(S[5], S[6] + .1):
         text(im, (540, 215), "[粗利ミックス]", 128, pop(t, S[5], .3))
         if t > S[5] + 1.75: tag(im, (225, 1130), "お客を呼ぶ", 50, pop(t, S[5] + 1.75), "#E5383B")
@@ -73,7 +73,7 @@ def overlay(im, t):
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
         if on(s, e):
             for j, l in enumerate(lines):
-                text(im, (540, 1470 + (j - (len(lines) - 1) / 2) * 104), l, 84, min(1.06, .8 + .2 * pop(t, s, .15)))
+                text(im, (540, (330 if i == 1 else 1470) + (j - (len(lines) - 1) / 2) * 104), l, 84, min(1.06, .8 + .2 * pop(t, s, .15)))
 
 def frame(n):
     t = n / FPS; im = Image.open(f"{W}/f/{min(int(t * T['fps'] + 1e-6), T['frames'] - 1):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
