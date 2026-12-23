@@ -19,7 +19,7 @@ def _bubble(t: Topic) -> dict:
             "spacing": "md",
             "contents": [
                 text("🤔 そもそも何？", weight="bold"), text(t.what),
-                *([text("🧠 読み解き（なぜ今？誰が得する？）", weight="bold"), text(t.insight)] if t.insight else []),
+                *([text("🧠 思考（なぜ今？誰が得する？）", weight="bold"), text(t.insight)] if t.insight else []),
                 *([text("🎯 行動（ビジネス視点）", weight="bold"), text(actions(t))] if actions(t) else []),
                 text("👀 " + " / ".join(f"#{k}" for k in t.keywords), color="#888888"),
             ],

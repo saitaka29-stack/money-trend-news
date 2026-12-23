@@ -23,7 +23,7 @@ def render_topic(i: int, t) -> str:
             "",
             f"🤔 そもそも何？\n{t.what}",
             "",
-            *([f"🧠 読み解き（なぜ今？誰が得する？）\n{t.insight}", ""] if t.insight else []),
+            *([f"🧠 思考（なぜ今？誰が得する？）\n{t.insight}", ""] if t.insight else []),
             *([f"🎯 行動（ビジネス視点）\n{actions(t)}", ""] if actions(t) else []),
             f"👀 注目キーワード\n{kw}",
             "",

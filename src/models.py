@@ -49,7 +49,7 @@ class Topic(BaseModel):
 
     headline: str = Field(description="キャッチーな見出し（25文字以内）")
     what: str = Field(description="① そもそも何？専門用語なしで1〜2行")
-    insight: str = Field(default="", description="② 読み解き：なぜ今？誰が得して誰が損する？次に何が起きそう？")
+    insight: str = Field(default="", description="② 思考：なぜ今？誰が得して誰が損する？次に何が起きそう？")
     act_work: str = Field(default="", description="③ 行動（仕事・ビジネスで）")
     act_money: str = Field(default="", description="③ 行動（お金で。分野・確かめ方まで、個別銘柄の売買は勧めない）")
     act_self: str = Field(default="", description="③ 行動（自分の身の回りで、今週できること）")

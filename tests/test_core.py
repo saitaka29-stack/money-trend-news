@@ -471,7 +471,7 @@ def test_reading_comes_before_actions_and_hidden_when_empty():
     from src.formatter.text import render_topic
     from src.models import Topic
     out = render_topic(0, Topic(headline="h", what="w", keywords=["k"], insight="得するのは守る側", act_work="提案"))
-    assert out.index("🤔 そもそも何") < out.index("🧠 読み解き") < out.index("🎯 行動") < out.index("👀 注目キーワード")
+    assert out.index("🤔 そもそも何") < out.index("🧠 思考") < out.index("🎯 行動") < out.index("👀 注目キーワード")
     assert "🧠" not in render_topic(0, Topic(headline="h", what="w", keywords=["k"]))
     assert "💰" not in out and "🔍" not in out
 
