@@ -1,5 +1,6 @@
 """全文の音声を7文に切り分ける。 使い方: python3 split.py 作業フォルダ 開始-終了 ×7（silencedetectで見つけた秒）
-文の中の間は0.42秒までに詰め、1.12倍速・24kHz・モノラルで t0.wav〜t6.wav に書く"""
+文の中の間は0.42秒までに詰め、1.12倍速・24kHz・モノラルで t0.wav〜t6.wav に書く。
+最後に --pitch を付けると声の高さも1.12倍にする（gemini-3.8-flash-lite-tts は声が低いので、3.8-flash に揃える）"""
 import subprocess, sys, wave
 import numpy as np
 W = sys.argv[1]; R = 24000
@@ -16,4 +17,4 @@ for i, r in enumerate(sys.argv[2:9]):
         run = run + 1 if s else 0
         if run <= 42: keep.append(k)
     p = f"{W}/_s.raw"; y[keep].tofile(p)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(R), "-ac", "1", "-i", p, "-af", "atempo=1.12", "-ar", str(R), f"{W}/t{i}.wav"], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(R), "-ac", "1", "-i", p, "-af", f"asetrate={R * 1.12:.0f},aresample={R}" if "--pitch" in sys.argv else "atempo=1.12", "-ar", str(R), f"{W}/t{i}.wav"], check=True)

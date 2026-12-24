@@ -17,6 +17,7 @@ def pop(t, a, d=.22):
 def fidx(t): return min(int(t * T["fps"] + 1e-6), T["frames"] - 1)
 def anchor(k, t): return ANC[k][fidx(t)]
 def text(im, xy, line, size, k=1, col=WH, stroke=None):
+    if k < .1: return
     size = max(8, int(size * k)); f = font(size); st = int(size * .16) if stroke is None else stroke
     parts, cur, c = [], "", col
     for ch in line + "]":
