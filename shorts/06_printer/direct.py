@@ -11,7 +11,7 @@ MUSIC = ([(60, 64, 67, 72), (65, 69, 72, 77), (57, 60, 64, 69), (55, 59, 62, 67)
 def draw(im, t):
     if t < S[1] - .3:
         k = 1 + .03 * math.sin(t * 6); text(im, (540, 220), "プリンターは安いのに", 98, k); text(im, (540, 380), "[インクが高い!?]", 142, k)
-    if t < S[1] - .3 or t >= EV["back"]:
+    if t < S[1] - .3 or fidx(t) / T["fps"] >= EV["back"]:     # 3D側のコマと同時に切り替える
         x, y = anchor("p0", t); tag(im, (x, y), "安い!", 66, 1, "#2F6BFF")
         if EV["fall"] - .1 < t < END - .95: x, y = anchor("i0", t); tag(im, (x, y), "高い!", 74, pop(t, EV["fall"] - .1), RE)
     if S[1] + .2 < t < S[3] - .15: x, y = anchor("p1", t); tag(im, (x, y - 30), "本体", 56, pop(t, S[1] + .2), "#2F6BFF")
