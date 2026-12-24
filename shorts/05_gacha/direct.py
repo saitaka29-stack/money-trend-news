@@ -15,8 +15,8 @@ def draw(im, t):
     if e < t < S[1] - .05: tag(im, (540, anchor("dome", t)[1]), "売り切れ!", 96, pop(t, e), RE)
     for i, a in enumerate(EV["make"]):
         if a + .15 <= t < (EV["make"] + [S[3] - .25])[i + 1] + (.15 if i < 4 else 0): text(im, (540, 230), f"[{i + 1}]コ" + ("で、ストップ!" if i == 4 else ""), 120, pop(t, a + .15, .15))
-    if S[3] + .15 < t < S[4] - .3: tag(im, (540, anchor("dome", t)[1]), "売り切れ!", 80, pop(t, S[3] + .15), RE)
-    if S[4] < t < EV["clear"]: tag(im, (540, 250), "もし作りすぎると…", 66, pop(t, S[4]), "#5B6475")
+    if S[3] + .38 < t < S[4] - .3: tag(im, (540, anchor("dome", t)[1]), "売り切れ!", 80, pop(t, S[3] + .38), RE)
+    if S[4] + .3 < t < EV["clear"]: tag(im, (540, 250), "もし作りすぎると…", 66, pop(t, S[4] + .3), "#5B6475")
     if EV["clear"] + .3 < t < S[5] - .3: tag(im, (540, 250), "倉庫すっきり!", 74, pop(t, EV["clear"] + .3), GR)
     if S[6] <= t < S[6] + D[6] * .48: text(im, (540, 230), "[受注生産]", 130, pop(t, S[6] + .1)); text(im, (540, 350), "じゅちゅうせいさん", 48, stroke=7)
     if S[2] <= t < S[3] - .25: text(im, (540, 70), "※しくみのイメージ。再販される商品もあります", 34, stroke=5)
