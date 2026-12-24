@@ -30,7 +30,7 @@ class Cv:
     def draw(s):
         a = s.a
         if not s.lay: return a
-        sh = np.zeros((Y, X), np.uint8); shp = Image.fromarray(sh); dsh = ImageDraw.Draw(shp)
+        shp = Image.new("L", (X, Y)); dsh = ImageDraw.Draw(shp); ed = Image.new("L", (X, Y)); ded = ImageDraw.Draw(ed)      # 影と縁取り
         rgb = Image.new("RGB", (X, Y)); m = Image.new("L", (X, Y)); gl = Image.new("RGB", (X, Y)); ds = [ImageDraw.Draw(i) for i in (rgb, m, gl)]
         for L in s.lay:
             if L[0] == "line":
@@ -46,10 +46,12 @@ class Cv:
                 if v > 0:
                     ap = al * v; p = (x, xy[1]); ds[0].text(p, ch, font=f, fill=c, anchor="lm", stroke_width=2, stroke_fill=c); ds[1].text(p, ch, font=f, fill=int(255 * ap), anchor="lm")
                     dsh.text(p, ch, font=f, fill=int(235 * ap), anchor="lm", stroke_width=max(4, size // 9))
+                    if size < 100: ded.text(p, ch, font=f, fill=int(255 * ap), anchor="lm", stroke_width=max(3, size // 11))
                     g = gc or c; ds[2].text(p, ch, font=f, fill=tuple(int(q * glow * ap) for q in g), anchor="lm")
                 x += w
         k = cv2.GaussianBlur(cv2.resize(np.asarray(shp), (X // 4, Y // 4), interpolation=cv2.INTER_AREA), (0, 0), 4).astype(np.float32) / 255
         a = a * (1 - .85 * cv2.resize(k, (X, Y))[..., None])
+        a = a * (1 - .8 * cv2.GaussianBlur(np.asarray(ed), (0, 0), 1.5).astype(np.float32)[..., None] / 255)
         g = cv2.resize(np.asarray(gl), (X // 4, Y // 4), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
         g = .8 * cv2.GaussianBlur(g, (0, 0), 4) + 1.0 * cv2.GaussianBlur(g, (0, 0), 14); a = a + cv2.resize(g, (X, Y))
         mm = np.asarray(m).astype(np.float32)[..., None] / 255

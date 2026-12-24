@@ -25,10 +25,10 @@ def fx(t):
 def draw(c, t):
     if t < S[1] - .15:                                          # 冒頭の謎
         a = 1 - ease(t, S[1] - .35, .2); c.text((540, 270), "1円玉を1枚作ると", 82, alpha=a); k = 1 + .15 * (1 - cl(t / .16)) ** 2
-        c.text((540, 440), "赤字!?", 230, k, col=RE, alpha=a, glow=1)
+        c.text((540, 440), "赤字!?", 230, k, col=(255, 236, 236), glowcol=RE, alpha=a, glow=1)
         if t > E["cost"] + .5: x, y = anchor("cost", t); c.text((max(x, 215), y - 95), "約3円※", 78, 1 + .4 * (1 - cl((t - E["cost"] - .5) / .15)) ** 2, alpha=a, glowcol=RE)
         if t > E["cost"]: c.text((540, 1700), "※推計による目安。製造原価は公表されていません", 30, alpha=.75 * a, glow=0, w=500)
-    if E["red"] <= t < S[2] - .12: c.text((540, 270), "赤字", 280, 1 + .9 * (1 - cl((t - E["red"]) / .13)) ** 2, col=RE, glow=1.1)
+    if E["red"] <= t < S[2] - .12: c.text((540, 270), "赤字", 280, 1 + .9 * (1 - cl((t - E["red"]) / .13)) ** 2, col=(255, 236, 236), glowcol=RE, glow=1.1)
     if S[2] <= t < E["leap"]: c.text((540, 400), "でも、", 170, alpha=ease(t, S[2], .3), glowcol=BL)
     if E["c0"] <= t < E["c0"] + 1.15:
         u = cl((t - E["c0"]) / 1.05); n = int(round(1024 ** u)); c.text((540, 400), f"{n:,}回", 190, glowcol=BL, glow=1)

@@ -24,9 +24,9 @@ def fx(t):
 def draw(c, t):
     if t < S[1] - .15:                                          # 冒頭の謎
         a = 1 - ease(t, S[1] - .35, .2); j = 3 * math.sin(t * 31); c.text((540, 250), "福袋の中にいるのは、", 84, alpha=a); k = 1 + .15 * (1 - cl(t / .16)) ** 2
-        c.text((540 + j, 420), "誰？", 250, k, col=RE, alpha=a, glow=1)
+        c.text((540 + j, 420), "誰？", 250, k, col=(255, 236, 236), glowcol=RE, alpha=a, glow=1)
     if E["drop"] + .4 < t < E["puff"]: c.text((540, 330), "売れ残り？", 170, 1 + .5 * (1 - cl((t - E["drop"] - .4) / .14)) ** 2, col=(205, 205, 215), glow=.5)
-    if E["puff"] <= t < E["b0"] - .1: c.text((540, 330), "本当に？", 190, 1 + .3 * (1 - cl((t - E["puff"]) / .14)) ** 2, col=RE, glow=1)
+    if E["puff"] <= t < E["b0"] - .1: c.text((540, 330), "本当に？", 190, 1 + .3 * (1 - cl((t - E["puff"]) / .14)) ** 2, col=(255, 236, 236), glowcol=RE, glow=1)
     if E["b0"] + .25 < t < E["c0"] - .02:
         c.text((540, 210), "福袋専用の商品", 118, alpha=ease(t, E["b0"] + .25, .3), glowcol=YE)
         for i, s in enumerate(LAB):
