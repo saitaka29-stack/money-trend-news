@@ -46,19 +46,19 @@ def music():
     while t < c[2] - .1: add(b, t, tone(73.4, .3, .06, ((1, 1), (2, .5), (3, .4))), .3); add(b, t, noise(.06, .012), .05); st = .5 - .3 * (t - c[0]) / (c[2] - c[0]); t += st
     # 登場の直前は音を引いて、ドンと入る
     n = int((rise - c[2]) * R); add(b, c[2], np.convolve(rng.standard_normal(n), np.ones(5) / 5, "same") * (np.arange(n) / n) ** 3, .35)
-    boom(b, rise, 1); braam(b, rise, 73.4, 2.2, .14); L = [(50, 57, 62, 66), (55, 59, 62, 67), (57, 61, 64, 69), (50, 57, 62, 66)]; seg = (END - .5 - rise) / 8
+    boom(b, rise, .7); braam(b, rise, 73.4, 2.2, .09); L = [(50, 57, 62, 66), (55, 59, 62, 67), (57, 61, 64, 69), (50, 57, 62, 66)]; seg = (END - .5 - rise) / 8
     for i in range(8):
         k = L[i % 4]; a = rise + i * seg; pad(b, a, seg + .2, k, .03)
         for j in range(4): add(b, a + j * seg / 4, tone(440 * 2 ** ((k[(0, 2, 3, 2)[j]] + 12 - 69) / 12), .5, .14, ((1, 1), (2, .5), (3, .3))), .12); add(b, a + j * seg / 4, noise(.07, .014), .05)
         if i % 2 == 0: boom(b, a, .55)
     # 声と重なるところは音楽をさらに下げる（音楽だけの間は大きいまま）
     g = np.ones(N)
-    for a, l in zip(S, D): g[int(a * R):int((a + l) * R)] = .5
+    for a, l in zip(S, D): g[int(a * R):int((a + l) * R)] = .4
     return b * np.convolve(g, np.ones(int(.12 * R)) / int(.12 * R), "same")
 def sound():
-    s_thud(.02, .5); r = EV["rip"]; add(sfx, r - .03, noise(.4, .14, 2), .9); s_whoosh(r + .3, .5, .6); s_tick(r + 1.0, .3); s_tick(r + 1.3, .5)
+    s_thud(.02, .5); r = EV["rip"]; add(sfx, r - .03, noise(.4, .1, 2), .45); s_whoosh(r + .3, .5, .6); s_tick(r + 1.0, .3); s_tick(r + 1.3, .5)
     for a in EV["cut"]: s_whoosh(a - .2, .35, .35)
-    for h in EV["hit"]: s_thud(h, 1.0); add(sfx, h, tone(210, .5, .12, BELL), .25)
+    for h in EV["hit"]: s_thud(h, .55); add(sfx, h, tone(210, .5, .12, BELL), .1)
     for k in range(5): s_pop(EV["cut"][2] + .2 + k * .28, 380 + k * 70, .3)
     for k in range(22): s_pop(EV["rise"] + .04 + .06 * k * (1 + .04 * k), 300 + (k * 137) % 400, .3 * .95 ** k)
     s_tada(EV["rise"] + .1, .12)
