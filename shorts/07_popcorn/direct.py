@@ -8,7 +8,7 @@ CAP = [(0, 0, 1.1, C, ["映画館には、もう一人の", "[主役]がいる�
     (5, 0, .32, C, ["[原価が安く]、"]), (5, .32, 1.05, C, ["売り上げの多くが、", "[映画館に残る]。"]),
     (6, 0, .23, C, ["[映画]で集めて、"]), (6, .23, .47, C, ["[ポップコーン]で稼ぐ。"])]
 MUSIC = ()
-def note_(im, s): text(im, (540, 1700), s, 34, stroke=5)
+def note_(im, s): text(im, (540, 1732), s, 34, stroke=5)
 def draw(im, t):
     d = ImageDraw.Draw(im)                                                  # 映画らしい上下の黒帯
     d.rectangle((0, 0, X, 110), fill="#000000"); d.rectangle((0, 1770, X, Y), fill="#000000")
@@ -51,7 +51,10 @@ def music():
         k = L[i % 4]; a = rise + i * seg; pad(b, a, seg + .2, k, .03)
         for j in range(4): add(b, a + j * seg / 4, tone(440 * 2 ** ((k[(0, 2, 3, 2)[j]] + 12 - 69) / 12), .5, .14, ((1, 1), (2, .5), (3, .3))), .12); add(b, a + j * seg / 4, noise(.07, .014), .05)
         if i % 2 == 0: boom(b, a, .55)
-    return b
+    # 声と重なるところは音楽をさらに下げる（音楽だけの間は大きいまま）
+    g = np.ones(N)
+    for a, l in zip(S, D): g[int(a * R):int((a + l) * R)] = .5
+    return b * np.convolve(g, np.ones(int(.12 * R)) / int(.12 * R), "same")
 def sound():
     s_thud(.02, .5); r = EV["rip"]; add(sfx, r - .03, noise(.4, .14, 2), .9); s_whoosh(r + .3, .5, .6); s_tick(r + 1.0, .3); s_tick(r + 1.3, .5)
     for a in EV["cut"]: s_whoosh(a - .2, .35, .35)
