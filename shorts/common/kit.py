@@ -84,6 +84,15 @@ class Face:
         for e in s.eyes: e.scale = (1, .5, 1.2 * b)
         s.m[0].hide_render, s.m[1].hide_render = sad, not sad
 
+class Person:
+    """丸い人のキャラ。足元が原点、高さ約2。r=全体、body=はねる部分"""
+    def __init__(s, shirt, hair="5B3A29", skin="FFCF9E", parent=None, k=1, fat=1):
+        s.r = empty(parent=parent); s.r.scale = (k,) * 3; s.body = b = empty(parent=s.r); sk = mat(skin, .5)
+        ball(.5, (0, 0, .58), mat(shirt, .5), b, (fat, .85, 1.1), 28); ball(.47, (0, 0, 1.4), sk, b, (1 + (fat - 1) * .5, 1, 1), seg=28)
+        ball(.5, (0, .08, 1.52), mat(hair, .6), b, (1 + (fat - 1) * .5, .96, .92), 28); s.face = Face(b, 0, -.43, 1.36, 1.05)
+        s.hands = [ball(.14, (q * .52 * fat, -.2, .72), sk, b, seg=14) for q in (-1, 1)]
+    def set(s, t, sad=False, ph=0): s.face.set(t, sad, ph)
+
 # ---------- 動き ----------
 cl = lambda x: max(0., min(1., x))
 def ease(t, a, d): x = cl((t - a) / d); return x * x * (3 - 2 * x)
@@ -133,7 +142,7 @@ def run(update, anchors):
     for f in range(T["frames"]):
         update(f / FPS); bpy.context.view_layer.update()
         for k, p in anchors.items():
-            v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
+            v = world_to_camera_view(sc, cam, Vector(p(f / FPS) if callable(p) else p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
     json.dump(out, open(f"{W}/anchors.json", "w"))
     for f in range(A, min(B, T["frames"]), STEP):
         p = f"{W}/f/{f:04d}.png"
