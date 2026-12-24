@@ -106,7 +106,7 @@ def update(t):
     # 青写真の建物：出てきて×で消える
     g = back(t, GHOST[0], .3) * (1 - ease(t, GHOST[1], .25)) if t > GHOST[0] else 0
     GH.scale = (1, 1, max(.001, g)); GH.location = (0, 1.2, 0) if g > .01 else HIDE
-    for o in XB: x = back(t, GHOST[0] + .45, .2) * (t > GHOST[0] + .45) * (1 - ease(t, GHOST[1], .25)); o.scale = (max(.001, x),) * 3; o.location = (0, -1.2, 3.4) if x > .01 else HIDE
+    for n, o in enumerate(XB): x = back(t, GHOST[0] + .45, .2) * (t > GHOST[0] + .45) * (1 - ease(t, GHOST[1], .25)); o.scale = (max(.001, x),) * 3; o.location = (0, -1.2 - .06 * n, 3.4) if x > .01 else HIDE
     m = ease(t, OFF + .8, .3) * (1 - ease(t, RE_ - .1, .25)); MEMO.location = (0, .3, 0) if m > .01 else HIDE; MEMO.scale = (1.35 * max(.01, m),) * 3; MEMO.rotation_euler = (0, .05 * math.sin(t * 5), 0)
     # 車：左右の2台は最初から。真ん中は空いていて、3台目が来る
     for i, (r, b, f) in enumerate(CARS):
