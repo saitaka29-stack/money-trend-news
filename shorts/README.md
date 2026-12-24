@@ -9,6 +9,11 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | うなぎの松竹梅（昔ばなし絵巻風） | 極端の回避性 |
+| 05 | なぜ298円？消えた2円（怪談風） | 端数価格 |
+| 06 | 最初から2個押してあるスタンプカード（RPG風） | エンダウド・プログレス効果 |
+
+採用されなかった題材：プリンターのインク、空港のガチャガチャ、食べ放題
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -17,13 +22,21 @@
 - 物に目と口をつけてキャラにする。本物の紙幣や企業ロゴは再現しない
 - 数字は出典を確認し、目安なら画面と説明文に「※」で書く。諸説あるものは「と言われています」
 
-## 手順（02・03が見本。01は共通化する前の古い作り）
+## 毎回「〇〇風」に着せ替える（04から）
+- 変えない：身近な謎、かわいい3Dキャラ、学びは1つ、最後は言い切る
+- 変える：語り口、声、色と光、書体、字幕の見た目、曲、場面の切り替え方。台本の流れも変える
+- まだ使っていない作風：刑事ドラマ、自然番組、スポーツ実況、深夜の通販、ニュース速報
+- しかけは `direct.py` に書く。`FONT[0]`（書体）、`caption()`（字幕の見た目）、`bgm()`（曲）、`over()`（字幕より上の絵）を作ると自動で使われる
+- 追加の書体は Google Fonts から W に置く：04は `brush.ttf`（ofl/yujiboku/YujiBoku-Regular.ttf）、05は `mincho.ttf`（ofl/shipporiminchob1/ShipporiMinchoB1-ExtraBold.ttf）、06は `dot.ttf`（ofl/dotgothic16/DotGothic16-Regular.ttf）
+- 声は `tts_all.py` の最後に名前をつけて選ぶ：04 Gacrux、05 Enceladus、06 Puck
+
+## 手順（04〜06が見本。01は共通化する前の古い作り）
 作業フォルダ W はリポジトリの外に作り、`W/f/` と `W/MPLUSRounded1c-Black.ttf` を用意する。
 
 0. 準備：`pip install bpy pillow numpy`。フォントは `https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Black.ttf`
 1. `NN_名前/lines.json` に7文を書く
 2. 声：`python3 common/tts_all.py NN/lines.json W/all.wav gemini-3.8-flash-tts`（全文を1回で読む。同じ文を2回読むことがある）。
-   ffmpeg の silencedetect で文の切れ目を探し、`atempo=1.12`・24kHz・モノラルで `W/t0.wav`〜`t6.wav` に切り分け、文字起こしで確認する
+   ffmpeg の silencedetect で文の切れ目を探し、`common/cut.py` で `W/t0.wav`〜`t6.wav` に切り分け（文中の長い間も詰める）、文字起こしで確認する
 3. `python3 common/timeline.py W`
 4. `NN/scene.py`（3D）と `NN/direct.py`（字幕・ラベル・効果音）を書く。部品は `common/kit.py`
 5. 下見：`python3 scene.py W 0 999 28 216` → 全場面を並べて確認し、直す

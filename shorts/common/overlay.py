@@ -10,7 +10,11 @@ EV, ANC = json.load(open(f"{W}/events.json")), json.load(open(f"{W}/anchors.json
 FPS, X, Y = 24, 1080, 1920
 WH, YE, RE, GR, DK = "#FFFFFF", "#FFE03A", "#FF4D4D", "#1FBF5B", "#1A1420"
 _f = {}
-def font(n): return _f.setdefault(n, ImageFont.truetype(f"{W}/MPLUSRounded1c-Black.ttf", n))
+FONT = ["MPLUSRounded1c-Black.ttf"]          # direct.py で FONT[0] を変えると、文字の書体が変わる
+def font(n, name=None):
+    k = (name or FONT[0], n)
+    if k not in _f: _f[k] = ImageFont.truetype(f"{W}/{k[0]}", n)
+    return _f[k]
 def pop(t, a, d=.22):
     x = (t - a) / d
     return 0 if x < 0 else 1 if x >= 1 else 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2
@@ -71,7 +75,7 @@ def music(chords, pat, root):
     return b_
 
 G = {k: v for k, v in globals().items() if not k.startswith("__")}
-src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec"), G)     # CAP, draw, sound, MUSIC
+src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec"), G)     # CAP, draw, sound, MUSIC（任意で caption=字幕の見た目, bgm=自作の曲, over=字幕より上の絵）
 
 def frame(n):
     t = n / FPS; im = Image.open(f"{W}/f/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
@@ -79,13 +83,15 @@ def frame(n):
     for i, a, b, y, lines in G["CAP"]:
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
         if s <= t < e:
+            if "caption" in G: G["caption"](im, t, s, e, y, lines); continue
             for j, l in enumerate(lines): text(im, (540, y + (j - (len(lines) - 1) / 2) * 104), l, 84, .8 + .2 * pop(t, s, .15))
+    if "over" in G: G["over"](im, t)
     return im
 
 if "--still" in sys.argv:
     for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
-G["sound"](); voice = np.zeros(N); bgm = music(*G["MUSIC"])
+G["sound"](); voice = np.zeros(N); bgm = G["bgm"]() if "bgm" in G else music(*G["MUSIC"])
 for i, s in enumerate(S):
     w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)
