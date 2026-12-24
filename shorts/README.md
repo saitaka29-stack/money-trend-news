@@ -9,6 +9,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| — | 映画館のポップコーン（別の場所で制作済み。同じ題材は避ける） | — |
+| 04 | 1円玉は作るほど赤字？（映画風） | 価値は使われた回数で考える |
+| 05 | 福袋の中身（映画風） | 来店のきっかけづくり |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +33,15 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 映画風の作り方（04・05が見本）
+真っ黒な空間に、光る輪郭線・短い白文字・一気に増える大群・突き抜けるカメラ・分解図・粒が集まって文字になる、の6つで見せる。
+- 3Dは `common/cine.py`（場面を `with stage("A")` で分け、`use("A")` で切り替える）、仕上げは `common/cine_post.py`（光のにじみ・文字・予告編風の音）
+- フォントは追加で `W/N.ttf`（Noto Sans JP 可変フォント：google/fonts の ofl/notosansjp）、`pip install opencv-python-headless`
+- `python3 common/timeline.py W 1.4 24`（24コマ/秒、余韻1.4秒）→ `python3 NN/scene.py W 0 9999 24 270` で下見 → `python3 NN/scene.py W 0 9999 1 720` で本番
+- 確認 `python3 common/cine_post.py NN W x --still 1,5,9` → 仕上げ `python3 common/cine_post.py NN W 出力.mp4`
+- 黒い床や看板は照明が映り込みやすい。`floor(spec=...)` を下げるか、照明の `visible_glossy = False` で消す
+- 光る文字は強すぎると白く潰れる（emit は1前後まで）
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
