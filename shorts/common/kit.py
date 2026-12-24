@@ -1,7 +1,7 @@
 """3Dショート共通の部品：素材・形・顔・動き・書き出し。
 シーン側の使い方: python3 scene.py 作業フォルダ 開始 終了 刻み [幅] [--skip]
 毎フレームの位置を時刻から直接計算する（キーフレームは使わない）。12fpsのコマ撮り風。"""
-import bpy, json, math, os, random, sys
+import bpy, bmesh, json, math, os, random, sys     # bmesh は bpy の後に読む
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
@@ -35,16 +35,18 @@ def fin(o, m, parent=None, bevel=0):
         d = o.modifiers.new("b", "BEVEL"); d.width = bevel; d.segments = 4; d.limit_method = "ANGLE"
     o.data.shade_smooth(); o.parent = parent
     return o
+def _mesh(make, loc, rot=(0, 0, 0)):
+    """bpy.ops は物が増えるほど遅くなるので、bmesh で直接作る"""
+    bm = bmesh.new(); make(bm); me = bpy.data.meshes.new("m"); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new("m", me); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = rot
+    return o
 def box(size, loc, m, parent=None, bevel=.04):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object
-    o.scale = size; bpy.ops.object.transform_apply(location=False, rotation=False)
-    return fin(o, m, parent, bevel)
+    def f(bm): bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=size, verts=bm.verts)
+    return fin(_mesh(f, loc), m, parent, bevel)
 def cyl(r, h, loc, m, parent=None, bevel=.02, rot=(0, 0, 0), v=40):
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=loc, rotation=rot, vertices=v)
-    return fin(bpy.context.object, m, parent, bevel)
+    return fin(_mesh(lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=v, radius1=r, radius2=r, depth=h), loc, rot), m, parent, bevel)
 def ball(r, loc, m, parent=None, scale=(1, 1, 1), seg=24):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=seg, ring_count=seg // 2)
-    o = bpy.context.object; o.scale = scale
+    o = _mesh(lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=seg // 2, radius=r), loc); o.scale = scale
     return fin(o, m, parent)
 def empty(loc=(0, 0, 0), parent=None):
     o = bpy.data.objects.new("e", None); sc.collection.objects.link(o); o.location = loc; o.parent = parent
@@ -128,13 +130,13 @@ def run(update, anchors):
     c.use_denoising = True; c.denoising_prefilter = "FAST"; c.denoising_quality = "BALANCED"; c.use_adaptive_sampling = False
     c.sample_clamp_indirect = 4; c.seed = 1; c.caustics_reflective = c.caustics_refractive = False
     sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; r.image_settings.file_format = "PNG"
-    # 字幕を物に重ねるための画面上の位置（1080×1920）を書き出す
+    # 字幕を物に重ねるための画面上の位置（1080×1920）を書き出す。動く物は関数で渡す
     out = {k: [] for k in anchors}
-    for f in range(T["frames"]):
+    for f in range(T["frames"] if "--part" not in sys.argv else 0):     # --part は並列で描くとき用
         update(f / FPS); bpy.context.view_layer.update()
         for k, p in anchors.items():
-            v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
-    json.dump(out, open(f"{W}/anchors.json", "w"))
+            v = world_to_camera_view(sc, cam, Vector(p() if callable(p) else p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
+    if "--part" not in sys.argv: json.dump(out, open(f"{W}/anchors.json", "w"))
     for f in range(A, min(B, T["frames"]), STEP):
         p = f"{W}/f/{f:04d}.png"
         if os.path.exists(p) and "--skip" in sys.argv: continue

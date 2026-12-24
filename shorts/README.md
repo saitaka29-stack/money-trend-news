@@ -9,6 +9,10 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | 配達トラックが右へ遠回りする理由（UPS） | 全体最適（部分の近道より全体のムダ） |
+| 05 | 荷物を遠くしたら苦情が減った空港 | 不満は「感じる時間」で決まる |
+
+ガチャガチャの専門店は本人が別に作ってYouTubeに載せるので、作らない。
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -17,17 +21,19 @@
 - 物に目と口をつけてキャラにする。本物の紙幣や企業ロゴは再現しない
 - 数字は出典を確認し、目安なら画面と説明文に「※」で書く。諸説あるものは「と言われています」
 
-## 手順（02・03が見本。01は共通化する前の古い作り）
+## 手順（02〜05が見本。01は共通化する前の古い作り）
 作業フォルダ W はリポジトリの外に作り、`W/f/` と `W/MPLUSRounded1c-Black.ttf` を用意する。
 
 0. 準備：`pip install bpy pillow numpy`。フォントは `https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Black.ttf`
 1. `NN_名前/lines.json` に7文を書く
 2. 声：`python3 common/tts_all.py NN/lines.json W/all.wav gemini-3.8-flash-tts`（全文を1回で読む。同じ文を2回読むことがある）。
-   ffmpeg の silencedetect で文の切れ目を探し、`atempo=1.12`・24kHz・モノラルで `W/t0.wav`〜`t6.wav` に切り分け、文字起こしで確認する
+   ffmpeg の silencedetect で文の切れ目を探し、`atempo=1.12`・24kHz・モノラルで `W/t0.wav`〜`t6.wav` に切り分け（`python3 common/split.py W 開始-終了 ×7`）、文字起こしで確認する。
+   回数制限に当たったら、別枠の `gemini-3.8-flash-lite-tts` で読み直せる（声が少し低いので、atempo の代わりに asetrate で1.12倍にすると揃う）
 3. `python3 common/timeline.py W`
 4. `NN/scene.py`（3D）と `NN/direct.py`（字幕・ラベル・効果音）を書く。部品は `common/kit.py`
 5. 下見：`python3 scene.py W 0 999 28 216` → 全場面を並べて確認し、直す
-6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
+6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす。
+   `--part` を付けると字幕の位置計算を省くので、開始コマをずらして何本か並列で描ける（1本は付けずに動かす）
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
 

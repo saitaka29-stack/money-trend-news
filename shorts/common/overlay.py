@@ -32,6 +32,7 @@ def text(im, xy, line, size, k=1, col=WH, stroke=None):
             else: d.text((x, xy[1] + off), p, font=f, fill=DK, stroke_width=st, stroke_fill=DK, anchor="lm")
             x += f.getlength(p)
 def tag(im, xy, s, size, k, bg, fg=WH):
+    if k < .1: return
     size = max(8, int(size * k)); f = font(size); w = f.getlength(s) / 2 + size * .45; h = size * .78; x, y = xy
     x = max(w + 20, min(X - w - 20, x)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((x - w, y - h + 8, x + w, y + h + 8), h * .5, fill=DK)
