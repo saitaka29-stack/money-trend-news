@@ -90,7 +90,7 @@ def mini(col="FFB38A", head="FFE2C4", k=1., e=.9):
     a = ball(.5, (0, 0, .55), mat(col, .5, emit=e), None, (1, .9, 1.15), 12); b = ball(.42, (0, 0, 1.4), mat(head, .5, emit=e), None, seg=12)
     bpy.ops.object.select_all(action="DESELECT"); o = join([a, b]); o.scale = (k,) * 3; return o
 
-def render(update, anchors, hfov=1.0, samples=8):
+def render(update, anchors, samples=5):
     """anchors: 名前→ 時刻tでの3D位置を返す関数（または固定位置）"""
     r = sc.render; r.engine = "CYCLES"; r.resolution_x = RX; r.resolution_y = RX * 16 // 9; r.use_persistent_data = True
     c = sc.cycles; c.samples = samples; c.max_bounces = 3; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.use_light_tree = False

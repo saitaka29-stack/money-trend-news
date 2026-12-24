@@ -38,7 +38,7 @@
 真っ黒な空間に、光る輪郭線・短い白文字・一気に増える大群・突き抜けるカメラ・分解図・粒が集まって文字になる、の6つで見せる。
 - 3Dは `common/cine.py`（場面を `with stage("A")` で分け、`use("A")` で切り替える）、仕上げは `common/cine_post.py`（光のにじみ・文字・予告編風の音）
 - フォントは追加で `W/N.ttf`（Noto Sans JP 可変フォント：google/fonts の ofl/notosansjp）、`pip install opencv-python-headless`
-- `python3 common/timeline.py W 1.4 24`（24コマ/秒、余韻1.4秒）→ `python3 NN/scene.py W 0 9999 24 270` で下見 → `python3 NN/scene.py W 0 9999 1 720` で本番
+- `python3 common/timeline.py W 1.4 24`（24コマ/秒、余韻1.4秒）→ `python3 NN/scene.py W 0 9999 24 270` で下見 → `python3 NN/scene.py W 0 9999 1 648` で本番（1枚2〜3秒）
 - 確認 `python3 common/cine_post.py NN W x --still 1,5,9` → 仕上げ `python3 common/cine_post.py NN W 出力.mp4`
 - 黒い床や看板は照明が映り込みやすい。`floor(spec=...)` を下げるか、照明の `visible_glossy = False` で消す
 - 光る文字は強すぎると白く潰れる（emit は1前後まで）
