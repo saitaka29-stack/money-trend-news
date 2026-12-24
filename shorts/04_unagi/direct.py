@@ -7,10 +7,10 @@ CAP = [(0, .42, .68, C, ["[竹]のうな重は"]), (0, .68, 1.06, C, ["ちっと
     (3, 0, .38, C, ["するとどうでしょう"]), (3, .38, 1.06, C, ["お客さんが[竹]を", "選びはじめたのです"]),
     (4, 0, .28, C, ["[松]は高すぎる"]), (4, .28, .6, C, ["[梅]はちょっとさみしい"]), (4, .6, 1.06, C, ["だから、[真ん中]"]),
     (5, 0, .38, C, ["人は、[両はし]を", "避けやすい"]), (5, .38, 1.08, C, ["これを「[極端の回避性]」", "といいます"]),
-    (6, 0, .66, C, ["松の本当の仕事は", "[竹を売ること]"])]
+    (6, 0, .66, 1690, ["松の本当の仕事は", "[竹を売ること]"])]
 def caption(im, t, s, e, y, lines):
     """和紙の短冊に筆文字"""
-    n = 88; f = font(n); w = max(f.getlength(l.replace("[", "").replace("]", "")) for l in lines) / 2 + 60; h = len(lines) * 62 + 34
+    n = 88; w = max(font(n).getlength(l.replace("[", "").replace("]", "")) for l in lines); n = int(min(n, n * 880 / w)); f = font(n); w = max(f.getlength(l.replace("[", "").replace("]", "")) for l in lines) / 2 + 60; h = len(lines) * 62 + 34
     w = min(530, w); k = .9 + .1 * pop(t, s, .15); d = ImageDraw.Draw(im); w *= k
     d.rectangle((540 - w + 8, y - h + 10, 540 + w + 8, y + h + 10), fill="#7A4A2A"); d.rectangle((540 - w, y - h, 540 + w, y + h), fill=PAPER)
     for q in (-1, 1): d.rectangle((540 + q * (w - 13) - 4, y - h, 540 + q * (w - 13) + 4, y + h), fill="#D9A21B")
