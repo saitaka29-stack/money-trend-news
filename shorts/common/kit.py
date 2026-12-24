@@ -139,3 +139,19 @@ def run(update, anchors):
         p = f"{W}/f/{f:04d}.png"
         if os.path.exists(p) and "--skip" in sys.argv: continue
         update(f / FPS); r.filepath = p; bpy.ops.render.render(write_still=True)
+
+class Person:
+    """2頭身の人。b=体（はねる・向きを変える）、r=足元の位置"""
+    def __init__(s, shirt, hair="5B3A29", cap=None, apron=None, k=1.):
+        s.r = empty(); s.b = empty((0, 0, 0), s.r); s.k = k; s.r.scale = (k,) * 3
+        ball(.5, (0, 0, .62), mat(shirt, .5), s.b, (1, .85, 1.15), 28); ball(.47, (0, 0, 1.45), mat("FFCF9E", .5), s.b, seg=28)
+        ball(.5, (0, .07, 1.56), mat(hair, .6), s.b, (1, .97, .92), 28); s.f = Face(s.b, 0, -.43, 1.42, 1.05)
+        if cap: ball(.51, (0, .03, 1.7), mat(cap, .5), s.b, (1, 1, .72), 28); box((.62, .34, .06), (0, -.47, 1.73), mat(cap, .5), s.b, .03)
+        if apron: box((.56, .12, .6), (0, -.4, .6), mat(apron, .5), s.b, .06)
+        s.feet = [ball(.17, (q * .22, -.05, .1), mat("22304F", .5), s.r, (1, 1.4, .7), 14) for q in (-1, 1)]
+    def set(s, t, p, rot=0, w=0, jump=0, sad=False, ph=0, bow=0):
+        """w=歩き具合0〜1"""
+        s.r.location = p; s.r.rotation_euler = (0, 0, rot); s.b.location.z = abs(math.sin(t * 11 + ph)) * .16 * w + jump
+        s.b.rotation_euler = (bow, .07 * math.sin(t * 11 + ph) * w, 0)
+        for i, f in enumerate(s.feet): f.location.z = .1 + .16 * max(0, math.sin(t * 11 + ph + i * math.pi)) * w + jump * .8
+        s.f.set(t, sad, ph)
