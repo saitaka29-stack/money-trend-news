@@ -83,7 +83,7 @@ LEAF = [ball(.1, HIDE, mat("C08A3E", .7), None, (1, .3, .6), 8) for _ in range(9
 COLS = ("FF7F9F", "5B8DEF", "4CB07A", "F4A259", "B089E8", "3BA7A0", "FFD166", "E76F51")
 PPL = [Person(COLS[i % 8], style=("short", "bun", "short", "bun")[i % 4], hair=("3A2A22", "7A4B2B", "22222A")[i % 3], k=.8) for i in range(14)]
 COIN = [koban() for _ in range(40)]
-CLOUD = [ball(1, HIDE, mat("FFFFFF", .9, emit=.5)) for _ in range(9)]
+CLOUD = [ball(1, HIDE, mat("FFFFFF", .9, emit=.2)) for _ in range(9)]
 
 area((-4, -8, 10), (0, 0, 1.5), 4, 900, (1, .94, .85)); area((5, -7, 6), (0, 0, 2), 5, 420, (.85, .92, 1))
 for dx in (0,): area((X - 6, -10, 14), (X, 2, 1), 5, 2100, (1, .95, .87)); area((X + 7, -10, 7), (X, 2, 1), 6, 950, (.88, .94, 1))
@@ -97,7 +97,7 @@ def update(t):
     room = t < CUT or t >= BACKT
     if room: look(*B0)
     else:
-        a, b = cams(t, L1, MOVES); r = 9.0 * ease(t, LIFT + .1, .6) ** 2; look((a[0], a[1], a[2] + r), (b[0], b[1], b[2] + r))
+        a, b = cams(t, L1, MOVES); r = .94 * 14 * ease(t, LIFT, BACKT - LIFT) ** 1.5; look((a[0], a[1], a[2] + r), (b[0], b[1], b[2] + r))
     # 会議室
     tt = t if t < CUT else t - END
     for i, m in enumerate(MEN):
@@ -122,7 +122,7 @@ def update(t):
         if S[5] - .2 < t < S[6] - .2: 
             e = ease(t, ROOF, .5); L = mix(L, (X + .0, -.1, 2.82), e); L = (L[0], L[1], L[2] + 1.5 * math.sin(math.pi * e)); k = 1.0 + .15 * e
         ch = back(t, S[6] - .1, .35) if t > S[6] - .1 else 0
-        lift = 14 * ease(t, LIFT, .95) ** 1.5; CH.location = (STX, 2.95, .3 + lift - 3 * (1 - ch)) if ch else HIDE; CH.location.y = 2.95 - 2.0 * ease(t, LIFT - .1, .35)
+        lift = 14 * ease(t, LIFT, BACKT - LIFT) ** 1.5 + 4.5 * ease(t, BACKT - .3, .3) ** 2; CH.location = (STX, 2.95, .3 + lift - 3 * (1 - ch)) if ch else HIDE; CH.location.y = 2.95 - 2.0 * ease(t, LIFT - .1, .35)
         if ch: L = (STX, CH.location.y - .1, 1.4 + lift); k = 1.0
         cat(t, L, k, eye=1 if t > HAT or t < HAT - .3 else 1.4, up=up)
     BEN.location = (STX, 2.9, .58) if t < S[6] - .1 else HIDE
@@ -163,6 +163,6 @@ def update(t):
         c.location = (X + v * 2.4 + v * .9 * u, 1.9 - .6 * u, .8 + 8.6 * u - 5.6 * u * u) if a < t < S[5] - .1 else HIDE; c.rotation_euler = (t * 5 + i, 0, t * 6 + i)
     # 雲で場面転換
     for i, c in enumerate(CLOUD):
-        c.location = (X - 3.4 + (i % 3) * 3.4 + .8 * (i // 3 % 2), 7 + (i % 2), 6.5 + (i // 3) * 2.6 + .7 * (i % 2)) if t > LIFT else HIDE; c.scale = (1.3, .8, .7)
+        c.location = (X - 3.4 + (i % 3) * 3.4 + .8 * (i // 3 % 2), 7 + (i % 2), 7.5 + (i // 3) * 4 + .7 * (i % 2)) if t > LIFT else HIDE; c.scale = (1.3, .8, .7)
 
 run(update, dict(cat=(0, 1.4, 3.6), st=(X, 2.7, 3.4)))
