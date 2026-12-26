@@ -112,7 +112,7 @@ def update(t):
     TOP.scale = (1, 1, 1 + .03 * math.sin(LP * 7) - .12 * cl(closed)); TOP.rotation_euler = (0, .035 * math.sin(LP * 3.5), 0); TF.set(t, shut or S[3] + D[3] * .5 < t < S[4] - .2)
     lv = level(t); TKF.set(t, lv < 7, 1); TK.scale = (1, 1, 1 + .008 * math.sin(LP * 5))
     for i, (e, p, ro) in enumerate(TC):
-        u = lv - i / 4; q = cl(u * 3); e.location = (p[0], p[1], p[2] + (1.6 * (1 - cl(u)) if t > REFILL else 0)) if u > .02 else HIDE; e.rotation_euler = ro; e.scale = (max(q, .001),) * 3
+        u = lv - i / 4; q = cl(u * 3); e.location = (p[0], p[1], p[2] + (1.6 * (1 - cl(u * 4)) if t > REFILL else 0)) if u > .02 else HIDE; e.rotation_euler = ro; e.scale = (max(q, .001),) * 3
     for i, (r, f) in enumerate(CU):                      # お客さんの列：ぴょんぴょん → 閉店でがっかり
         on = t < S[1] + .7 or t > S[6] - .1; x = (-2.6, -1.65, -.7, .25, 1.2)[i]; r.location = (x, -2.1 - .35 * (i % 2), .3 * abs(math.sin(LP * 5 + i * .9)) * (not shut)) if on else HIDE
         r.rotation_euler = (0, 0, .12 * math.sin(LP * 3 + i)); f.set(t, shut, i)

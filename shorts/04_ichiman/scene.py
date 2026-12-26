@@ -10,7 +10,7 @@ XB, XW = 16, 32                                        # 天びん・さいふ�
 
 def stage(x, wall, floor, w=16):
     box((w, .2, 40), (x, 7, 12), mat(wall, .9), bevel=0); box((w, 30, .4), (x, 0, -.2), mat(floor, .8), bevel=0)
-stage(0, "7ED0F2", "4FB3E0", 20); stage(XB, "FFD25E", "F2A93B"); stage(XW, "FFA7B8", "F27F97", 20)
+stage(0, "7ED0F2", "4FB3E0"); stage(XB, "FFD25E", "F2A93B"); stage(XW, "FFA7B8", "F27F97")
 
 def note(k=1, c="F3DDB0", b="B98A4E"):
     """架空のデザインのお札（本物の図柄は使わない）"""
