@@ -19,7 +19,7 @@ def draw(im, t):
         if a < t < a + .45: tag(im, (x + 40, y - 330), "ピッ！", 64, pop(t, a, .15), GR)
     if S[2] <= t < S[4] - .1: text(im, (540, 90), "※開発の流れを簡単にしたイメージです", 34, stroke=5)
 def sound():
-    for k in range(4): s_pop(.02 + k * .433, 520 + (k % 3) * 90, .3)
+    for k in (0, 3, 5): s_pop(.0 + k * .433, 520 + (k % 3) * 90, .1)          # 「13.5度」の声にかぶせない
     for k in range(5): s_pop(EV["out"] - 2.0 + k * .433, 520 + (k % 3) * 90, .2)
     s_whoosh(EV["out"], .6, .8); s_thud(EV["out"] + .5, .35); s_whoosh(EV["out"] + 1.0, .2, 2)
     for a in EV["ng"]: s_ng(a + .05)
