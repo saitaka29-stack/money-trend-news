@@ -85,7 +85,7 @@ def frame(n):
 if "--still" in sys.argv:
     for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
-G["sound"](); voice = np.zeros(N); bgm = music(*G["MUSIC"])
+G["sound"](); voice = np.zeros(N); bgm = G["music"](*G["MUSIC"])     # direct.py で music を定義すれば差し替わる
 for i, s in enumerate(S):
     w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)

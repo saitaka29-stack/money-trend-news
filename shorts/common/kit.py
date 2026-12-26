@@ -122,20 +122,21 @@ cd = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", cd); sc.collecti
 cd.sensor_fit = "HORIZONTAL"; cd.lens = 50; cd.sensor_width = 24     # 見える幅 = 距離 × 0.48
 def look(tg, ps): cam.location = ps; cam.rotation_euler = (Vector(tg) - Vector(ps)).to_track_quat("-Z", "Y").to_euler()
 
-def run(update, anchors):
+def run(update, anchors, samples=6, bounces=2, transparent=8):
     r = sc.render; r.engine = "CYCLES"; r.resolution_x = RX; r.resolution_y = RX * 16 // 9; r.use_persistent_data = True
-    c = sc.cycles; c.samples = 6; c.max_bounces = 2; c.diffuse_bounces = c.glossy_bounces = 1; c.use_light_tree = False
+    c = sc.cycles; c.samples = samples; c.max_bounces = bounces; c.transparent_max_bounces = transparent; c.diffuse_bounces = c.glossy_bounces = 1; c.use_light_tree = False
     c.use_denoising = True; c.denoising_prefilter = "FAST"; c.denoising_quality = "BALANCED"; c.use_adaptive_sampling = False
     c.sample_clamp_indirect = 4; c.seed = 1; c.caustics_reflective = c.caustics_refractive = False
     sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; r.image_settings.file_format = "PNG"
     # 字幕を物に重ねるための画面上の位置（1080×1920）を書き出す
     out = {k: [] for k in anchors}
-    for f in range(T["frames"]):
+    for f in range(T["frames"] if anchors else 0):
         update(f / FPS); bpy.context.view_layer.update()
         for k, p in anchors.items():
             v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
     json.dump(out, open(f"{W}/anchors.json", "w"))
-    for f in range(A, min(B, T["frames"]), STEP):
+    pick = os.environ.get("FRAMES")          # 例 FRAMES=0,95,200 で、そのコマだけ下見
+    for f in map(int, pick.split(",")) if pick else range(A, min(B, T["frames"]), STEP):
         p = f"{W}/f/{f:04d}.png"
         if os.path.exists(p) and "--skip" in sys.argv: continue
         update(f / FPS); r.filepath = p; bpy.ops.render.render(write_still=True)
