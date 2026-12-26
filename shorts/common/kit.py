@@ -39,13 +39,28 @@ def box(size, loc, m, parent=None, bevel=.04):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object
     o.scale = size; bpy.ops.object.transform_apply(location=False, rotation=False)
     return fin(o, m, parent, bevel)
-def cyl(r, h, loc, m, parent=None, bevel=.02, rot=(0, 0, 0), v=40):
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=loc, rotation=rot, vertices=v)
-    return fin(bpy.context.object, m, parent, bevel)
+_me = {}
+def _prim(key, m, make, loc):
+    """同じ形・同じ色のメッシュは使い回す（bpy.opsは物が増えるほど遅くなるため）"""
+    k = (key, m.name)
+    if k not in _me:
+        import bmesh
+        bm = bmesh.new(); make(bm); me = bpy.data.meshes.new("m"); bm.to_mesh(me); bm.free()
+        me.materials.append(m); me.shade_smooth(); _me[k] = me
+    o = bpy.data.objects.new("o", _me[k]); sc.collection.objects.link(o); o.location = loc
+    return o
+def _bev(o, w):
+    if w: d = o.modifiers.new("b", "BEVEL"); d.width = w; d.segments = 4; d.limit_method = "ANGLE"
+def tube(r, r2, h, loc, m, parent=None, bevel=0, rot=(0, 0, 0), v=32):
+    """円柱・円すい（r=下の半径、r2=上の半径）"""
+    import bmesh
+    o = _prim(("t", r, r2, h, v), m, lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=v, radius1=r, radius2=r2, depth=h), loc)
+    o.rotation_euler = rot; o.parent = parent; _bev(o, bevel); return o
+def cyl(r, h, loc, m, parent=None, bevel=.02, rot=(0, 0, 0), v=40): return tube(r, r, h, loc, m, parent, bevel, rot, v)
 def ball(r, loc, m, parent=None, scale=(1, 1, 1), seg=24):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=seg, ring_count=seg // 2)
-    o = bpy.context.object; o.scale = scale
-    return fin(o, m, parent)
+    import bmesh
+    o = _prim(("b", r, seg), m, lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=seg // 2, radius=r), loc)
+    o.scale = scale; o.parent = parent; return o
 def empty(loc=(0, 0, 0), parent=None):
     o = bpy.data.objects.new("e", None); sc.collection.objects.link(o); o.location = loc; o.parent = parent
     return o
@@ -129,12 +144,12 @@ def run(update, anchors):
     c.sample_clamp_indirect = 4; c.seed = 1; c.caustics_reflective = c.caustics_refractive = False
     sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; r.image_settings.file_format = "PNG"
     # 字幕を物に重ねるための画面上の位置（1080×1920）を書き出す
-    out = {k: [] for k in anchors}
-    for f in range(T["frames"]):
+    out = {k: [] for k in anchors} if A == 0 else {}     # 分担して描くときは、先頭の担当だけが書き出す
+    for f in range(T["frames"] if out else 0):
         update(f / FPS); bpy.context.view_layer.update()
         for k, p in anchors.items():
             v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
-    json.dump(out, open(f"{W}/anchors.json", "w"))
+    if out: json.dump(out, open(f"{W}/anchors.json", "w"))
     for f in range(A, min(B, T["frames"]), STEP):
         p = f"{W}/f/{f:04d}.png"
         if os.path.exists(p) and "--skip" in sys.argv: continue
