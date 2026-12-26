@@ -88,7 +88,7 @@ RC = bubble(["FFFFFF", "FFD65A", "FF8A3A", "C81E3A"], C0)
 CUT = [S[1] - .16, S[3] - .16, S[5] - .16]; STG = [A0, B0, C0, A0]; now = [None]
 Q0 = S[0] + D[0] * .22; CLR = CUT[0]
 JOKE = S[2] + .1; ROBT = S[2] + D[2] * .42
-H1, H2, H3 = S[3] + D[3] * .22, S[3] + D[3] * .52, S[4] + .1; BIG = S[4] + D[4] * .42
+H1, H2, H3 = S[3] + D[3] * .06, S[3] + D[3] * .37, S[4] + .1; BIG = S[4] + D[4] * .42
 RUN = S[5] + D[5] * .3; RACE = S[6]; SAY = S[6] + D[6] * .52; HOME = S[6] + D[6] * .72
 json.dump(dict(q0=Q0, cut=CUT, joke=JOKE, rob=ROBT, hops=[H1, H2, H3], big=BIG, run=RUN, race=RACE, say=SAY, home=HOME, n=len(QP)), open(f"{W}/events.json", "w"))
 CA = ((0, 1.6, 2.6), (-1.2, -14.5, 5.2)); CQ = ((0, 1.2, 1.3), (-2.2, -16.5, 13.5)); CR = ((0, 2.4, 2.2), (1.6, -18.5, 8.5))
