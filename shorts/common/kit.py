@@ -131,7 +131,7 @@ def run(update, anchors):
     # 字幕を物に重ねるための画面上の位置（1080×1920）を書き出す
     out = {k: [] for k in anchors}
     for f in range(T["frames"]):
-        update(f / FPS); bpy.context.view_layer.update()
+        update(f / FPS); cam.matrix_world = cam.matrix_basis.copy()     # カメラだけ更新（全体を更新すると遅い）
         for k, p in anchors.items():
             v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
     json.dump(out, open(f"{W}/anchors.json", "w"))

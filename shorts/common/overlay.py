@@ -37,6 +37,16 @@ def tag(im, xy, s, size, k, bg, fg=WH):
     d.rounded_rectangle((x - w, y - h + 8, x + w, y + h + 8), h * .5, fill=DK)
     d.rounded_rectangle((x - w, y - h, x + w, y + h), h * .5, fill=bg, outline=WH, width=5); d.text((x, y), s, font=f, fill=fg, anchor="mm")
 
+def bloom(im, g=.35):
+    """明るい所をふわっとにじませる（映画風）"""
+    from PIL import ImageChops, ImageFilter
+    s = im.resize((X // 6, Y // 6), Image.BILINEAR).point(lambda v: max(0, v - 150) * 2.4 * g).filter(ImageFilter.GaussianBlur(14)).resize((X, Y), Image.BILINEAR)
+    im.paste(ImageChops.screen(im, s))
+def dip(im, t, cuts, d=.16, col="#FFF3DC", most=.75):
+    """場面が変わる瞬間に、光でやわらかくつなぐ"""
+    k = max([0] + [1 - abs(t - c) / d for c in cuts])
+    if k > 0: im.paste(Image.blend(im, Image.new("RGB", im.size, col), most * k))
+
 # ---------- 音（すべて自作） ----------
 R = 48000; N = int(END * R); rng = np.random.default_rng(1); sfx = np.zeros(N)
 def add(buf, t, x, g=1., wrap=False):
@@ -85,14 +95,19 @@ def frame(n):
 if "--still" in sys.argv:
     for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
-G["sound"](); voice = np.zeros(N); bgm = music(*G["MUSIC"])
+G["sound"](); voice = np.zeros(N)
+if "SCORE" in G:                                       # 感動系（ステレオ）
+    sys.path.insert(0, __file__.rsplit("/", 1)[0]); from emotional import score
+    bgm = score(END, **G["SCORE"]) * G.get("BGM_GAIN", 1.5)
+else: bgm = music(*G["MUSIC"])
 for i, s in enumerate(S):
     w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)
     add(voice, s, x * .13 / np.sqrt(np.mean(x[np.abs(x) > .01] ** 2)))
 k = np.ones(int(.15 * R)) / int(.15 * R); duck = 1 - .5 * np.clip(np.convolve(np.abs(voice), k, "same") * 25, 0, 1)
-mixd = np.tanh((voice * 1.15 + sfx * .5 + bgm * .42 * duck) * 1.1)
-with wave.open(f"{W}/mix.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd * 32000).astype(np.int16).tobytes())
+mixd = np.atleast_2d(np.tanh((voice * 1.15 + sfx * .5 + bgm * .42 * duck) * 1.1))
+with wave.open(f"{W}/mix.wav", "wb") as w: w.setnchannels(len(mixd)); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd.T * 32000).astype(np.int16).tobytes())
+if "--audio" in sys.argv: sys.exit()
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix.wav",
     "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
     "-vf", "unsharp=5:5:0.5,scale=out_color_matrix=bt709", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(END), OUT], stdin=subprocess.PIPE)
