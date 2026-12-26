@@ -19,7 +19,7 @@ def draw(im, t):
     if S[5] + .7 < t < S[6] - .15: x, y = anchor("pot", t); tag(im, (x, y - 50), "保険", 64, pop(t, S[5] + .7), RE)
     if S[1] + .3 < t < S[6] - .2: text(im, (540, 90), "※数字は説明用のたとえです", 34, stroke=5)
 def sound():
-    s_whoosh(0, .8, 1.3); s_thud(.55, .7); s_whoosh(1.3, .3, .8)
+    s_whoosh(.75, .3, .9); s_thud(.55, .2); s_whoosh(1.6, .3, .8)
     for k in range(4): s_pop(S[0] + D[0] * .62 + k * .16, 420 + 60 * k, .22)
     s_whoosh(S[1] - .25, .4, .7)
     for k in range(8): s_pop(S[1] + .3 + k * .1, 330 + 35 * k, .16)

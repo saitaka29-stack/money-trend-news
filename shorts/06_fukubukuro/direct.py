@@ -17,7 +17,7 @@ def draw(im, t):
     if EV["special"] < t < S[6] - .15: tag(im, (540, 250), "福袋用の品", 72, pop(t, EV["special"]), "#8338EC")
     if S[6] + D[6] * .5 < t < EV["home"] + .2: tag(im, (540, 240), "広告", 110, pop(t, S[6] + D[6] * .5), RE)
 def sound():
-    s_tada(.05, .1); s_pop(.8, 480, .25); s_pop(2.4, 560, .25); s_whoosh(S[1] - .35, .5, .9); s_thud(S[1] + .5, .35)
+    s_pop(1.1, 480, .2); s_pop(2.4, 560, .25); s_whoosh(S[1] - .35, .5, .9); s_thud(S[1] + .5, .35)
     for k in range(5): s_pop(S[1] + .7 + k * .12, 330 + 45 * k, .18)
     s_whoosh(EV["fall"], .25, .5); s_thud(EV["fall"] + .55, .6); s_ng(S[1] + D[1] * .85, .2)
     n = 22; a = S[2] + .3; d = EV["empty"] - a
