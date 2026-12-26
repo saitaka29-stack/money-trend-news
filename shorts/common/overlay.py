@@ -17,6 +17,7 @@ def pop(t, a, d=.22):
 def fidx(t): return min(int(t * T["fps"] + 1e-6), T["frames"] - 1)
 def anchor(k, t): return ANC[k][fidx(t)]
 def text(im, xy, line, size, k=1, col=WH, stroke=None):
+    if k < .15: return                         # 出始めの豆粒文字を描かない
     size = max(8, int(size * k)); f = font(size); st = int(size * .16) if stroke is None else stroke
     parts, cur, c = [], "", col
     for ch in line + "]":
@@ -32,6 +33,7 @@ def text(im, xy, line, size, k=1, col=WH, stroke=None):
             else: d.text((x, xy[1] + off), p, font=f, fill=DK, stroke_width=st, stroke_fill=DK, anchor="lm")
             x += f.getlength(p)
 def tag(im, xy, s, size, k, bg, fg=WH):
+    if k < .15: return
     size = max(8, int(size * k)); f = font(size); w = f.getlength(s) / 2 + size * .45; h = size * .78; x, y = xy
     x = max(w + 20, min(X - w - 20, x)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((x - w, y - h + 8, x + w, y + h + 8), h * .5, fill=DK)
