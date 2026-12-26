@@ -70,6 +70,35 @@ def music(chords, pat, root):
         for k in (2, 6): add(b_, t0 + k * e, noise(.1, .025, 3), .1, True)
     return b_
 
+# ---------- 怖い回の音 ----------
+def s_heart(t, g=.5):
+    for u, k in ((0, 1), (.24, .7)): add(sfx, t + u, tone(58, .35, .08, ((1, 1), (2, .8), (3, .45), (4, .2))), g * k)
+def s_creak(t, d=1., g=.12):
+    n = int(d * R); x = np.arange(n) / n; f = 190 + 130 * np.sin(np.pi * x) + 25 * np.sin(2 * np.pi * 3 * x)
+    ph = np.cumsum(f) / R; add(sfx, t, (2 * (ph % 1) - 1) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 23 * x * d))) * np.sin(np.pi * x) ** .6, g)
+def s_sting(t, g=.12):
+    n = int(1.3 * R); q = np.arange(n) / R; x = sum(np.sin(2 * np.pi * f * q + 3 * np.sin(2 * np.pi * 6 * q)) for f in (311, 330, 466, 494, 698)); add(sfx, t, x * np.exp(-q / .4) * np.minimum(1, q * 80), g)
+def s_ooh(t, f=520, d=1.1, g=.12):
+    n = int(d * R); x = np.arange(n) / n; q = f * 2 ** (.45 * np.sin(np.pi * x)) * (1 + .018 * np.sin(2 * np.pi * 6 * x * d)); add(sfx, t, np.sin(2 * np.pi * np.cumsum(q) / R) * np.sin(np.pi * x), g)
+def s_buzz(t, d=.5, g=.1):
+    n = int(d * R); q = np.arange(n) / R; add(sfx, t, np.sign(np.sin(2 * np.pi * 100 * q)) * (rng.random(n // 1600 + 1) > .45).repeat(1600)[:n] * .6, g)
+def s_coin(t, g=.12): add(sfx, t, tone(1976, .12, .05, BELL), g); add(sfx, t + .05, tone(2637, .4, .1, BELL), g)
+def s_bite(t, g=.4): add(sfx, t, noise(.14, .03, 4), g); add(sfx, t, tone(120, .16, .05, ((1, 1), (2, .5))), g)
+
+def music_dark(chords, pat, root, beats=1):
+    """短調のオルゴール＋低い持続音＋心音"""
+    b_ = np.zeros(N); bar = END / 16; e = bar / 8; mid = lambda m: 440 * 2 ** ((m + root - 69) / 12)
+    for b in range(16):
+        c = chords[b % 4]; t0 = b * bar; n = int(bar * 1.25 * R); q = np.arange(n) / R; ev = np.sin(np.pi * np.arange(n) / n)
+        for m in (c[0] - 12, c[2] - 12): add(b_, t0, sum(np.sin(2 * np.pi * mid(m) * k * dt * q) / k for k in (1, 2, 3) for dt in (1, 1.006)) * ev, .045, True)
+        for k, p in enumerate(pat):
+            if p is not None:
+                add(b_, t0 + k * e, tone(mid(c[p] + 24), .9, .28, ((1, 1), (3, .2), (6.3, .12))), .11, True)
+                add(b_, t0 + k * e + .012, tone(mid(c[p] + 24) * 1.007, .9, .22), .05, True)
+        for k in range(beats * 2):
+            for u, g in ((0, .4), (.2, .26)): add(b_, t0 + k * bar / beats / 2 + u, tone(55, .3, .08, ((1, 1), (2, .8), (3, .4))), g, True)
+    return b_
+
 G = {k: v for k, v in globals().items() if not k.startswith("__")}
 src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec"), G)     # CAP, draw, sound, MUSIC
 
@@ -85,7 +114,7 @@ def frame(n):
 if "--still" in sys.argv:
     for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
-G["sound"](); voice = np.zeros(N); bgm = music(*G["MUSIC"])
+G["sound"](); voice = np.zeros(N); bgm = G[G.get("BGM", "music")](*G["MUSIC"])     # direct.py で BGM = "music_dark" とすると怖い曲
 for i, s in enumerate(S):
     w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)

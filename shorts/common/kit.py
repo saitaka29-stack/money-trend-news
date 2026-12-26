@@ -73,11 +73,12 @@ def text(s, size, loc, m, parent=None, rot=(math.pi / 2, 0, 0)):
 class Face:
     """-y を向いた顔。k=大きさ"""
     def __init__(s, parent, x, y, z, k=1, ink=EYE, cheeks=True):
-        s.k = k; s.eyes = []
+        s.k = k; s.eyes = []; s.parts = []
         for q in (-1, 1):
             e = ball(.078 * k, (x + q * .21 * k, y, z), ink, parent); s.eyes.append(e)
-            ball(.02 * k, (-.026 * k, -.072 * k, .036 * k), WHITE, e, seg=10)
-            if cheeks: ball(.062 * k, (x + q * .37 * k, y + .01, z - .09 * k), PINK, parent, (1.2, .3, .7))
+            hi = ball(.02 * k, (-.026 * k, -.072 * k, .036 * k), WHITE, e, seg=10)
+            s.parts += [e, hi]
+            if cheeks: s.parts.append(ball(.062 * k, (x + q * .37 * k, y + .01, z - .09 * k), PINK, parent, (1.2, .3, .7)))
         s.m = [line([(x + math.cos(math.pi * i / 12) * .075 * k, y - .03 * k, z - .1 * k - f * math.sin(math.pi * i / 12) * .05 * k) for i in range(13)], .018 * k, ink, parent) for f in (1, -1)]
     def set(s, t, sad=False, ph=0):
         b = .12 if (t + .5 + ph * .7) % 2.6 < .12 else 1
