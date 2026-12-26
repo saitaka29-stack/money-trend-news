@@ -150,5 +150,8 @@ if "--audio" in sys.argv: sys.exit()     # 音だけ確認する（mix.wav）
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix.wav",
     "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
     "-vf", "unsharp=5:5:0.5,scale=out_color_matrix=bt709", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(END), OUT], stdin=subprocess.PIPE)
-for n in range(round(END * FPS)): p.stdin.write(frame(n).tobytes())
+def raw(n): return frame(n).tobytes()
+from multiprocessing import get_context
+with get_context("fork").Pool(4) as pool:
+    for b in pool.imap(raw, range(round(END * FPS)), 4): p.stdin.write(b)
 p.stdin.close(); sys.exit(p.wait())

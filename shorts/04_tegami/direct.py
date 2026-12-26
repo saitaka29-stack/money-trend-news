@@ -13,7 +13,7 @@ def draw(im, t):
     a, b = S[4], S[5] - .5
     if S[3] + .5 < t < b:
         k = fade(t, S[3] + .5, b); x, y = anchor("town", t); soft(im, (540, 1330), "となり町", 50, k) if t < S[4] else None
-        x, y = anchor("isle", t); soft(im, (min(900, x), y - 60), "遠い島", 50, k)
+        x, y = anchor("isle", t); soft(im, (min(900, x), y - 60 - 75 * min(1, max(0, (t - S[3] - 1.5) / .8))), "遠い島", 50, k)
     if S[3] + .5 < t < b: soft(im, (540, 1640), "※支え合いのイメージです", 34, fade(t, S[3] + .5, b))
     soft(im, (540, 330), "1873年", 130, fade(t, S[5] + .1, S[6] - .5)); soft(im, (540, 450), "（明治6年）", 54, fade(t, S[5] + .3, S[6] - .5))
 def sound():
