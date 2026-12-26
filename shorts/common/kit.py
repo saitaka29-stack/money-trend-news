@@ -2,7 +2,6 @@
 シーン側の使い方: python3 scene.py 作業フォルダ 開始 終了 刻み [幅] [--skip]
 毎フレームの位置を時刻から直接計算する（キーフレームは使わない）。12fpsのコマ撮り風。"""
 import bpy, json, math, os, random, sys
-from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 W, A, B, STEP = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
@@ -35,10 +34,6 @@ def fin(o, m, parent=None, bevel=0):
         d = o.modifiers.new("b", "BEVEL"); d.width = bevel; d.segments = 4; d.limit_method = "ANGLE"
     o.data.shade_smooth(); o.parent = parent
     return o
-def box(size, loc, m, parent=None, bevel=.04):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object
-    o.scale = size; bpy.ops.object.transform_apply(location=False, rotation=False)
-    return fin(o, m, parent, bevel)
 _me = {}
 def _prim(key, m, make, loc):
     """同じ形・同じ色のメッシュは使い回す（bpy.opsは物が増えるほど遅くなるため）"""
@@ -61,6 +56,28 @@ def ball(r, loc, m, parent=None, scale=(1, 1, 1), seg=24):
     import bmesh
     o = _prim(("b", r, seg), m, lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=seg // 2, radius=r), loc)
     o.scale = scale; o.parent = parent; return o
+def box(size, loc, m, parent=None, bevel=.04):
+    import bmesh
+    def mk(bm):
+        bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=size, verts=bm.verts)
+    o = _prim(("x", tuple(size)), m, mk, loc); o.parent = parent; _bev(o, bevel); return o
+def bake(root):
+    """空の親にぶら下げた部品を1つのメッシュにまとめる。同じ物を何十個も並べるときに使う（まとめた物は inst で増やす）"""
+    bpy.context.view_layer.update(); kids = [o for o in root.children_recursive if o.type == "MESH"]
+    vs, fs, ms, mi = [], [], [], []; inv = root.matrix_world.inverted()
+    for o in kids:
+        M = inv @ o.matrix_world; n = len(vs); vs += [tuple(M @ v.co) for v in o.data.vertices]
+        m = o.data.materials[0]
+        if m not in ms: ms.append(m)
+        for f in o.data.polygons: fs.append([n + i for i in f.vertices]); mi.append(ms.index(m))
+    me = bpy.data.meshes.new("bake"); me.from_pydata(vs, [], fs)
+    for m in ms: me.materials.append(m)
+    me.polygons.foreach_set("material_index", mi); me.shade_smooth(); me.update()
+    for o in list(root.children_recursive) + [root]: bpy.data.objects.remove(o)
+    return me
+def inst(me, loc=(0, 0, 0), rot=(0, 0, 0), k=1):
+    o = bpy.data.objects.new("i", me); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; o.scale = (k,) * 3
+    return o
 def empty(loc=(0, 0, 0), parent=None):
     o = bpy.data.objects.new("e", None); sc.collection.objects.link(o); o.location = loc; o.parent = parent
     return o
@@ -146,9 +163,9 @@ def run(update, anchors):
     # 字幕を物に重ねるための画面上の位置（1080×1920）を書き出す
     out = {k: [] for k in anchors} if A == 0 else {}     # 分担して描くときは、先頭の担当だけが書き出す
     for f in range(T["frames"] if out else 0):
-        update(f / FPS); bpy.context.view_layer.update()
+        update(f / FPS); M = cam.matrix_basis.inverted(); g = cd.lens / cd.sensor_width      # 場面全体の更新は重いので、カメラだけで計算する
         for k, p in anchors.items():
-            v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
+            v = M @ Vector(p); z = max(.01, -v.z); out[k].append((round((.5 + v.x / z * g) * 1080), round((.5 - v.y / z * g * 9 / 16) * 1920)))
     if out: json.dump(out, open(f"{W}/anchors.json", "w"))
     for f in range(A, min(B, T["frames"]), STEP):
         p = f"{W}/f/{f:04d}.png"
