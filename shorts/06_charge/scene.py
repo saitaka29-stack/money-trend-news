@@ -66,7 +66,7 @@ CP2, CP2F = cup(1.25); SELL = [coin(.3) for _ in range(5)]
 area((-5, -11, -2), (0, 0, -8), 5, 1300, (1, .95, .86)); area((6, -11, -4), (0, 0, -8), 5, 750, (.8, .88, 1))
 
 # ---- 銀行には利息、お客さんには利息なし ----
-box((20, .2, 40), (XI, 7, 12), mat("7ED0F2", .9), bevel=0); box((20, 30, .4), (XI, 0, -.2), mat("4FB3E0", .8), bevel=0)
+box((20, .2, 40), (XI, 7, 19.6), mat("7ED0F2", .9), bevel=0); box((20, 30, .4), (XI, 0, -.2), mat("4FB3E0", .8), bevel=0)
 BK = empty((XI - 1.75, 0, 0)); STN = mat("F4EFE3", .5, coat=.2); SHD = mat("B9AE97", .6)
 box((2.5, 1.5, .28), (0, 0, .14), SHD, BK, .05); box((2.2, 1.2, 1.8), (0, .1, 1.15), STN, BK, .05); [cyl(.15, 1.75, (x, -.58, 1.15), WHITE, BK) for x in (-.92, .92)]
 box((2.5, 1.5, .24), (0, 0, 2.15), SHD, BK, .05); prism([(-1.25, 2.27), (1.25, 2.27), (0, 3.05)], 1.4, (0, 0, 0), NAVY, BK); text("銀行", .46, (0, -.76, 2.52), WHITE, BK); BKF = Face(BK, 0, -.52, 1.25, 1.7)
@@ -78,7 +78,7 @@ ZERO = empty(HIDE); box((2.4, .14, 1.0), (0, 0, 0), GRN, ZERO, .12); text("利�
 PAY = [coin(.27) for _ in range(9)]; BACKC = [coin(.27) for _ in range(9)]
 
 # ---- 半分以上を守る金庫 ----
-box((20, .2, 40), (XV, 7, 12), mat("FFD25E", .9), bevel=0); box((20, 30, .4), (XV, 0, -.2), mat("F2A93B", .8), bevel=0)
+box((20, .2, 40), (XV, 7, 19.6), mat("FFD25E", .9), bevel=0); box((20, 30, .4), (XV, 0, -.2), mat("F2A93B", .8), bevel=0)
 VT = empty((XV, 2.0, 0)); box((5.0, 2.2, 4.9), (0, 0, 2.45), BLU, VT, .2); box((4.4, .1, 3.0), (0, -1.1, 2.0), NAVY, VT, .1); box((3.9, .3, .95), (0, -1.05, 4.3), WHITE, VT, .1); text("国などが守る", .56, (0, -1.23, 4.3), BLU, VT)
 DR = empty((-2.2, -1.25, 2.0), VT); box((4.4, .3, 3.0), (2.2, 0, 0), STEEL, DR, .1); cyl(1.2, .2, (2.2, -.2, 0), BLU, DR, .05, rot=(FY, 0, 0), v=48); DRF = Face(DR, 2.2, -.36, .1, 2.6)
 LK = empty(HIDE); box((1.3, .4, 1.05), (0, 0, 0), GOLD, LK, .12); bpy.ops.mesh.primitive_torus_add(major_radius=.4, minor_radius=.1, location=(0, 0, .6), rotation=(FY, 0, 0)); fin(bpy.context.object, STEEL, LK); LKF = Face(LK, 0, -.24, 0, 1.0)
