@@ -2,7 +2,7 @@
 使い方: python3 overlay.py 動画フォルダ 作業フォルダ 出力.mp4   /   確認用の静止画: 最後に --still 秒,秒,..."""
 import json, math, subprocess, sys, wave
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 V, W, OUT = sys.argv[1:4]
 sys.path.insert(0, V)
 T = json.load(open(f"{W}/timeline.json")); S, D, END = T["start"], T["dur"], T["end"]
@@ -36,6 +36,41 @@ def tag(im, xy, s, size, k, bg, fg=WH):
     x = max(w + 20, min(X - w - 20, x)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((x - w, y - h + 8, x + w, y + h + 8), h * .5, fill=DK)
     d.rounded_rectangle((x - w, y - h, x + w, y + h), h * .5, fill=bg, outline=WH, width=5); d.text((x, y), s, font=f, fill=fg, anchor="mm")
+
+# 明朝＋やわらかい影（海の舞台用）。direct.py で text = mtext とすると字幕も明朝になる
+_g = {}
+def mfont(n): return _g.setdefault(n, ImageFont.truetype(f"{W}/ShipporiMincho-ExtraBold.ttf", n))
+def _soft(im, items, size, a=1.):
+    """items=[(x, y, 文字, 色)]。暗い影をぼかして敷き、その上に文字を置く"""
+    if a <= 0 or not items: return
+    p = size; xs = [i[0] for i in items]; ys = [i[1] for i in items]; w = max(mfont(size).getlength(i[2]) for i in items)
+    b = (int(max(0, min(xs) - w / 2 - p)), int(max(0, min(ys) - p * 1.4)), int(min(X, max(xs) + w / 2 + p)), int(min(Y, max(ys) + p * 1.4)))
+    m = Image.new("L", (b[2] - b[0], b[3] - b[1])); d = ImageDraw.Draw(m); f = mfont(size)
+    for x, y, s, _ in items: d.text((x - b[0], y - b[1] + size * .03), s, font=f, fill=255, anchor="mm", stroke_width=max(2, int(size * .09)), stroke_fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(size * .07)).point(lambda v: min(255, int(v * 1.25 * a)))
+    im.paste(Image.new("RGB", m.size, "#241826"), b[:2], m); q = Image.new("L", m.size); c = Image.new("RGB", m.size, WH); d, e = ImageDraw.Draw(q), ImageDraw.Draw(c)
+    for x, y, s, col in items:
+        d.text((x - b[0], y - b[1]), s, font=f, fill=int(255 * a), anchor="mm", stroke_width=1); e.text((x - b[0], y - b[1]), s, font=f, fill=col, anchor="mm", stroke_width=2, stroke_fill=col)
+    im.paste(c, b[:2], q)
+def mtext(im, xy, line, size, k=1, col=WH, stroke=None):
+    size = max(8, int(size * k)); f = mfont(size); parts, cur, c = [], "", col
+    for ch in line + "]":
+        if ch in "[]":
+            if cur: parts.append((cur, c))
+            cur = ""; c = "#FFE27A" if ch == "[" else col
+        else: cur += ch
+    x = xy[0] - sum(f.getlength(p) for p, _ in parts) / 2; it = []
+    for p, c in parts: w = f.getlength(p); it.append((x + w / 2, xy[1], p, c)); x += w
+    _soft(im, it, size)
+def vtext(im, xy, cols, size, t, a, gap=1.45, step=.05):
+    """縦書き。colsは右の行から。xy=右の行の一番上の文字の中心。a秒から1文字ずつ現れる（aを負にすると最初から全部出る）"""
+    n = 0
+    for j, s in enumerate(cols):
+        c = WH; y = xy[1]
+        for ch in s:
+            if ch in "[]": c = "#FFE27A" if ch == "[" else WH; continue
+            dx = size * .3 if ch in "、。" else 0; dy = -size * .3 if ch in "、。" else 0
+            _soft(im, [(xy[0] - j * size * gap + dx, y + dy, ch, c)], size, max(0, min(1, (t - a - n * step) / .15))); y += size * (.7 if ch in "、。" else 1.06); n += 1
 
 # ---------- 音（すべて自作） ----------
 R = 48000; N = int(END * R); rng = np.random.default_rng(1); sfx = np.zeros(N)
@@ -79,7 +114,7 @@ def frame(n):
     for i, a, b, y, lines in G["CAP"]:
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
         if s <= t < e:
-            for j, l in enumerate(lines): text(im, (540, y + (j - (len(lines) - 1) / 2) * 104), l, 84, .8 + .2 * pop(t, s, .15))
+            for j, l in enumerate(lines): G["text"](im, (540, y + (j - (len(lines) - 1) / 2) * 104), l, 84, .8 + .2 * pop(t, s, .15))
     return im
 
 if "--still" in sys.argv:
