@@ -31,6 +31,22 @@ def text(im, xy, line, size, k=1, col=WH, stroke=None):
             if off is None: d.text((x, xy[1]), p, font=f, fill=c, anchor="lm")
             else: d.text((x, xy[1] + off), p, font=f, fill=DK, stroke_width=st, stroke_fill=DK, anchor="lm")
             x += f.getlength(p)
+def vtext(im, xy, s, size, a=1., gap=1.08, col="#FFFFFF"):
+    """縦書きの明朝（映画風）。xy=右上の行の中央上。改行で左の行へ。aは0〜1の濃さ"""
+    if a <= 0: return
+    f = _f.setdefault(("m", size), ImageFont.truetype(f"{W}/Mincho.ttf", size)); lay = Image.new("L", im.size, 0); d = ImageDraw.Draw(lay)
+    for c, l in enumerate(s.split("\n")):
+        for i, ch in enumerate(l):
+            x, y = xy[0] - c * size * 1.3, xy[1] + (i + .5) * size * gap
+            if ch in "、。": x += size * .55; y -= size * .5
+            if ch == "ー":
+                g = Image.new("L", (size * 2, size * 2), 0); ImageDraw.Draw(g).text((size, size), ch, font=f, fill=255, anchor="mm")
+                lay.paste(255, (int(x - size), int(y - size)), g.rotate(-90).transpose(Image.FLIP_LEFT_RIGHT)); continue
+            d.text((x, y), ch, font=f, fill=255, anchor="mm")
+    from PIL import ImageFilter
+    sh = lay.filter(ImageFilter.GaussianBlur(size * .16)).point(lambda v: min(255, int(v * 1.5 * a)))
+    im.paste("#2A1420", (0, 0), sh); im.paste(col, (0, 0), lay.point(lambda v: int(v * a)))
+def fade(t, a, b, d=.35): return max(0, min(1, (t - a) / d, (b - t) / d))
 def tag(im, xy, s, size, k, bg, fg=WH):
     size = max(8, int(size * k)); f = font(size); w = f.getlength(s) / 2 + size * .45; h = size * .78; x, y = xy
     x = max(w + 20, min(X - w - 20, x)); d = ImageDraw.Draw(im)

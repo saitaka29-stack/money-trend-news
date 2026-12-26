@@ -135,7 +135,9 @@ def run(update, anchors):
         for k, p in anchors.items():
             v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
     json.dump(out, open(f"{W}/anchors.json", "w"))
-    for f in range(A, min(B, T["frames"]), STEP):
+    # 環境変数 FRAMES="10,46,78" で、飛び飛びのコマだけ描ける（下見用）
+    todo = [int(x) for x in os.environ["FRAMES"].split(",")] if os.environ.get("FRAMES") else range(A, min(B, T["frames"]), STEP)
+    for f in todo:
         p = f"{W}/f/{f:04d}.png"
         if os.path.exists(p) and "--skip" in sys.argv: continue
         update(f / FPS); r.filepath = p; bpy.ops.render.render(write_still=True)
