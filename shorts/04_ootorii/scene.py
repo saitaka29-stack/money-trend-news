@@ -279,7 +279,7 @@ def update(t):
     for v in TIME: v.default_value = t
     ks = [k for a, k in SHOTS if t >= a - 1e-6][-1]; tg, ps = keyed(t, [(a, b) for a, b, _ in ks]), keyed(t, [(a, c) for a, _, c in ks])
     look(tg, ps); un = ps[2] < 0 and t < EV["splash"]
-    if t < S[3] or t > EV["home"] + 1.7: front = DEEP
+    if t < S[3] + .8 or t > EV["home"] + 1.7: front = DEEP     # 海が画面から外れてから断面に切り替える
     elif t < EV["home"]: front = CUT
     else: front = CUT + (-55 - CUT) * ease(t, EV["home"], 1.7) ** 1.5
     # ループのため、最後の波を最初の波に寄せる
