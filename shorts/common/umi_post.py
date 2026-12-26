@@ -38,11 +38,12 @@ def put(im, cols, side, size, dt, left):
         A_, K_ = Image.fromarray((a * k).astype(np.uint8)), Image.fromarray((dk * soft).astype(np.uint8))
     im.paste(Image.new("RGB", (X, Y), "#2A1B2E"), (0, 0), K_.point(lambda v: int(v * .62))); im.paste(ink.convert("RGB"), (0, 0), A_)
 yy, xx = np.mgrid[0:Y, 0:X]; VIG = Image.fromarray((255 * (1 - .15 * np.clip(((xx / X - .5) ** 2 * 1.1 + (yy / Y - .48) ** 2 * 1.3) * 2.2, 0, 1))).astype(np.uint8)); VIG = Image.merge("RGB", (VIG,) * 3)
-GR = [Image.fromarray((128 + np.random.default_rng(i).normal(0, 3.2, (Y // 2, X // 2))).clip(0, 255).astype(np.uint8)).resize((X, Y)) for i in range(6)]
+GR = [Image.fromarray((128 + np.random.default_rng(i).normal(0, 1.6, (Y // 2, X // 2))).clip(0, 255).astype(np.uint8)).resize((X, Y)) for i in range(6)]
 def grade(im, n):
     s = im.resize((X // 4, Y // 4)); hi = s.point(lambda v: max(0, int((v - 205) * 3.2)))
     b = ImageChops.add(hi.filter(ImageFilter.GaussianBlur(5)), hi.filter(ImageFilter.GaussianBlur(20))).resize((X, Y), Image.BILINEAR).point(lambda v: int(v * .30))
     im = ImageChops.multiply(ImageChops.screen(im, b), VIG); g = GR[n % 6]; return ImageChops.add(im, Image.merge("RGB", (g,) * 3), 1, -128)
+CRF = 22
 NOTE = []       # [(始まり秒, 終わり秒, "※…")]
 def FRAME(n):
     t = n / FPS; im = grade(Image.open(f"{W}/{os.environ.get('FRAMES', 'f')}/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS), n); im = im.filter(ImageFilter.UnsharpMask(2, 60, 2)); im = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(1.1)).enhance(1.05)
@@ -52,7 +53,10 @@ def FRAME(n):
         if s <= t < e: now = (cols, side, size, t - s + (.6 if i == 0 and a == 0 else 0), e - t)      # 1コマ目から謎の文字を見せる
     if now: put(im, *now)
     for a, b, s in NOTE:
-        if a <= t < b: d = ImageDraw.Draw(im); d.text((540, 1500), s, font=mf(min(36, int(36 * 1000 / mf(36).getlength(s)))), fill="white", anchor="mm", stroke_width=4, stroke_fill="#3A2A3E")
+        if a <= t < b:
+            f = mf(min(36, int(36 * 930 / mf(36).getlength(s)))); w = f.getlength(s) / 2 + 26; q = im.crop((int(540 - w), 1468, int(540 + w), 1532))
+            m = Image.new("L", q.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, q.width - 1, 63), 14, fill=165); q.paste("#2A1B2E", (0, 0, *q.size), m); im.paste(q, (int(540 - w), 1468))
+            ImageDraw.Draw(im).text((540, 1500), s, font=f, fill="white", anchor="mm")
     if FLASH:
         k = max([math.exp(-(t - a) * 7) * g for a, g in FLASH if t >= a] or [0])
         if k > .02: im = Image.blend(im, Image.new("RGB", (X, Y), "#FFF6EA"), min(.9, k))
