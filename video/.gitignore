@@ -1,0 +1,5 @@
+frames/
+*.wav
+__pycache__/
+# 39MBと大きいので動画本体は含めない（build.shで再生成できる）
+ticket-hunt/out/

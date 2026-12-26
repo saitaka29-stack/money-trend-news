@@ -1,0 +1,1 @@
+d=$1; shift; rm -f $d/frames/s_*; node render.js $d still "$@" >/dev/null && ffmpeg -v error -y -pattern_type glob -i "$d/frames/s_*.jpg" -vf "scale=400:-1,tile=6x3:padding=6" -frames:v 1 $d/frames/sheet.jpg
