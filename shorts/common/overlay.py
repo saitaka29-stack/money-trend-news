@@ -82,6 +82,9 @@ def frame(n):
             for j, l in enumerate(lines): text(im, (540, y + (j - (len(lines) - 1) / 2) * 104), l, 84, .8 + .2 * pop(t, s, .15))
     return im
 
+if "FRAME" in G: frame = G["FRAME"]        # 動画側で画面の作り方・曲を差し替えられる
+if "MUSIC_FN" in G: music = G["MUSIC_FN"]
+
 if "--still" in sys.argv:
     for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
