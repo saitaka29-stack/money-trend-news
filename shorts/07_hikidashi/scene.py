@@ -147,7 +147,7 @@ def update(t):
         shr = 1 - ease(t, GATH - .1, .4); r.scale = (r0 * max(.01, shr),) * 3; r.rotation_euler = (0, 0, 2 * math.pi * e); f.set(t, False, i)
     for i, (r, f) in enumerate(MINI):                              # たくさんのメダル
         col, row = i % 7, i // 7; a = MANY + .02 * ((i * 11) % 35); e = back(t, a, .3) if t > a else 0; shr = 1 - ease(t, GATH - .1 + .004 * i, .35)
-        r.location = (X - 2.55 + col * .85, 1.9 + (.2 if row > 0 else 0), 4.75 + row * .78 - .0 + .08 * math.sin(t * 7 + i)) if e and shr > .02 else HIDE; r.scale = (.62 * max(.01, e * shr),) * 3
+        r.location = (X - 2.55 + col * .85, 1.9 + (.2 if row > 0 else 0), 3.6 + row * .78 + .08 * math.sin(t * 7 + i)) if e and shr > .02 else HIDE; r.scale = (.62 * max(.01, e * shr),) * 3
         if f: f.set(t, False, i)
     # 粒 → 大きな玉
     n = 0
