@@ -42,7 +42,7 @@ def kbox(k=1):
 BOX, BF, LID = kbox()
 MED = []
 for i, (c, n) in enumerate((("3A86FF", "腹"), ("2EC4B6", "熱"), ("FF9F1C", "傷"), ("8338EC", "頭"))):
-    r = empty(); box((.42, .16, .56), (0, 0, 0), SH, r, .05); box((.44, .17, .3), (0, 0, -.03), mat(c, .4), r, .03); box((.2, .02, .06), (0, -.095, -.03), WHITE, r, .01); box((.06, .02, .2), (0, -.095, -.03), WHITE, r, .01); MED.append(r)
+    r = empty(); box((.42, .16, .56), (0, 0, 0), SH, r, .05); box((.44, .175, .3), (0, 0, -.03), mat(c, .4), r, .03); box((.2, .02, .06), (0, -.095, -.03), WHITE, r, .01); box((.06, .02, .2), (0, -.095, -.03), WHITE, r, .01); MED.append(r)
 
 # 薬売り（笠と背負い箱）と、家の人
 MAN = person("2F7BF6", "2B2B2B", 1.0); bpy.ops.mesh.primitive_cone_add(radius1=.74, radius2=.06, depth=.5, location=(0, .02, 2.02), vertices=40); fin(bpy.context.object, mat("E3B866", .7), MAN[1], .03)
@@ -88,7 +88,7 @@ def update(t):
     # 薬：箱から飛び出して、家の人のもとへ
     kx = (-1.65, 1.55, .42)
     for i, r in enumerate(MED):
-        r.location = HIDE; r.rotation_euler = (0, .2 * math.sin(t * 4 + i), 0); r.scale = (1.15,) * 3; top = Vector((p[0] - .48 + i * .32, p[1], z + 1.15)); ts = (-.48 + i * .32)
+        r.location = HIDE; r.rotation_euler = (0, .2 * math.sin(t * 4 + i), 0); r.scale = (1.15,) * 3; top = Vector((p[0] - .48 + i * .32, p[1] - i * .05, z + 1.15)); ts = (-.48 + i * .32)
         show = cl(lid) if (S[1] - .1 < t < S[2]) else 0
         used = i < 3
         if show > .05: r.location = top + Vector((0, 0, .75 * show + .05 * math.sin(t * 6 + i)))
