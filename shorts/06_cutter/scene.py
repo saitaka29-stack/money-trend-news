@@ -149,12 +149,12 @@ def update(t):
     GL.scale = (.85 * (1 - .6 * m),) * 3; CH.scale = (.85 * (1 - .6 * m),) * 3; GL.rotation_euler = (0, .1 * math.sin(t * 2) + 3 * m, 0); CH.rotation_euler = (0, .08 * math.sin(t * 2 + 1) - 3 * m, 0)
     c1 = ease(t, CRK1, .18) * (not again); c2 = ease(t, CRK2, .18) * (not again); GP[1].location = (.22 * c1, 0, .28 * c1); GP[1].rotation_euler = (0, .25 * c1, 0); CG[3].location = (.12 * c2, 0, 1.5 * .55 + .3 * c2); CG[3].rotation_euler = (0, .22 * c2, 0)
     PLUS.location = (0, -.4, 3.1) if vis and ci > .9 and m < .1 else HIDE; PLUS.scale = (1 + .1 * math.sin(t * 8),) * 3
-    g0 = j + .15 if again else MERGE + .2; g = back(t, g0, .45) if t > g0 and n in (3, 7) else 0; NEW.location = (0, -.3, 3.0) if g > 0 else HIDE; NEW.scale = (max(.01, g) * 1.25,) * 3; NEW.rotation_euler = (0, .12 * math.sin(t * 2.2), .35 * math.sin(t * 1.7))
+    g0 = j + .15 if again else MERGE + .2; g = back(t, g0, .45) if t > g0 and n in (3, 7) else 0; NEW.location = (0, -.3, 3.75) if g > 0 else HIDE; NEW.scale = (max(.01, g),) * 3; NEW.rotation_euler = (0, .12 * math.sin(t * 2.2), .35 * math.sin(t * 1.7))
     k = t - (g0 + .75)                                              # 新しい刃も、端から折れて新しくなる
     for i, o in enumerate(NS): o.location = (0, 0, i * SEG - 1.3 + (.0 if again else SEG * .5 * ease(k, .1, .4)))
     if k > 0 and not again: NS[4].location = (1.7 * k, -.8 * k, 4 * SEG - 1.3 + 2.6 * k - 5 * k * k); NS[4].rotation_euler = (0, 7 * k, 0)
     else: NS[4].rotation_euler = (0, 0, 0)
-    for i, o in enumerate(BUR): r = cl((t - g0) / .7); a = i * math.pi / 12; o.location = (math.cos(a) * 3.0 * r, -.6, 3.0 + math.sin(a) * 3.0 * r) if 0 < r < 1 and n in (3, 7) else HIDE; o.scale = (1.3 * (1 - r),) * 3
+    for i, o in enumerate(BUR): r = cl((t - g0) / .7); a = i * math.pi / 12; o.location = (math.cos(a) * 3.0 * r, -.6, 3.75 + math.sin(a) * 3.0 * r) if 0 < r < 1 and n in (3, 7) else HIDE; o.scale = (1.3 * (1 - r),) * 3
     THK.pose(t, (0, .4), .12 * math.sin(t * 1.4), 0, False, 1, hop(t, g0, .4, .3)); THK.bod.rotation_euler = (-.12, .05 * math.sin(t * 1.8), 0)
     # 店の棚
     SHC.location = (0, 1.2, 1.62); SHF.set(t, True); SHC.rotation_euler = (0, .04 * math.sin(t * 2), 0); SHB.location.z = 2.0
