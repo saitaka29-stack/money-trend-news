@@ -13,13 +13,13 @@ def draw(im, t):
     if t < EV["van"] - .05:
         j = 5 * math.sin(t * 40) * (t % 1.3 < .2); text(im, (540 + j, 190), "このお店", 130); text(im, (540 - j, 340), "[行っても、ない]", 128, 1 + .02 * math.sin(t * 5))
     a = S[3] + D[3] * .28
-    if a + .2 < t < S[4]: tag(im, (540, 1290), "配達だけのお店", 54, pop(t, a + .2), "#1E9C90")
+    if a + .2 < t < S[4]: tag(im, (540, 1190), "配達だけのお店", 54, pop(t, a + .2), "#1E9C90")
     if S[3] <= t < S[4]: text(im, (540, 1795), "※すべての配達店がこの形ではありません", 34, stroke=5)
     a = S[4] + D[4] * .2
     for k, u, u2 in (("seat", S[4] + .3, a + .35), ("stove", S[4] + .5, S[4] + D[4] * .43 + .5)):
         if u < t < u2: x, y = anchor(k, t); tag(im, (x, y - 60), {"seat": "客席", "stove": "店ごとの厨房"}[k], 46, pop(t, u), RE)
     a = S[4] + D[4] * .74
-    if a < t < S[5] - .05: x, y = anchor("coin", t); tag(im, (x, y - 110), "費用ダウン", 58, pop(t, a), GR)
+    if a < t < S[5] - .05: x, y = anchor("coin", t); tag(im, (x, y + 60), "費用ダウン", 58, pop(t, a), GR)
 def sound():
     s_buzz(EV["van"] - .15, .5, .16); s_thud(EV["van"] + .3, .7); s_sting(EV["van"] + .45, .17); s_whoosh(EV["van"] + .9, .5)
     for k in range(5): s_tick(S[1] + .2 + k * .5, .2)

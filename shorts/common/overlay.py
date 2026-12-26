@@ -105,8 +105,9 @@ src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec")
 def frame(n):
     t = n / FPS; im = Image.open(f"{W}/f/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
     G["draw"](im, t)
-    for i, a, b, y, lines in G["CAP"]:
+    for n_, (i, a, b, y, lines) in enumerate(G["CAP"]):
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
+        if n_ + 1 < len(G["CAP"]): q = G["CAP"][n_ + 1]; e = min(e, S[q[0]] + D[q[0]] * q[1])     # 次の字幕と重ねない
         if s <= t < e:
             for j, l in enumerate(lines): text(im, (540, y + (j - (len(lines) - 1) / 2) * 104), l, 84, .8 + .2 * pop(t, s, .15))
     return im
