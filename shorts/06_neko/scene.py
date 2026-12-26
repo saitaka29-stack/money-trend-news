@@ -122,8 +122,8 @@ def update(t):
         if S[5] - .2 < t < S[6] - .2: 
             e = ease(t, ROOF, .5); L = mix(L, (X + .0, -.1, 2.82), e); L = (L[0], L[1], L[2] + 1.5 * math.sin(math.pi * e)); k = 1.0 + .15 * e
         ch = back(t, S[6] - .1, .35) if t > S[6] - .1 else 0
-        lift = 14 * ease(t, LIFT, .95) ** 1.5; CH.location = (STX, 2.95, .3 + lift - 3 * (1 - ch)) if ch else HIDE; CH.location.y = 2.95
-        if ch: L = (STX, 2.85, 1.4 + lift); k = 1.0
+        lift = 14 * ease(t, LIFT, .95) ** 1.5; CH.location = (STX, 2.95, .3 + lift - 3 * (1 - ch)) if ch else HIDE; CH.location.y = 2.95 - 2.0 * ease(t, LIFT - .1, .35)
+        if ch: L = (STX, CH.location.y - .1, 1.4 + lift); k = 1.0
         cat(t, L, k, eye=1 if t > HAT or t < HAT - .3 else 1.4, up=up)
     BEN.location = (STX, 2.9, .58) if t < S[6] - .1 else HIDE
     on = LIFT - .15 < t < BACKT + .5; FLAME.location = (0, 0, 0) if on else (0, 0, -80); FLAME.scale = (1, 1, 1 + .3 * math.sin(t * 40))
@@ -163,6 +163,6 @@ def update(t):
         c.location = (X + v * 2.4 + v * .9 * u, 1.9 - .6 * u, .8 + 8.6 * u - 5.6 * u * u) if a < t < S[5] - .1 else HIDE; c.rotation_euler = (t * 5 + i, 0, t * 6 + i)
     # 雲で場面転換
     for i, c in enumerate(CLOUD):
-        c.location = (X - 2.6 + (i % 3) * 2.6, .5 - (i % 2), 9.2 + (i // 3) * 1.6) if t > LIFT else HIDE; c.scale = (1.9, 1, 1.2)
+        c.location = (X - 3.4 + (i % 3) * 3.4 + .8 * (i // 3 % 2), 7 + (i % 2), 6.5 + (i // 3) * 2.6 + .7 * (i % 2)) if t > LIFT else HIDE; c.scale = (1.3, .8, .7)
 
 run(update, dict(cat=(0, 1.4, 3.6), st=(X, 2.7, 3.4)))
