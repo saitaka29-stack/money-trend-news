@@ -139,3 +139,45 @@ def run(update, anchors):
         p = f"{W}/f/{f:04d}.png"
         if os.path.exists(p) and "--skip" in sys.argv: continue
         update(f / FPS); r.filepath = p; bpy.ops.render.render(write_still=True)
+
+# ---------- 05から追加：舞台・人・星 ----------
+def backdrop(parent, wall, ray, floor):
+    """壁と床。rayに色を渡すと放射線（戻り値を回すと動く）"""
+    box((90, .2, 60), (0, 13, 10), mat(wall, .9, emit=.35), parent, 0); box((90, 40, .3), (0, 0, -.15), mat(floor, .7), parent, 0)
+    if not ray: return
+    r = empty((0, 12.7, 3.2), parent); m = mat(ray, .9, emit=.35)
+    for i in range(12):
+        a = i * math.pi / 6; prism([(0, 0), (26 * math.cos(a), 26 * math.sin(a)), (26 * math.cos(a + .26), 26 * math.sin(a + .26))], .05, (0, 0, 0), m, r, 0)
+    return r
+def star(parent, r=.15):
+    q = lambda i: r if i % 2 == 0 else r * .45
+    return prism([(q(i) * math.sin(i * math.pi / 5), q(i) * math.cos(i * math.pi / 5)) for i in range(10)], .06, HIDE, mat("FFF27A", .4, emit=.9), parent, .01)
+def burst(stars, t, t0, c, rx=1.6, rz=1.6, k=1.5):
+    """星をt0に、cを中心として輪に飛ばす"""
+    q = (t - t0) / .8
+    for i, s in enumerate(stars):
+        a = i * 2 * math.pi / len(stars) + .2; f = .6 + .6 * q
+        s.location = (c[0] + rx * f * math.cos(a), c[1], c[2] + rz * f * math.sin(a)) if 0 < q < 1 else HIDE
+        s.scale = (k * math.sin(math.pi * cl(q)),) * 3; s.rotation_euler = (0, t * 4, 0)
+def person(parent, shirt, hair="4A2E22", cap=None, glasses=False, coat=False):
+    """二頭身の人。戻り値：根元, 体, 顔, 手(左右), 口（食べる・おどろく時だけ出す）"""
+    o = empty(parent=parent); b = empty(parent=o); sk = mat("FFCF9E", .5); hm = mat(hair, .6)
+    ball(.55, (0, 0, .72), mat(shirt, .5), b, (1, .85, 1.15), 32); ball(.62, (0, 0, 1.78), sk, b, seg=32); ball(.65, (0, .09, 1.93), hm, b, (1, .97, .92), 32)
+    if coat:
+        ball(.58, (0, .05, .7), mat("FFFFFF", .5), b, (1.05, .86, 1.15), 32); box((.2, .1, .5), (0, -.5, .85), mat(shirt, .5), b, .03)
+        for q in (-1, 1): ball(.27, (q * .55, .05, 2.0), hm, b)
+    if cap: ball(.6, (0, .02, 2.12), mat(cap, .3, coat=.5), b, (1.08, 1.05, .72), 32); box((.8, .55, .08), (0, -.68, 2.14), mat(cap, .3, coat=.5), b, .04)
+    f = Face(b, 0, -.58, 1.72, 1.3)
+    if glasses:
+        for q in (-1, 1): line([(q * .273 + .19 * math.cos(i * math.pi / 10), -.7, 1.72 + .19 * math.sin(i * math.pi / 10)) for i in range(21)], .024, EYE, b)
+        line([(-.08, -.7, 1.74), (.08, -.7, 1.74)], .024, EYE, b)
+    m = ball(.15, HIDE, mat("7A1F2B", .5), b, (1.1, .4, 1))
+    hs = [ball(.17, (q * .62, -.3, 1.2), sk, b) for q in (-1, 1)]
+    for q in (-1, 1): ball(.2, (q * .27, -.08, .12), mat("22304F", .5), o, (1, 1.4, .7))
+    return o, b, f, hs, m
+def lights():
+    area((-6, -9, 11), (0, 0, 2), 5, 1500, (1, .96, .9)); area((8, -7, 7), (0, 0, 2.5), 5, 700, (.9, .95, 1))
+def stages(cur, d):
+    """舞台を切り替える。dは名前→親"""
+    for k, o in d.items(): o.location = (0, 0, 0) if k == cur else (0, 0, -200)
+def grow(t, a, d=.35): return back(t, a, d) if t > a else 0     # ぽんっと現れる大きさ

@@ -80,6 +80,7 @@ def frame(n):
     G["draw"](im, t)
     for i, a, b, y, lines in G["CAP"]:
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
+        if i < 6: e = min(e, S[i + 1] - .12)         # 次の場面に字幕を残さない
         if s <= t < e:
             for j, l in enumerate(lines): text(im, (540, y + (j - (len(lines) - 1) / 2) * 104), l, 84, .8 + .2 * pop(t, s, .15))
     return im
