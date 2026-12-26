@@ -84,6 +84,32 @@ class Face:
         for e in s.eyes: e.scale = (1, .5, 1.2 * b)
         s.m[0].hide_render, s.m[1].hide_render = sad, not sad
 
+def person(shirt, hair, k=1, skin="FFCF9E"):
+    """2.5頭身の人。(根元, 体, 顔, 足) を返す。-y が正面"""
+    root = empty(); body = empty((0, 0, 0), root); sk = mat(skin, .5)
+    ball(.5, (0, 0, .62), mat(shirt, .5), body, (1, .85, 1.15), 32); ball(.47, (0, 0, 1.45), sk, body, seg=32)
+    if hair: ball(.5, (0, .07, 1.56), mat(hair, .6), body, (1, .97, .92), 32)
+    f = Face(body, 0, -.43, 1.42, 1.05); root.scale = (k,) * 3
+    return root, body, f, [ball(.17, (q * .22, -.05, .1), mat("22304F", .5), root, (1, 1.4, .7)) for q in (-1, 1)]
+def walk(p, t, speed=1.):
+    """person の足ぶみ。speed=0で止まる"""
+    p[1].location.z = abs(math.sin(t * 11)) * .16 * speed; p[1].rotation_euler.y = .07 * math.sin(t * 11) * speed
+    for i, f in enumerate(p[3]): f.location.z = .1 + .16 * max(0, math.sin(t * 11 + i * math.pi)) * speed
+def own(col, rough=.5, **k):
+    """途中で色を変えるための、使い回さない素材"""
+    _m.pop((col, rough, k.get("metal", 0), k.get("emit", 0), k.get("coat", 0)), None); m = mat(col, rough, **k); _m.clear(); return m
+def tint(m, a, b, k):
+    b_ = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+    b_.default_value = mix(srgb(a), srgb(b), cl(k))
+def torus(R, r, loc, m, parent=None, rot=(math.pi / 2, 0, 0)):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc, rotation=rot, major_segments=36, minor_segments=12)
+    return fin(bpy.context.object, m, parent)
+def coin(r=.3, parent=None):
+    """架空のコイン（¥マークつき）。-y が正面"""
+    e = empty((0, 0, 0), parent); g = mat("FFBE1A", .3, .55, emit=.15)
+    cyl(r, r * .3, (0, 0, 0), g, e, rot=(math.pi / 2, 0, 0), bevel=r * .08); text("¥", r * 1.25, (0, -r * .17, 0), mat("B86E00", .5), e)
+    return e
+
 # ---------- 動き ----------
 cl = lambda x: max(0., min(1., x))
 def ease(t, a, d): x = cl((t - a) / d); return x * x * (3 - 2 * x)
