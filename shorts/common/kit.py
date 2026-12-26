@@ -1,9 +1,9 @@
 """3Dショート共通の部品：素材・形・顔・動き・書き出し。
 シーン側の使い方: python3 scene.py 作業フォルダ 開始 終了 刻み [幅] [--skip]
 毎フレームの位置を時刻から直接計算する（キーフレームは使わない）。12fpsのコマ撮り風。"""
-import bpy, json, math, os, random, sys
+import bpy, bmesh, json, math, os, random, sys
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 W, A, B, STEP = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 RX = int(sys.argv[5]) if len(sys.argv) > 5 else 648
@@ -12,6 +12,7 @@ S, D, END, FPS = T["start"], T["dur"], T["end"], T["fps"]
 random.seed(4)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
+ONLY = [round(float(v) * FPS) for v in sys.argv[-1].split(",")] if "--only" in sys.argv else []   # --only 秒,秒,… だけ描く
 HIDE = (0, 0, -60)
 _m = {}
 
@@ -35,16 +36,17 @@ def fin(o, m, parent=None, bevel=0):
         d = o.modifiers.new("b", "BEVEL"); d.width = bevel; d.segments = 4; d.limit_method = "ANGLE"
     o.data.shade_smooth(); o.parent = parent
     return o
+def _new(make, loc, rot=(0, 0, 0)):
+    """bpy.ops より速い作り方（物が増えても遅くならない）"""
+    bm = bmesh.new(); make(bm); me = bpy.data.meshes.new("m"); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new("m", me); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = rot
+    return o
 def box(size, loc, m, parent=None, bevel=.04):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object
-    o.scale = size; bpy.ops.object.transform_apply(location=False, rotation=False)
-    return fin(o, m, parent, bevel)
-def cyl(r, h, loc, m, parent=None, bevel=.02, rot=(0, 0, 0), v=40):
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=loc, rotation=rot, vertices=v)
-    return fin(bpy.context.object, m, parent, bevel)
+    return fin(_new(lambda b: bmesh.ops.create_cube(b, size=1, matrix=Matrix.Diagonal((*size, 1))), loc), m, parent, bevel)
+def cyl(r, h, loc, m, parent=None, bevel=.02, rot=(0, 0, 0), v=40, r2=None):
+    return fin(_new(lambda b: bmesh.ops.create_cone(b, cap_ends=True, segments=v, radius1=r, radius2=r if r2 is None else r2, depth=h), loc, rot), m, parent, bevel)
 def ball(r, loc, m, parent=None, scale=(1, 1, 1), seg=24):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=seg, ring_count=seg // 2)
-    o = bpy.context.object; o.scale = scale
+    o = _new(lambda b: bmesh.ops.create_uvsphere(b, u_segments=seg, v_segments=seg // 2, radius=r), loc); o.scale = scale
     return fin(o, m, parent)
 def empty(loc=(0, 0, 0), parent=None):
     o = bpy.data.objects.new("e", None); sc.collection.objects.link(o); o.location = loc; o.parent = parent
@@ -124,18 +126,19 @@ def look(tg, ps): cam.location = ps; cam.rotation_euler = (Vector(tg) - Vector(p
 
 def run(update, anchors):
     r = sc.render; r.engine = "CYCLES"; r.resolution_x = RX; r.resolution_y = RX * 16 // 9; r.use_persistent_data = True
-    c = sc.cycles; c.samples = 6; c.max_bounces = 2; c.diffuse_bounces = c.glossy_bounces = 1; c.use_light_tree = False
+    c = sc.cycles; c.samples = int(os.environ.get("SPP", 6)); c.max_bounces = 2; c.diffuse_bounces = c.glossy_bounces = 1; c.use_light_tree = False
     c.use_denoising = True; c.denoising_prefilter = "FAST"; c.denoising_quality = "BALANCED"; c.use_adaptive_sampling = False
-    c.sample_clamp_indirect = 4; c.seed = 1; c.caustics_reflective = c.caustics_refractive = False
+    c.sample_clamp_indirect = 1.5 if FPS == 24 else 4; c.seed = 1; c.caustics_reflective = c.caustics_refractive = False
     sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; r.image_settings.file_format = "PNG"
     # 字幕を物に重ねるための画面上の位置（1080×1920）を書き出す
     out = {k: [] for k in anchors}
-    for f in range(T["frames"]):
+    for f in [] if ONLY and os.path.exists(f"{W}/anchors.json") else range(T["frames"]):     # 下見のときは前回の値を使う
         update(f / FPS); bpy.context.view_layer.update()
         for k, p in anchors.items():
             v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
-    json.dump(out, open(f"{W}/anchors.json", "w"))
+    if out and not all(len(v) == 0 for v in out.values()): json.dump(out, open(f"{W}/anchors.json", "w"))
     for f in range(A, min(B, T["frames"]), STEP):
+        if "--only" in sys.argv and f not in ONLY: continue
         p = f"{W}/f/{f:04d}.png"
         if os.path.exists(p) and "--skip" in sys.argv: continue
         update(f / FPS); r.filepath = p; bpy.ops.render.render(write_still=True)
