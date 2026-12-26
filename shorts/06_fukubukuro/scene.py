@@ -131,21 +131,22 @@ def update(t):
     for i, o in enumerate(CU):
         x, y = CPOS[i]; a = CIN[i]; e = ease(t, a, 1.1); far = (x * 1.7, y - 9)
         if t > S6: a = S6 + D[6] * .42 + i * .07
-        if t < S5 - .1: q = mix(far, (x, y), e)
+        if t < S5 + .5: q = mix(far, (x, y), e)
         else: e2 = ease(t, S6 + .15 + i * .09, 1.1); q = mix(far, (x, y), e2) if t < HOMET else mix((x, y), (x * 2.3, y - 9), ease(t, HOMET - .1, .8))
-        if S5 - .1 <= t < S6: o.location = HIDE; continue
+        if S5 + .5 <= t < S6: o.location = HIDE; continue
         if t < S3 or t > HOMET + .8: o.location = HIDE; continue
         nx = 0
-        if S4 - .1 < t < S5 and i in (3, 4, 5, 9, 10): d = ease(t, S4 + .1, .7); tgt = {3: (1.35, -.1), 4: (2.3, .4), 5: (3.3, .4), 9: (1.9, -1.0), 10: (3.0, -1.0)}[i]; q = mix(q, tgt, d); nx = d
-        if S4 - .1 < t < S5 and i in (2, 7, 8, 11): q = mix(q, {2: (-2.2, .5), 7: (-3.0, .4), 8: (-2.3, -.9), 11: (4.4, -.8)}[i], ease(t, S4 - .1, .6))
+        if S4 - .1 < t < S5 + .5 and i in (3, 4, 5, 9, 10): d = ease(t, S4 + .1, .7); tgt = {3: (1.35, -.1), 4: (2.3, .4), 5: (3.3, .4), 9: (1.9, -1.0), 10: (3.0, -1.0)}[i]; q = mix(q, tgt, d); nx = d
+        if S4 - .1 < t < S5 + .5 and i in (2, 7, 8, 11): q = mix(q, {2: (-2.2, .5), 7: (-3.0, .4), 8: (-2.3, -.9), 11: (4.4, -.8)}[i], ease(t, S4 - .1, .6))
+        if t < S6: q = (q[0] + (5.5 if q[0] > 0 else -5.5) * ease(t, S5 - .15, .6), q[1])
         mv = 0 < e < 1 if t < S4 else 0
         o.location = (q[0], q[1], abs(math.sin(t * 13 + i)) * (.18 if mv or t > S6 else .05)); o.scale = (1.0,) * 3
         o.rotation_euler = (0, 0, .3 * math.sin(t * 1.5 + i * 2) + math.pi * .0)
     # 新しい宝が売れる
     for i, (o, q) in enumerate(zip(NEW, NEWP)):
         e = cl((t - SEL[i]) / .6); w = CPOS and [(2.3, .4), (3.3, .4), (3.0, -1.0), (1.9, -1.0), (1.35, -.1), (3.3, .4)][i]
-        if t > S5 + .3: e = 0
-        put(o, arc(q, (w[0] + .3, w[1] - .3, .75), e * e * (3 - 2 * e), 1.2), (1 + .06 * math.sin(t * 6 + i)) * (1.1 - .3 * e), (0, 0, .4 * math.sin(t * 3 + i)))
+        if t > S5 + .5: e = 0
+        put(o, arc(q, (w[0] + .3 + 5.5 * ease(t, S5 - .15, .6), w[1] - .3, .75), e * e * (3 - 2 * e), 1.2), (1 + .06 * math.sin(t * 6 + i)) * (1.1 - .3 * e) * (back(t, S5 + .5, .3) if t > S5 + .5 else 1) + .001, (0, 0, .4 * math.sin(t * 3 + i)))
     for i, o in enumerate(PAY):
         a = SEL[i % 6] + .25 + .12 * (i // 6); e = (t - a) / .65; w = [(2.3, .4), (3.3, .4), (3.0, -1.0), (1.9, -1.0), (1.35, -.1), (3.3, .4)][i % 6]
         put(o, arc((w[0], w[1], 1.3), (0, 1.9, 2.0), cl(e), 1.4) if 0 < e < 1 else HIDE, 1.15, (0, 0, t * 9))
