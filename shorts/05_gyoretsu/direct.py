@@ -26,7 +26,6 @@ def sound():
     for k in range(int(D[2] / .25)): s_tick(S[2] + .3 + k * .25, .2)
     s_pop(EV["buy"], 720, .4); s_ok(EV["buy"] + .25)
     for k in range(28): s_tick(S[3] + .4 + k * .066, .16)
-    s_thud(S[3] + 2.3, .5)
     for a in EV["pay"]: s_pop(a, 640, .1); s_ok(a + .8, .05)
     s_ng(S[5] + D[5] * .28); s_ng(S[5] + D[5] * .42, .2); s_thud(EV["lim"] + .15, .8); s_ok(EV["lim"] + .7)
     s_tada(S[6] + D[6] * .42); s_pop(S[6] + D[6] * .72, 560, .3); s_whoosh(EV["home"], .4, 1.0)
