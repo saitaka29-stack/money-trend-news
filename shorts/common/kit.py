@@ -72,19 +72,65 @@ def text(s, size, loc, m, parent=None, rot=(math.pi / 2, 0, 0)):
 
 class Face:
     """-y を向いた顔。k=大きさ"""
-    def __init__(s, parent, x, y, z, k=1, ink=EYE, cheeks=True):
+    def __init__(s, parent, x, y, z, k=1, ink=EYE, cheeks=True, my=0):
+        """my: 口だけさらに手前へ出す量"""
         s.k = k; s.eyes = []
         for q in (-1, 1):
             e = ball(.078 * k, (x + q * .21 * k, y, z), ink, parent); s.eyes.append(e)
             ball(.02 * k, (-.026 * k, -.072 * k, .036 * k), WHITE, e, seg=10)
             if cheeks: ball(.062 * k, (x + q * .37 * k, y + .01, z - .09 * k), PINK, parent, (1.2, .3, .7))
-        s.m = [line([(x + math.cos(math.pi * i / 12) * .075 * k, y - .03 * k, z - .1 * k - f * math.sin(math.pi * i / 12) * .05 * k) for i in range(13)], .018 * k, ink, parent) for f in (1, -1)]
-    def set(s, t, sad=False, ph=0):
-        b = .12 if (t + .5 + ph * .7) % 2.6 < .12 else 1
+        s.m = [line([(x + math.cos(math.pi * i / 12) * .075 * k, y - .03 * k - my, z - .1 * k - f * math.sin(math.pi * i / 12) * .05 * k) for i in range(13)], .018 * k, ink, parent) for f in (1, -1)]
+    def set(s, t, sad=False, ph=0, eye=1):
+        """eye: 目の開き具合（.1=寝ている、1.4=びっくり）"""
+        b = .12 if (t + .5 + ph * .7) % 2.6 < .12 else eye
         for e in s.eyes: e.scale = (1, .5, 1.2 * b)
         s.m[0].hide_render, s.m[1].hide_render = sad, not sad
 
+def dup(o, parent=None):
+    """形を共有した複製（子も含む）。たくさん並べるとき用"""
+    c = o.copy(); sc.collection.objects.link(c); c.parent = parent
+    for ch in o.children: dup(ch, c)
+    return c
+
+class Person:
+    """丸い体の人。style: short / mage(ちょんまげ) / towel(ほっかむり) / bun(おだんご) / none"""
+    def __init__(s, cloth, hair="3A2A22", style="short", skin="FFCF9E", sash=None, k=1):
+        s.r = empty(); s.r.scale = (k,) * 3; s.b = empty(parent=s.r); b = s.b; H = mat(hair, .6); SK = mat(skin, .5)
+        ball(.5, (0, 0, .62), mat(cloth, .5), b, (1, .85, 1.15), 28); ball(.47, (0, 0, 1.45), SK, b, seg=28)
+        prism([(-.16, .3), (.16, .3), (0, -.02)], .05, (0, -.36, .72), WHITE, b, .01).rotation_euler = (-.25, 0, 0)
+        if sash: cyl(.5, .16, (0, 0, .5), mat(sash, .5), b, .04).scale = (1.0, .87, 1)
+        if style in ("short", "bun"): ball(.5, (0, .07, 1.56), H, b, (1, .97, .92), 28)
+        if style == "bun": ball(.2, (0, .08, 2.08), H, b); cyl(.03, .6, (0, .08, 2.1), mat("FF5A5F", .4), b, .01, (0, 1.3, 0), 10)
+        if style == "mage":
+            ball(.49, (0, .13, 1.44), H, b, (1.03, .92, .96), 28); ball(.09, (0, .22, 1.93), H, b); line([(0, .24, 1.96), (0, .05, 2.02), (0, -.2, 1.95)], .06, H, b)
+        if style == "towel":
+            ball(.5, (0, .06, 1.5), mat("F4F7FF", .6), b, (1.03, .97, 1.0), 28); ball(.09, (0, -.42, 1.04), mat("F4F7FF", .6), b)
+            for x in (-.2, .1, .33): ball(.05, (x, -.25 - .03 * (x == .1), 1.9 - abs(x) * .25), mat("3A86FF", .5), b, (1, .5, 1))
+        s.f = Face(b, 0, -.43 - (.03 if style == "towel" else 0), 1.42, 1.05)
+        s.hand = [ball(.13, (q * .52, -.1, .7), SK, b) for q in (-1, 1)]
+        s.feet = [ball(.17, (q * .22, -.05, .1), mat("22304F", .5), s.r, (1, 1.4, .7)) for q in (-1, 1)]
+    def put(s, t, loc, yaw=0, walk=0, up=0, arms=0, lean=0):
+        """walk: 0〜1 歩き具合 / up: 跳ねる高さ / arms: 0=下ろす 1=バンザイ / lean: 前傾"""
+        s.r.location = loc; s.r.rotation_euler = (0, 0, yaw)
+        s.b.location = (0, 0, abs(math.sin(t * 11)) * .16 * walk + up); s.b.rotation_euler = (lean, .07 * math.sin(t * 11) * walk, 0)
+        for i, f in enumerate(s.feet): f.location.z = .1 + .16 * max(0, math.sin(t * 11 + i * math.pi)) * walk + up * .8
+        for q, h in zip((-1, 1), s.hand): h.location = mix((q * .52, -.1, .7), (q * .66, -.28, 1.3), arms)
+
+def koban(parent=None):
+    """小判風の金貨（文字や刻印は入れない）"""
+    e = empty(parent=parent); g = mat("FFBE1A", .22, .75, .12)
+    cyl(.3, .07, (0, 0, 0), g, e, .02, (math.pi / 2, 0, 0)).scale = (.72, 1, 1); cyl(.23, .09, (0, 0, 0), mat("FFD75A", .3, .6, .15), e, .01, (math.pi / 2, 0, 0)).scale = (.72, 1, 1)
+    return e
+def rays(n, r, m, loc, parent=None):
+    """後光（くるくる回す）"""
+    e = empty(loc, parent)
+    for i in range(n):
+        a = 2 * math.pi * i / n; w = math.pi / n * .5
+        prism([(0, 0), (r * math.cos(a - w), r * math.sin(a - w)), (r * math.cos(a + w), r * math.sin(a + w))], .02, (0, 0, 0), m, e, 0)
+    return e
+
 # ---------- 動き ----------
+def q(i, f=0): return S[i] + D[i] * f      # i番目の文の、割合fの時刻
 cl = lambda x: max(0., min(1., x))
 def ease(t, a, d): x = cl((t - a) / d); return x * x * (3 - 2 * x)
 def back(t, a, d): x = cl((t - a) / d); return 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2
