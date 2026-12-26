@@ -82,7 +82,7 @@ def update(t):
     yr = ease(t, PAGE0, PEND - PAGE0); shr = ease(t, SMALL, .6)
     sz = 1.4 if t < S[4] - .2 else .95 + .5 * yr if t < S[5] else 1.6
     sz = sz * (1 - shr) + .45 * shr
-    gone = S[1] - .05 < t < S[2] - .25 or S[3] - .1 < t < S[4] - .15
+    gone = S[1] - .05 < t < S[2] - .1 or S[3] - .1 < t < S[4] - .15
     behind = S[5] - .05 < t < BIG
     br = 1 + .025 * math.sin(t * 3.2); MON.location = HIDE if gone else (0, 1.9 - 1.2 * shr, 0)
     MON.scale = (sz / br, sz, sz * br); MON.rotation_euler = (0, .035 * math.sin(t * 2.1), 0)
@@ -142,8 +142,8 @@ def update(t):
             if e >= 1: s = 0
         put(o, (x, y, z), s); o.rotation_euler = (0, 0, .25 * math.sin(t * 5 + i))
     # 借金の山：1枚分のかけらしか減らない
-    on = S[3] - .1 < t < S[4] - .1; e1 = S[1] < t < frac(1, .68)
-    put(DEBT, (.55 if on else 0, .2 if on else 1.2, .04 * math.sin(t * 40) * (FALL < t < FALL + .8)), 1.0 if on else 1.25 * back(t, frac(1, .17), .3) if e1 and t > frac(1, .17) else 0)
+    on = S[3] - .1 < t < S[4] - .1
+    put(DEBT, (.55 if on else 0, .2 if on else 1.2, .04 * math.sin(t * 40) * (FALL < t < FALL + .8)), 1.0 if on else 1.25 * back(t, S[1] - .05, .3) if S[1] - .05 < t < frac(1, .68) else 0)
     for i, o in enumerate(CHIP):
         k = (t - FALL - .35 - i * .1) / .7; put(o, (.55 + (i - 2) * .3 + (i - 2) * .5 * k, -.3 - .8 * k, max(.07, 2.05 + 1.2 * k - 3.6 * k * k)) if k > 0 and on else None); o.rotation_euler = (k * 5, k * 4, 0)
     # カレンダー

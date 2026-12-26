@@ -1,5 +1,5 @@
 # ジムの幽霊会員：字幕・ラベル・効果音（common/overlay.py から読み込まれる）
-C = 1500
+C = 1640
 CAP = [(0, .34, .72, C, ["実は、ここに…"]), (0, .72, 1.1, C, ["[幽霊がいます]"]),
     (1, 0, .3, C, ["その正体は…"]), (1, .3, .73, C, ["[お金を払っている]のに"]), (1, .73, 1.09, C, ["[来ない会員]"]),
     (2, 0, .34, C, ["ある大手ジムでは"]), (2, .34, .79, C, ["ひと月に[一度も来ない]", "人が…"]), (2, .79, 1.07, C, ["[2割]いました"]),
@@ -11,7 +11,7 @@ BGM = "music_dark"
 MUSIC = ([(62, 65, 69, 74), (58, 62, 65, 70), (55, 58, 62, 67), (57, 61, 64, 69)], [0, None, 3, None, 2, 1, None, 2], -2)
 def draw(im, t):
     if t < EV["app"] - .02:
-        j = 6 * math.sin(t * 40) * (t % 1.2 < .2); text(im, (540 + j, 200), "深夜のジム", 125); text(im, (540 - j, 355), "[誰かいる…？]", 140, 1 + .02 * math.sin(t * 6))
+        j = 6 * math.sin(t * 40) * (t % 1.2 < .2); text(im, (540 + j, 290), "深夜のジム", 125); text(im, (540 - j, 445), "[誰かいる…？]", 140, 1 + .02 * math.sin(t * 6))
     a = S[1] + D[1] * .3
     if a < t < S[2] - .15: tag(im, (540, 250), "会費は毎月払っている", 58, pop(t, a), "#D98A00")
     if EV["come"] + .1 < t < S[2] - .15: x, y = anchor("sofa", t); tag(im, (x, y - 60), "本人は家", 56, pop(t, EV["come"] + .1), RE)
@@ -23,7 +23,7 @@ def draw(im, t):
     if a < t < S[4] - .15: tag(im, (540, 330), "会費は同じ！", 74, pop(t, a), "#D98A00")
     if EV["notice"] < t < EV["leave"]: x, y = anchor("ghost", t); text(im, (x, y - 110), "[!]", 220, pop(t, EV["notice"]))
     if EV["leave"] + .1 < t < EV["on"]: tag(im, (540, 330), "退会", 96, pop(t, EV["leave"] + .1), RE)
-    if EV["stp"] < t < EV["off"] - .1: tag(im, (540, 330), "通うほど楽しい！", 70, pop(t, EV["stp"]), GR)
+    if EV["stp"] < t < EV["off"] - .1: tag(im, (540, 440), "通うほど楽しい！", 70, pop(t, EV["stp"]), GR)
 def sound():
     for k in range(int((EV["app"] - .1) / .3)): s_tick(.1 + k * .3, .22); s_thud(.1 + k * .3, .07)
     s_buzz(EV["app"] - .55, .55, .16); s_sting(EV["app"], .18); s_thud(EV["app"], .9); s_ooh(EV["app"] + .1, 560, .8, .1); s_pop(EV["cute"], 700, .35)

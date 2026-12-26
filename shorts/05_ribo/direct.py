@@ -27,8 +27,8 @@ def draw(im, t):
 def sound():
     for f in EV["feed"]:
         if f + .5 < S[1]: s_whoosh(f, .25, .4); s_bite(f + .5, .7)
-    s_thud(S[0] + D[0] * .6, .6); s_ooh(S[0] + D[0] * .6, 150, 1.2, .16)
-    s_thud(S[1] + D[1] * .17, .6)
+    s_thud(S[0] + D[0] * .55, .35)
+    s_thud(S[1], .6)
     for i in range(20): s_coin(S[1] + D[1] * .7 + i * .035, .035)
     s_whoosh(S[2] - .1, .4)
     for i in range(15): s_bite(EV["eat"] + .4 + i * .13, .45)
