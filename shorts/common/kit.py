@@ -1,9 +1,9 @@
 """3Dショート共通の部品：素材・形・顔・動き・書き出し。
 シーン側の使い方: python3 scene.py 作業フォルダ 開始 終了 刻み [幅] [--skip]
 毎フレームの位置を時刻から直接計算する（キーフレームは使わない）。12fpsのコマ撮り風。"""
-import bpy, json, math, os, random, sys
+import bpy, bmesh, json, math, os, random, sys
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 W, A, B, STEP = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 RX = int(sys.argv[5]) if len(sys.argv) > 5 else 648
@@ -35,16 +35,16 @@ def fin(o, m, parent=None, bevel=0):
         d = o.modifiers.new("b", "BEVEL"); d.width = bevel; d.segments = 4; d.limit_method = "ANGLE"
     o.data.shade_smooth(); o.parent = parent
     return o
+def bm(fn, loc, rot=(0, 0, 0)):
+    """bmeshで直接つくる（bpy.opsより大幅に速い）"""
+    b = bmesh.new(); fn(b); me = bpy.data.meshes.new("g"); b.to_mesh(me); b.free()
+    o = bpy.data.objects.new("g", me); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; return o
 def box(size, loc, m, parent=None, bevel=.04):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object
-    o.scale = size; bpy.ops.object.transform_apply(location=False, rotation=False)
-    return fin(o, m, parent, bevel)
+    return fin(bm(lambda b: bmesh.ops.create_cube(b, size=1, matrix=Matrix.Diagonal((*size, 1))), loc), m, parent, bevel)
 def cyl(r, h, loc, m, parent=None, bevel=.02, rot=(0, 0, 0), v=40):
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=loc, rotation=rot, vertices=v)
-    return fin(bpy.context.object, m, parent, bevel)
+    return fin(bm(lambda b: bmesh.ops.create_cone(b, cap_ends=True, segments=v, radius1=r, radius2=r, depth=h), loc, rot), m, parent, bevel)
 def ball(r, loc, m, parent=None, scale=(1, 1, 1), seg=24):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=seg, ring_count=seg // 2)
-    o = bpy.context.object; o.scale = scale
+    o = bm(lambda b: bmesh.ops.create_uvsphere(b, u_segments=seg, v_segments=seg // 2, radius=r), loc); o.scale = scale
     return fin(o, m, parent)
 def empty(loc=(0, 0, 0), parent=None):
     o = bpy.data.objects.new("e", None); sc.collection.objects.link(o); o.location = loc; o.parent = parent
@@ -84,6 +84,30 @@ class Face:
         for e in s.eyes: e.scale = (1, .5, 1.2 * b)
         s.m[0].hide_render, s.m[1].hide_render = sad, not sad
 
+class Person:
+    """まるい人。足元が原点で -y 向き、背は約2。col=服 hair=髪 long=長い髪"""
+    def __init__(s, col, hair="5B3A29", skin="FFCF9E", long=False, parent=None, skirt=None):
+        s.o = empty(parent=parent); s.b = empty(parent=s.o); h = mat(hair, .6)
+        ball(.5, (0, 0, .62), mat(col, .5), s.b, (1, .85, 1.15)); ball(.47, (0, 0, 1.45), mat(skin, .5), s.b)
+        ball(.5, (0, .07, 1.56), h, s.b, (1, .97, .92))
+        if long: ball(.46, (0, .2, 1.2), h, s.b, (1.08, .6, 1.15))
+        if skirt: cyl(.5, .3, (0, 0, .33), mat(skirt, .6), s.b, .08)
+        s.f = Face(s.b, 0, -.43, 1.42, 1.05); s.ph = random.random() * 3
+        s.feet = [ball(.17, (q * .22, -.05, .1), mat("22304F", .5), s.o, (1, 1.4, .7)) for q in (-1, 1)]
+    def set(s, t, loc, rot=0, walk=0, sad=False, k=1, lean=0):
+        """walk=0..1で足踏み"""
+        s.o.location = loc; s.o.rotation_euler = (0, 0, rot); s.o.scale = (k,) * 3; u = t * 13 + s.ph * 5
+        s.b.location.z = abs(math.sin(u)) * .16 * walk; s.b.rotation_euler = (lean, .07 * math.sin(u) * walk, 0)
+        for i, f in enumerate(s.feet): f.location.z = .1 + .18 * max(0, math.sin(u + i * math.pi)) * walk
+        s.f.set(t, sad, s.ph)
+def cloud(loc, k=1, parent=None, m=None):
+    o = empty(loc, parent); o.scale = (k,) * 3
+    for x, z, r in ((0, .15, .75), (-.8, 0, .5), (.8, 0, .55), (.35, .4, .5), (-1.3, -.1, .3), (1.35, -.1, .3)): ball(r, (x, 0, z), m or mat("FFFFFF", .9, emit=.25), o, (1, .7, .85), 20)
+    return o
+def show(root, on):
+    """まとまりごと表示・非表示"""
+    for o in root.children_recursive: o.hide_render = not on
+
 # ---------- 動き ----------
 cl = lambda x: max(0., min(1., x))
 def ease(t, a, d): x = cl((t - a) / d); return x * x * (3 - 2 * x)
@@ -122,6 +146,20 @@ cd = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", cd); sc.collecti
 cd.sensor_fit = "HORIZONTAL"; cd.lens = 50; cd.sensor_width = 24     # 見える幅 = 距離 × 0.48
 def look(tg, ps): cam.location = ps; cam.rotation_euler = (Vector(tg) - Vector(ps)).to_track_quat("-Z", "Y").to_euler()
 
+def sun(rot=(.75, .15, .5), power=3.2, col=(1, .95, .86)):
+    l = bpy.data.lights.new("s", "SUN"); l.energy = power; l.angle = .12; l.color = col
+    o = bpy.data.objects.new("s", l); sc.collection.objects.link(o); o.rotation_euler = rot
+def sky():
+    """空をグラデーションにする（光の強さはそのまま）。戻り値 f(上の色, 下の色) を毎フレーム呼べる"""
+    n, k = wd.node_tree.nodes, wd.node_tree.links
+    tc, sp, g, m, lp = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeMix"), n.new("ShaderNodeMix"), n.new("ShaderNodeLightPath")
+    for q in (g, m): q.data_type = "RGBA"
+    ci = lambda q: [i for i in q.inputs if i.type == "RGBA"]; co = lambda q: next(i for i in q.outputs if i.type == "RGBA")
+    k.new(tc.outputs["Window"], sp.inputs[0]); k.new(sp.outputs[1], g.inputs[0]); k.new(lp.outputs["Is Camera Ray"], m.inputs[0])
+    ci(m)[0].default_value = (.45, .5, .58, 1); k.new(co(g), ci(m)[1]); k.new(co(m), bg.inputs[0]); bg.inputs[1].default_value = 1
+    def f(top, bottom): ci(g)[1].default_value = top; ci(g)[0].default_value = bottom
+    return f
+
 def run(update, anchors):
     r = sc.render; r.engine = "CYCLES"; r.resolution_x = RX; r.resolution_y = RX * 16 // 9; r.use_persistent_data = True
     c = sc.cycles; c.samples = 6; c.max_bounces = 2; c.diffuse_bounces = c.glossy_bounces = 1; c.use_light_tree = False
@@ -133,7 +171,7 @@ def run(update, anchors):
     for f in range(T["frames"]):
         update(f / FPS); bpy.context.view_layer.update()
         for k, p in anchors.items():
-            v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
+            v = world_to_camera_view(sc, cam, Vector(p(f / FPS) if callable(p) else p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
     json.dump(out, open(f"{W}/anchors.json", "w"))
     for f in range(A, min(B, T["frames"]), STEP):
         p = f"{W}/f/{f:04d}.png"
