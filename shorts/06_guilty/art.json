@@ -1,0 +1,115 @@
+{
+ "style": "Clean Japanese manga illustration, bold black ink outlines, screentone shading, black and white with only one accent color purple",
+ "refs": {
+  "villain": [
+   16,
+   "Mascot character: a dark purple soda plastic bottle with a cap, mischievous villain eyes and fanged grin on the bottle, wearing a flowing black cape with high collar, thin black arms and legs, hands on hips. Blank label."
+  ],
+  "goody": [
+   17,
+   "Mascot character: a slim clear water bottle with neat round glasses, serious honor student face on the bottle, thin arms holding a book, small tie, thin legs. Blank label."
+  ],
+  "worker": [
+   18,
+   "A tired Japanese office worker man in his thirties, loosened purple necktie, white shirt, messy hair, dark circles under eyes, slouching with briefcase."
+  ]
+ },
+ "art": {
+  "kick": [
+   768,
+   1024,
+   51,
+   [
+    "villain"
+   ],
+   "The villain purple soda bottle character in a black cape kicking open double doors, dramatic backlight, flying dust, menacing grin, low angle, speed lines."
+  ],
+  "shelf": [
+   768,
+   896,
+   52,
+   [
+    "goody"
+   ],
+   "A store refrigerator shelf filled with many identical honor student water bottle characters with round glasses standing in neat rows, all serious faces, tidy and boring."
+  ],
+  "salad": [
+   768,
+   640,
+   53,
+   [
+    "goody"
+   ],
+   "Three honor student water bottle characters with glasses sitting at school desks in a row reading books with perfect posture, classroom."
+  ],
+  "enter": [
+   768,
+   896,
+   54,
+   [
+    "villain"
+   ],
+   "The villain purple soda bottle character in a black cape standing at the front of a classroom beside a blank blackboard as a transfer student, arms spread, evil grin, dark purple aura."
+  ],
+  "gasp": [
+   768,
+   640,
+   55,
+   [
+    "goody"
+   ],
+   "Three honor student water bottle characters with glasses all shocked, mouths open, sweat drops, glasses cracked, impact lines."
+  ],
+  "tired": [
+   768,
+   768,
+   56,
+   [
+    "worker"
+   ],
+   "The exhausted office worker slumped over his desk late at night, piles of paper, computer light, soul leaving his mouth."
+  ],
+  "whisper": [
+   768,
+   896,
+   57,
+   [
+    "villain",
+    "worker"
+   ],
+   "The villain purple soda bottle character leaning over the shoulder of the tired office worker at his desk, whispering in his ear temptingly with a sly grin, night office, purple glow."
+  ],
+  "secret": [
+   768,
+   1024,
+   158,
+   [
+    "villain"
+   ],
+   "Close-up portrait of the villain purple soda bottle character, its white-gloved hand raised with index finger touching its grinning mouth in a shush gesture, half shadow, swirling dark purple background."
+  ],
+  "drink": [
+   768,
+   768,
+   159,
+   [],
+   "A Japanese office worker man without glasses, messy black hair, white shirt, loosened purple necktie, drinking from a plain dark purple plastic bottle, eyes wide open in delight, bubbles bursting everywhere, explosive radiating lines."
+  ],
+  "tell": [
+   768,
+   768,
+   60,
+   [
+    "worker"
+   ],
+   "The office worker excitedly talking to two surprised coworkers in an office, big gestures, a dark purple soda bottle in his hand, lively."
+  ],
+  "flip": [
+   768,
+   1024,
+   161,
+   [],
+   "Wide shot. In the background a long line of clear water bottle characters with thin legs and small purple neckties walking away toward the left. In the right foreground a dark purple soda bottle character with a black cape, thin arms and legs, grinning, walks alone toward the right, wide empty white space around, spotlight."
+  ]
+ }
+}

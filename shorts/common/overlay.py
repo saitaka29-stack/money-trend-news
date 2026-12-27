@@ -1,4 +1,4 @@
-"""3D画像に字幕を載せ、音を混ぜてMP4にする。動画ごとの内容は各フォルダの direct.py に書く。
+"""3D画像（または direct.py の base(t) が返す漫画の画面）に字幕を載せ、音を混ぜてMP4にする。動画ごとの内容は各フォルダの direct.py に書く。
 使い方: python3 overlay.py 動画フォルダ 作業フォルダ 出力.mp4   /   確認用の静止画: 最後に --still 秒,秒,..."""
 import json, math, subprocess, sys, wave
 import numpy as np
@@ -6,11 +6,13 @@ from PIL import Image, ImageDraw, ImageFont
 V, W, OUT = sys.argv[1:4]
 sys.path.insert(0, V)
 T = json.load(open(f"{W}/timeline.json")); S, D, END = T["start"], T["dur"], T["end"]
-EV, ANC = json.load(open(f"{W}/events.json")), json.load(open(f"{W}/anchors.json"))
+import os
+EV, ANC = (json.load(open(f"{W}/{f}.json")) if os.path.exists(f"{W}/{f}.json") else {} for f in ("events", "anchors"))
 FPS, X, Y = 24, 1080, 1920
 WH, YE, RE, GR, DK = "#FFFFFF", "#FFE03A", "#FF4D4D", "#1FBF5B", "#1A1420"
+FT = W if os.path.exists(f"{W}/MPLUSRounded1c-Black.ttf") else f"{W}/.."
 _f = {}
-def font(n): return _f.setdefault(n, ImageFont.truetype(f"{W}/MPLUSRounded1c-Black.ttf", n))
+def font(n): return _f.setdefault(n, ImageFont.truetype(f"{FT}/MPLUSRounded1c-Black.ttf", n))
 def pop(t, a, d=.22):
     x = (t - a) / d
     return 0 if x < 0 else 1 if x >= 1 else 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2
@@ -70,16 +72,18 @@ def music(chords, pat, root):
         for k in (2, 6): add(b_, t0 + k * e, noise(.1, .025, 3), .1, True)
     return b_
 
+at = lambda i, f=0.: S[i] + D[i] * f     # i文目の、割合 f の時刻
 G = {k: v for k, v in globals().items() if not k.startswith("__")}
 src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec"), G)     # CAP, draw, sound, MUSIC
 
 def frame(n):
-    t = n / FPS; im = Image.open(f"{W}/f/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
+    t = n / FPS; im = G["base"](t) if "base" in G else Image.open(f"{W}/f/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
     G["draw"](im, t)
-    for i, a, b, y, lines in G["CAP"]:
+    for i, a, b, y, lines, *z in G["CAP"]:      # 最後に大きさを足せる（標準84）
+        z = z[0] if z else 84
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
         if s <= t < e:
-            for j, l in enumerate(lines): text(im, (540, y + (j - (len(lines) - 1) / 2) * 104), l, 84, .8 + .2 * pop(t, s, .15))
+            for j, l in enumerate(lines): text(im, (540, y + (j - (len(lines) - 1) / 2) * z * 1.24), l, z, .8 + .2 * pop(t, s, .15))
     return im
 
 if "--still" in sys.argv:

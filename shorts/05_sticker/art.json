@@ -1,0 +1,98 @@
+{
+ "style": "Clean Japanese manga illustration, bold black ink outlines, screentone shading, black and white with only one accent color pink",
+ "refs": {
+  "ol": [
+   14,
+   "A Japanese woman in her early thirties, shoulder-length black hair, office suit jacket and skirt, sparkling star eyes, very excited, hands on cheeks."
+  ],
+  "girl": [
+   15,
+   "A cute Japanese elementary school girl of seven, black twin tails with pink hair ties, pink sweater, pleated skirt, holding a plain blank notebook, happy smile."
+  ]
+ },
+ "art": {
+  "dive": [
+   768,
+   896,
+   41,
+   [
+    "ol"
+   ],
+   "The excited office woman bursting into a stationery shop, leaping toward a display wall of colorful puffy stickers with both hands reaching out, sparkling eyes, speed lines."
+  ],
+  "stare": [
+   768,
+   640,
+   42,
+   [
+    "girl"
+   ],
+   "The little girl in a stationery shop turning around with a blank surprised face, dot eyes, small sweat drop, sticker shelf behind her."
+  ],
+  "seal": [
+   768,
+   1024,
+   43,
+   [],
+   "Close-up of glossy puffy three-dimensional resin stickers: hearts, stars, strawberries, ribbons, candies, shiny highlights, sparkles all around, arranged on a transparent sheet, pink accents."
+  ],
+  "kids": [
+   768,
+   896,
+   44,
+   [
+    "girl"
+   ],
+   "The little girl and two other small children sitting around a low table happily sticking heart and star stickers into notebooks, bright playroom."
+  ],
+  "touch": [
+   768,
+   640,
+   145,
+   [],
+   "Close-up side view of a Japanese office woman with shoulder-length black hair and grey suit holding one shiny pink puffy heart sticker in her fingertips in front of her face, teary eyes full of emotion, gentle smile, light glowing from the heart, white background."
+  ],
+  "class": [
+   768,
+   896,
+   146,
+   [
+    "girl"
+   ],
+   "Nostalgic Japanese elementary school classroom at break time, plain empty walls, two schoolgirls facing each other across a desk with open sticker albums, trading heart stickers and laughing, warm sunlight from the window, soft screentone."
+  ],
+  "buy": [
+   768,
+   896,
+   47,
+   [
+    "ol"
+   ],
+   "The office woman at a shop counter proudly holding up a wallet in one hand and a big armful of sticker sheets in the other, triumphant grin, sparkles."
+  ],
+  "bag": [
+   768,
+   640,
+   148,
+   [],
+   "A happy Japanese office woman with shoulder-length black hair and grey suit walking under an evening sky hugging a plain pink paper shopping bag, eyes closed blissful smile, small flowers floating, simple background without buildings."
+  ],
+  "hand": [
+   768,
+   768,
+   49,
+   [],
+   "Close-up of an adult woman's hand in a suit sleeve reaching toward a shiny puffy heart sticker sheet on a shop rack, radiating focus lines."
+  ],
+  "both": [
+   768,
+   1024,
+   50,
+   [
+    "ol",
+    "girl"
+   ],
+   "The office woman and the little girl sitting side by side on a bench smiling at each other, sharing one open sticker album on their laps, hearts and stars floating above, soft light."
+  ]
+ }
+}

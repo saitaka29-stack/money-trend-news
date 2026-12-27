@@ -1,0 +1,124 @@
+{
+ "style": "Clean Japanese manga illustration, bold black ink outlines, screentone shading, black and white with only one accent color red",
+ "refs": {
+  "hero": [
+   11,
+   "A young Japanese man, messy black hair, red hoodie, black pants, sneakers, standing, surprised face, mouth open, pointing forward."
+  ],
+  "gacha": [
+   12,
+   "Mascot character: a boxy red capsule toy vending machine with an empty transparent glass dome top half, a round red turning knob in the center and a small chute at the bottom, two large smug half-closed cartoon eyes and a small confident smirk drawn on the red front, thin black cartoon arms crossed, thin legs."
+  ],
+  "boss": [
+   13,
+   "A middle-aged Japanese toy shop manager, round glasses, small mustache, red apron over white shirt, holding a clipboard and pencil, sweating nervously."
+  ]
+ },
+ "art": {
+  "run": [
+   768,
+   768,
+   21,
+   [
+    "hero"
+   ],
+   "The young man in red hoodie sprinting desperately toward the viewer with arm stretched out, shouting, sweat drops, dynamic low angle, speed lines radiating background."
+  ],
+  "smug": [
+   768,
+   896,
+   222,
+   [
+    "gacha"
+   ],
+   "Close view of the smug red capsule toy machine character with a clear round glass dome, looking down at the viewer, dramatic low angle, radiating focus lines background. The body is always solid red."
+  ],
+  "order": [
+   768,
+   768,
+   23,
+   [
+    "boss"
+   ],
+   "The shop manager sitting at an office desk at night, writing on an order form with a pencil, heavy sweat, thinking hard, desk lamp, shelves of capsule toys behind him."
+  ],
+  "eyes": [
+   768,
+   448,
+   24,
+   [
+    "boss"
+   ],
+   "Extreme close-up of the shop manager's nervous eyes behind round glasses, sweat drops running down, dark dramatic screentone."
+  ],
+  "factory": [
+   768,
+   896,
+   125,
+   [],
+   "Inside a small toy factory, a long conveyor belt carrying spherical plastic gashapon ball capsules, each a perfect round sphere with red bottom half and clear transparent top half containing a tiny toy, in a neat row toward the viewer, cheerful factory worker in cap checking them."
+  ],
+  "dark": [
+   768,
+   640,
+   26,
+   [],
+   "A factory worker in a cap turning off the light switch at the factory door, waving goodbye, the factory behind is dark and conveyor belt is empty."
+  ],
+  "queue": [
+   768,
+   768,
+   227,
+   [
+    "gacha"
+   ],
+   "The empty red capsule toy machine character stands in the center of a shopping mall, surrounded by an excited crowd of people in black and white raising hands. The body is always solid red."
+  ],
+  "shock": [
+   768,
+   768,
+   28,
+   [
+    "hero"
+   ],
+   "The young man in red hoodie fallen on his knees in despair, hands on his head, mouth wide open, shocked white eyes, dark vertical gloom lines background."
+  ],
+  "pile": [
+   768,
+   768,
+   29,
+   [
+    "boss"
+   ],
+   "The shop manager buried up to his chest under a huge mountain of unsold round toy capsules in a storage room, crying comically."
+  ],
+  "relief": [
+   768,
+   768,
+   30,
+   [
+    "boss"
+   ],
+   "The shop manager with a big relieved smile, giving a thumbs up in a tidy storage room with clean empty shelves, sparkles."
+  ],
+  "wink": [
+   768,
+   1024,
+   231,
+   [
+    "gacha"
+   ],
+   "The red capsule toy machine character with a clear round glass dome winking one eye and pointing one finger up, sparkles and radiating focus lines background. The body is always solid red."
+  ],
+  "duo": [
+   768,
+   1024,
+   232,
+   [
+    "boss",
+    "gacha"
+   ],
+   "The shop manager in red apron and the red capsule toy machine character with a round glass dome standing side by side like proud heroes, confident smiles, radiating light background. The body is always solid red."
+  ]
+ }
+}
