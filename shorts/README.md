@@ -10,6 +10,7 @@
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
 | 04 | 目印チャームはなぜヒット1位（**漫画**・最新ニュース） | 便利×好きで複数買い |
+| 05 | Amazonとスーパー8社の提携終了（**漫画**・恋愛漫画風の別れ話） | プラットフォーム依存 |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -37,7 +38,7 @@
 - フォントは上のほかに、Google Fonts の `ofl/delagothicone/DelaGothicOne-Regular.ttf` と `ofl/reggaeone/ReggaeOne-Regular.ttf` を W に置く
 - 声の切り分けまでは3Dと同じ。続けて `python3 common/timeline.py W 1.0 24`、`echo '{}'` で `W/events.json` と `W/anchors.json` を作る
 - 下見：`node common/render_manga.js NN W --still 0,3,6`　本番：`node common/render_manga.js NN W`　仕上げ：`python3 common/overlay.py NN W 出力.mp4`（`direct.py` は効果音とBGMだけ）
-- Geminiの画像生成は無料枠では使えなかった（2026年12月）。音声は `gemini-3.8-flash-lite-tts` でも台本どおり読めた
+- Geminiの画像生成は無料枠では使えなかった（2026年12月）。音声は `gemini-3.8-flash-lite-tts` と `gemini-2.5-flash-preview-tts` でも台本どおり読めた（1日の上限に当たったら順に試す）
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す

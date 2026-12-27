@@ -91,3 +91,28 @@ function hero(o={}){const {eye="n",mouth="n",L=[-150,330],R=[150,330],t=0,sweat=
 const umb=(f=G2,tone=1)=>tube("M0 40L0 -120C0 -190 86 -190 86 -126",20,WH,8)+p("M-22 40L22 40L58 150L34 470L0 520L-34 470L-58 150Z",f)+(tone?`<path d="M0 40L22 40L58 150L34 470L0 520Z" fill="url(#t2)"/>`:"")+p("M-12 50L-14 460M14 50L16 460","none",6)+re(-54,170,108,30,f,8,10);
 const caption=(lines,y,k,z=70)=>{const n=Math.max(...lines.map(l=>[...l.replace(/[\[\]]/g,"")].length)),w=Math.min(1000,n*z+84),h=lines.length*z*1.36+44;
  return g(re(-w/2+13,-h/2+13,w,h,INK,0)+re(-w/2,-h/2,w,h,WH,10)+lines.map((l,i)=>tx(l,0,(i-(lines.length-1)/2)*z*1.36,z)).join(""),540,y,k)};
+// 顔：eye= n/happy/sad/shock/love/smug/x  mouth= smile/open/sad/shock/flat   目の間隔 d
+const face=({eye="n",mouth="smile",t=0,d=44,tear=0}={})=>{let s="";const bl=(t%2.5)<.1&&eye=="n";
+ for(const e of [-1,1]){const x=e*d;
+  if(bl)s+=p(`M${x-15} 0L${x+15} 0`,"none",9);
+  else if(eye=="happy")s+=p(`M${x-18} 7Q${x} -20 ${x+18} 7`,"none",10);
+  else if(eye=="shock")s+=ci(x,0,24,WH,8)+ci(x,0,5,INK,0);
+  else if(eye=="love")s+=g(heart(22,RED,6),x,0);
+  else if(eye=="x")s+=p(`M${x-14} -12L${x+14} 12M${x+14} -12L${x-14} 12`,"none",9);
+  else s+=ci(x,0,16,INK,0,21)+ci(x-5,-8,6,WH,0)+(eye=="sad"?p(`M${x+e*20} -26L${x-e*14} -40`,"none",9):"")+(eye=="smug"?p(`M${x+e*20} -38L${x-e*18} -24`,"none",10):"");
+  if(tear)s+=p(`M${x+e*8} 22C${x+e*24} 40 ${x+e*22} 58 ${x+e*8} 58C${x-e*4} 58 ${x-e*2} 40 ${x+e*8} 22Z`,"#9fd8ff",5)}
+ const M={smile:p("M-17 24Q0 42 17 24","none",8),open:p("M-24 22Q0 16 24 22Q18 60 0 60Q-18 60 -24 22Z",RED,7),sad:p("M-17 42Q0 24 17 42","none",8),shock:ci(0,42,14,INK,0,20),flat:p("M-14 32L14 32","none",8)};
+ return s+M[mouth]+[-1,1].map(e=>`<ellipse cx="${e*(d+32)}" cy="26" rx="14" ry="8" fill="${RED}" opacity=".5"/>`).join("")};
+const arms=(A,x,y,c=INK,w=20)=>A.map((h,i)=>{const e=i?1:-1;return tube(`M${e*x} ${y}Q${e*(x+34)} ${(y+h[1])/2+12} ${h[0]} ${h[1]}`,w,WH,8)}).join("");
+const legs=(x,y)=>[-1,1].map(e=>tube(`M${e*x} ${y}L${e*x} ${y+44}L${e*(x+18)} ${y+46}`,18,WH,8)).join("");
+// 段ボール（原点は中心、幅260）
+const KR="#DDA662";
+const box=(o={})=>legs(56,118)+p("M-130 -92L-168 -150L-26 -132L0 -92Z","#c98f49",10)+p("M130 -92L168 -150L26 -132L0 -92Z","#c98f49",10)+re(-130,-92,260,214,KR,11,6)+`<rect x="74" y="-86" width="50" height="202" fill="url(#t1)" opacity=".7"/>`+re(-26,-92,52,56,"#f3dcb0",7)+g(face(o),0,6)+arms(o.A||[[-184,90],[184,90]],128,34);
+// 買い物カゴ（幅220）。item= 中身を見せる
+const FR=[()=>p("M-14 0L14 0L4 -96L-4 -96Z","#ff8a2b",7)+p("M0 -96L-18 -128M0 -96L0 -134M0 -96L18 -128","none",9,"#3fa34d"),()=>ci(0,-46,36,RED,8)+p("M0 -80Q4 -98 18 -102","none",8),()=>re(-13,-120,26,120,WH,7,8)+p("M0 -110L-26 -164M0 -110L0 -172M0 -110L26 -164","none",13,"#3fa34d"),()=>re(-28,-96,56,96,WH,8,6)+re(-28,-62,56,30,"#6bb8ff",5)];
+const bask=(o={})=>{const c=o.c||"#ff6b6b";return legs(46,86)+p("M-88 -40C-88 -168 88 -168 88 -40","none",26)+p("M-88 -40C-88 -168 88 -168 88 -40","none",10,WH)+(o.item===undefined?"":g(FR[o.item%4](),-42,-34,1,-10)+g(FR[(o.item+1)%4](),36,-34,1,9))+p("M-116 -44L116 -44L94 92L-94 92Z",c,10)+p("M-60 -40L-52 88M0 -40L0 88M60 -40L52 88M-110 0L110 0M-104 46L104 46","none",4,INK,'opacity=".28"')+re(-126,-62,252,34,c,9,12)+g(face(o),0,14,.92)+(o.A?arms(o.A,108,20):"")};
+const coin=(r=40)=>ci(0,0,r,YEL,8)+ci(0,0,r*.68,"none",5)+tx("¥",0,2,r*.95);
+// 屋台：幅 w、屋根つき。上の中央が原点
+const stall=(w,h,label,c=RED,open=1)=>{let s=re(-w/2+20,0,w-40,h,WH,11)+(open?"":"");const n=8,u=w/n;s+=`<rect x="${-w/2+26}" y="60" width="${w-52}" height="60" fill="url(#t2)"/>`;
+ for(let i=0;i<n;i++)s+=p(`M${-w/2+i*u} -20L${-w/2+i*u} 60A${u/2} ${u/2} 0 0 0 ${-w/2+(i+1)*u} 60L${-w/2+(i+1)*u} -20Z`,i%2?WH:c,8);
+ return s+re(-w/2+30,-130,w-60,116,WH,11,10)+tx(label,0,-70,Math.min(72,(w-110)/[...label].length))};
