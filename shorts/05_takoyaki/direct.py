@@ -21,7 +21,7 @@ def draw(im, t):
     if on(2): head(im, t, cut[1] + .2, 2, "単 価"); sfx_text(im, (800, 640), "スッ", 120, pop(t, S[2] + D[2] * .3 + .2), 10, WH)
     if on(3):
         if t >= EV["back"]:
-            e = EV["back"]; rays(im, t, (540, 1100), 640, 50, WH); src = frozen(e - .35).crop((0, 620, X, 1300)); top = Image.new("RGB", (X, Y), WH); top.paste(src, (0, 60)); split(im, top, 640, min(1, (t - e) / .15))
+            e = EV["back"]; rays(im, t, (540, 1100), 640, 50, WH); src = frozen(max(q(cut[2]) + .1, e - .7)).crop((0, 620, X, 1300)); top = Image.new("RGB", (X, Y), WH); top.paste(src, (0, 60)); split(im, top, 640, min(1, (t - e) / .15))
             d = min(1, (t - e) / .15)
             if d == 1: tag(im, (190, 110), "きょう", 52, 1, "#3A86FF"); tag(im, (230, 790), "1週間後", 60, pop(t, e + .15), RED); bubble(im, (800, 830), ["また来たよ!"], 64, pop(t, e + .4), (-.3, 1))
         else: head(im, t, cut[2] + .1, 3, "回 数")

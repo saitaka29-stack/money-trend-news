@@ -69,10 +69,11 @@ class Man:
             for q in (-1, 1): ball(.3, (q * .27, -.2, .72), mat(vest), b, (.75, .8, 1.35))
         s.f = Face(b, 0, -.47, 1.5, 1.15)
         if beard: ball(.3, (0, -.3, 1.17), mat(beard), b, (1.25, .7, .75))
-        h = mat(hat)
+        h = mat(hat or "FFFFFF")
+        if hat is None: top = band = False
         if top: cyl(.68, .07, (0, 0, 1.84), h, b); cyl(.42, .62, (0, 0, 2.17), h, b, bevel=.04); cyl(.435, .14, (0, 0, 1.96), mat("E63946"), b)
         elif band: cyl(.5, .13, (0, 0, 1.78), h, b, bevel=.04); [ball(.11, (.1 + .2 * q, -.45, 1.86 + .05 * q), h, b, (1.3, .7, .8), 12) for q in (0, 1)]
-        else: cyl(.8, .07, (0, 0, 1.82), h, b); ball(.42, (0, 0, 1.9), h, b, (1, 1, .85)); 
+        elif hat: cyl(.8, .07, (0, 0, 1.82), h, b); ball(.42, (0, 0, 1.9), h, b, (1, 1, .85)); 
         s.ft = [ball(.18, (q * .24, -.05, .12), mat("5B3A29"), s.r, (1, 1.4, .7)) for q in (-1, 1)]
         s.h = [ball(.15, (q * .6, -.12, .8), SK, b) for q in (-1, 1)]
         s.pk = empty((.62, .1, 1.1), b)
