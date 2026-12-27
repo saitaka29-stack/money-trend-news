@@ -84,6 +84,33 @@ class Face:
         for e in s.eyes: e.scale = (1, .5, 1.2 * b)
         s.m[0].hide_render, s.m[1].hide_render = sad, not sad
 
+def lathe(prof, m, parent=None, n=48):
+    """(半径, 高さ) の線をぐるっと回した形"""
+    vs = [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z) for r, z in prof for i in range(n)]
+    fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(prof) - 1) for i in range(n)]
+    me = bpy.data.meshes.new("l"); me.from_pydata(vs, [], fs); me.update()
+    o = bpy.data.objects.new("l", me); sc.collection.objects.link(o)
+    return fin(o, m, parent)
+
+SKIN = mat("FFCF9E", .5)
+class Person:
+    """-y を向いた人。rz を増やすと +x 側を向く"""
+    HANDS = dict(down=((-.53, -.1, .68), (.53, -.1, .68)), push=((-.3, -.66, .98), (.3, -.66, .98)), hold=((-.36, -.5, .72), (.36, -.5, .72)),
+                 up=((-.6, -.2, 1.42), (.6, -.2, 1.42)), give=((-.5, -.2, .75), (.12, -.8, 1.0)), hip=((-.52, -.12, .8), (.62, -.2, 1.5)), nose=((-.17, -.6, 1.2), (.17, -.6, 1.2)))
+    def __init__(s, shirt, hair, ph=0):
+        s.ph = ph; s.o = empty(); s.b = b = empty((0, 0, 0), s.o); s.h = dict(s.HANDS)
+        ball(.5, (0, 0, .62), mat(shirt, .5), b, (1, .85, 1.15), 32); ball(.47, (0, 0, 1.45), SKIN, b, seg=32)
+        ball(.5, (0, .07, 1.56), mat(hair, .6), b, (1, .97, .92), 32)
+        s.f = Face(b, 0, -.43, 1.42, 1.05); s.hand = [ball(.13, (0, 0, 0), SKIN, b, seg=16) for _ in (0, 1)]
+        s.feet = [ball(.17, (q * .22, -.05, .1), mat("22304F", .5), s.o, (1, 1.4, .7)) for q in (-1, 1)]
+    def hide(s): s.o.location = HIDE
+    def pose(s, t, x, y, rz=0, walk=0, hands="down", sad=False, z=0, k=1, lean=0, tilt=0):
+        a = t * 11 + s.ph; s.o.location = (x, y, 0); s.o.rotation_euler = (0, 0, rz); s.o.scale = (k, k, k)
+        s.b.location.z = z + abs(math.sin(a)) * .12 * walk; s.b.rotation_euler = (lean, tilt + .06 * math.sin(a) * walk, 0)
+        for i, f in enumerate(s.feet): f.location.z = .1 + z * .8 + .15 * max(0, math.sin(a + i * math.pi)) * walk
+        for o, p in zip(s.hand, s.h[hands]): o.location = p
+        s.f.set(t, sad, s.ph)
+
 # ---------- 動き ----------
 cl = lambda x: max(0., min(1., x))
 def ease(t, a, d): x = cl((t - a) / d); return x * x * (3 - 2 * x)

@@ -37,6 +37,17 @@ def tag(im, xy, s, size, k, bg, fg=WH):
     d.rounded_rectangle((x - w, y - h + 8, x + w, y + h + 8), h * .5, fill=DK)
     d.rounded_rectangle((x - w, y - h, x + w, y + h), h * .5, fill=bg, outline=WH, width=5); d.text((x, y), s, font=f, fill=fg, anchor="mm")
 
+def fit(s, size, w=900):
+    n = font(size).getlength(s.replace("[", "").replace("]", "")); return int(size * min(1, w / n))
+def sub(im, t, SUB, y0=1320):
+    """英語を大きく・日本語を小さく。SUB = [(文, 開始割合, 終了割合, [英語の行], 日本語)]"""
+    for i, a, b, en, ja in SUB:
+        s, e = S[i] + D[i] * a, S[i] + D[i] * b
+        if s <= t < e:
+            z = min(fit(l, 88) for l in en); k = .85 + .15 * pop(t, s, .15); n = len(en); y = y0 + (100 if n == 1 else 0)
+            for j, l in enumerate(en): text(im, (540, y + j * 104), l, z, k)
+            text(im, (540, y + n * 104 - 8), ja, fit(ja, 50), k)
+
 # ---------- 音（すべて自作） ----------
 R = 48000; N = int(END * R); rng = np.random.default_rng(1); sfx = np.zeros(N)
 def add(buf, t, x, g=1., wrap=False):
