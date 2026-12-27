@@ -59,7 +59,7 @@ for i in range(2):
     e = empty((0, 0, 0), scr); cyl(.13, PH + .12, (0, 0, 0), PAPER, e, .01); [cyl(.075, .16, (0, 0, s * (PH / 2 + .13)), plain("knob%d%d" % (i, s), "5A1A12", .3), e) for s in (-1, 1)]; rods.append(e)
 glyph = []
 for x, y, z, s in ((1.45, 1.02, .4, "富士山"), (.88, 1.02, .4, "八合目"), (.42, 1.02, .4, "より上は"), (-.12, 1.02, .4, "神社のもの"), (-.85, .62, .3, "安永八年")): glyph += [(o, x) for o in kanji(s, z, (x, -.05, y), INK, scr, BRUSH, .002)]
-box((.5, .02, .5), (-1.4, -.04, -.98), new("seal", lambda q: pbr(q, "B3231A", .8), fog=False), scr, .03); seal = scr.children[-1]; kanji("裁許", .22, (-1.4, -.06, -.87), PAPER, scr, BRUSH, .002); glyph += [(seal, -1.4)] + [(o, -1.4) for o in scr.children[-2:]]
+seal = box((.5, .02, .5), (-1.4, -.04, -.98), new("seal", lambda q: pbr(q, "B3231A", .8), fog=False), scr, .03); sk = kanji("裁許", .22, (-1.4, -.06, -.87), PAPER, scr, BRUSH, .002); glyph += [(seal, -1.4)] + [(o, -1.4) for o in sk]
 def scroll(p):
     """p=0〜1で右から左へ開く"""
     w = PW * p; x = PW / 2 - np.linspace(0, 1, nx) * w; y = .05 * np.sin(np.linspace(0, 5, nx)) * p
