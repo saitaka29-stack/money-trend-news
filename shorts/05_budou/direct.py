@@ -17,7 +17,7 @@ def draw(im, t):
         k = 1 + .025 * math.sin(t * 6)
         text(im, (540, 165), "1 bunch of grapes" if EN else "ぶどう1房が", 96 if EN else 112, k)
         text(im, (540, 318), "[$12,000!?]" if EN else "[130万円!?]", 156, k * (1 + .35 * math.exp(-t * 7) * (t > .04)))
-        text(im, (540, 1800), "*First auction of the season, July 2020, about $12,000" if EN else "※2020年7月の初競りでの落札価格", 38 if EN else 42)
+        text(im, (540, 1800), "*Season's first auction, July 2020" if EN else "※2020年7月の初競りでの落札価格", 38 if EN else 42)
     if EV["cuts"][2] + .15 < t < EV["cuts"][3]:
         for a, s, c in (("g1", "Weight" if EN else "重さ", "#3A86FF"), ("g2", "Sweetness" if EN else "甘さ", "#FF5C93")):
             x, y = anchor(a, t); tag(im, (x, y - 60), s, 54, pop(t, EV["cuts"][2] + .15), c)
