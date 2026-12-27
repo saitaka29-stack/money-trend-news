@@ -2,19 +2,19 @@
 CAP = []
 Y0 = 1320
 # (文, 開始割合, 終了割合, 英語, 日本語)
-SUB = [(0, 0, .56, ["This ramen can cost", "[10x more] than a real one"], "このラーメン、本物の10倍することも"),
-    (0, .56, 1.06, ["…and you", "[can't eat it]"], "でも、食べられません"),
+SUB = [(0, 0, .69, ["This ramen can cost", "[10x more] than a real one"], "このラーメン、本物の10倍することも"),
+    (0, .69, 1.06, ["…and you", "[can't eat it]"], "でも、食べられません"),
     (1, 0, .5, ["It's a display", "in a shop window…"], "正体は、お店の前に飾る"), (1, .5, 1.09, ["It's [fake food]!"], "食品サンプル"),
-    (2, 0, .42, ["Many are", "[made by hand]"], "多くは職人さんの手作り"), (2, .42, 1.06, ["Noodles, toppings,", "[one by one]"], "麺も具も、一つずつ作ります"),
-    (3, 0, .38, ["So why pay", "[so much]"], "でも、なぜ偽物に"), (3, .38, 1.08, ["for something", "[fake]?"], "そこまでお金をかけるのか？"),
-    (4, 0, .42, ["Can't read the menu?", "[No problem]"], "言葉がわからなくても"), (4, .42, 1.06, ["You see [exactly]", "what you'll get"], "何が出てくるか、ひと目でわかる"),
-    (5, 0, .42, ["Real ramen", "[goes soggy fast]"], "本物はすぐのびるけど"), (5, .42, 1.06, ["The fake one sells", "[for years]"], "サンプルは何年もお客さんを呼び続ける"),
-    (6, 0, .40, ["Don't explain it.", "[Show it.]"], "説明するより、見せる"), (6, .40, 1.14, ["And this ramen", "[never gets soggy]"], "だから今日も、のびません")]
+    (2, 0, .48, ["Many are", "[made by hand]"], "多くは職人さんの手作り"), (2, .48, 1.06, ["Noodles, toppings,", "[one by one]"], "麺も具も、一つずつ作ります"),
+    (3, 0, .50, ["So why pay", "[so much]"], "でも、なぜ偽物に"), (3, .50, 1.08, ["for something", "[fake]?"], "そこまでお金をかけるのか？"),
+    (4, 0, .37, ["Can't read the menu?", "[No problem]"], "言葉がわからなくても"), (4, .37, 1.06, ["You see [exactly]", "what you'll get"], "何が出てくるか、ひと目でわかる"),
+    (5, 0, .36, ["Real ramen", "[goes soggy fast]"], "本物はすぐのびるけど"), (5, .36, 1.06, ["The fake one sells", "[for years]"], "サンプルは何年もお客さんを呼び続ける"),
+    (6, 0, .41, ["Don't explain it.", "[Show it.]"], "説明するより、見せる"), (6, .41, 1.14, ["And this ramen", "[never gets soggy]"], "だから今日も、のびません")]
 MUSIC = ([(57, 60, 64, 69), (53, 57, 60, 65), (55, 59, 62, 67), (60, 64, 67, 72)], [0, 2, None, 3, 1, None, 2, 3], 3)
 def fit(s, size, w=900):
     n = font(size).getlength(s.replace("[", "").replace("]", "")); return int(size * min(1, w / n))
 def draw(im, t):
-    if t < S[0] + D[0] * .56:
+    if t < S[0] + D[0] * .69:
         k = 1 + .025 * math.sin(t * 6)
         text(im, (540, 250), "Why is the", 92, k); text(im, (540, 390), "[FAKE one $100?]", 122, k); text(im, (540, 505), "偽物のほうが高い!?", 60, k)
     for i, a, b, en, ja in SUB:

@@ -143,9 +143,9 @@ LIGHTS = [(o, o.data.energy) for o in RIG.children]
 
 # ---------- 時間割 ----------
 CUT = lambda i: S[i] - .15
-TAP0 = S[0] + D[0] * .68; TAP1 = S[6] + D[6] * .82; LOOPT = S[6] + D[6] * .40      # カチン・お店からカウンターへ
-SMILE = S[4] + D[4] * .50; SOG = S[5] + .15; YEARS = S[5] + D[5] * .42
-DROP = [S[2] + D[2] * k for k in (.40, .50, .58, .66, .74, .84)]
+TAP0 = S[0] + D[0] * .80; TAP1 = S[6] + D[6] * .84; LOOPT = S[6] + D[6] * .40      # カチン・お店からカウンターへ
+SMILE = S[4] + D[4] * .46; SOG = S[5] + .15; YEARS = S[5] + D[5] * .37
+DROP = [S[2] + D[2] * k for k in (.30, .48, .57, .66, .75, .84)]
 COIN = [S[3] + D[3] * .35 + .09 * i for i in range(11)]
 json.dump(dict(tap0=TAP0, tap1=TAP1, loop=LOOPT, smile=SMILE, sog=SOG, years=YEARS, drop=DROP, coin=COIN), open(f"{W}/events.json", "w"))
 def place(t):
@@ -153,7 +153,7 @@ def place(t):
     return "C" if CUT(2) <= t < CUT(3) else "B"
 CA = ((0, .3, .95), (0, -9.7, 5.6))
 def camera(t):
-    if t < CUT(1): return cams(t, CA, [(S[0] + D[0] * .45, .5, ((.75, .1, .9), (.6, -7.6, 4.8)))])
+    if t < CUT(1): return cams(t, CA, [(S[0] + D[0] * .67, .4, ((.75, .1, .9), (.6, -7.6, 4.8)))])
     if t < CUT(2): return cams(t, ((XB, 0, 2.35), (XB, -14.2, 4.0)), [(S[1] + .35, 1.3, ((XB - 1.35, .3, 2.0), (XB - 1.1, -7.6, 3.4)))])
     if t < CUT(3): return cams(t, ((XC, .3, .75), (XC, -10.8, 5.0)), [(CUT(2), D[2], ((XC, .2, .55), (XC, -9.2, 5.0)))])
     if t < CUT(4): return cams(t, CA, [(S[3] + D[3] * .3, 1.2, ((0, .5, .85), (0, -9.9, 6.6)))])
@@ -172,8 +172,8 @@ def update(t):
     sog = ease(t, SOG, 1.0) if CUT(5) <= t < CUT(6) else 0; gone = CUT(5) <= t and t >= YEARS + .3 and t < CUT(6)
     # 本物
     REAL.location = HIDE if gone else (-1.25, 0, beat * (1 - sog)); REAL.scale = (1, 1, 1 - .05 * sog)
-    RP[0].scale = (1 + .03 * sog, 1 + .03 * sog, 1 + .24 * sog); RP[0].location.z = .06 * sog
-    for i, q in enumerate(RP[1:]): q.location.z = .1 * sog if i in (0, 1, 2, 4) else 0
+    RP[0].scale = (1 + .03 * sog, 1 + .03 * sog, 1 + .2 * sog); RP[0].location.z = .06 * sog
+    for i, q in enumerate(RP[1:]): q.location.z = .2 * sog if i in (0, 1, 2, 4) else 0
     RP[4].scale = (1, 1, 1 - .22 * sog)
     RF.set(t, sad=sog > .4, ph=1)
     for i, o in enumerate(PUFF):
@@ -209,7 +209,7 @@ def update(t):
     # 工房の職人
     AB.rotation_euler = (.12, 0, .06 * math.sin(t * 5)); AB.location.z = .03 * abs(math.sin(t * 6)); AF.set(t, ph=1)
     i = next((i for i, d in enumerate(DROP) if t < d + .02), 5); q = FP[i].location.z if FP[i].location.z > -5 else 1.0
-    tx = (0, .5, -.3, -.55, .1, 0)[i]
+    tx = (.8, .5, -.3, -.55, .1, 0)[i]
     HAND[0].location = (XC - 1.15, -.75, .85) if p == "C" else HIDE
     HAND[1].location = (XC + tx, -1.0, 1.65 + q) if p == "C" else HIDE
     if p == "C" and t > DROP[5] + .1: HAND[1].location = (XC + 1.25, -.6, 1.5 + .15 * math.sin(t * 14))
