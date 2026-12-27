@@ -9,6 +9,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | マックの福袋はなぜ元が取れるのに売る（漫画） | 再来店のきっかけ |
+| 05 | 傘の飾りが世界で2億個（漫画） | 買う理由づくり |
+| 06 | ahamo値上げで安くなる人（漫画） | 段階価格 |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +33,15 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（04〜06が見本。3Dより速く、1本数分で描ける）
+題材は**最新ニュースの身近な商品やお店**が好評。税金や金利など制度の話は不採用だった（2026年12月）。
+1. `lines.json`・声・切り分けは3D版と同じ。`python3 common/timeline.py W`
+2. `W` の親フォルダに `MPLUSRounded1c-Black.ttf`・`DelaGothicOne-Regular.ttf`・`ReggaeOne-Regular.ttf`（どれも google/fonts の ofl）を置く
+3. `NN/story.js` に字幕 `CAP`・7ページの絵 `PAGES`・効果音 `SFX`・曲 `MUSIC` を書く。部品は `common/manga.js`
+4. 下見：`node common/render.js NN W --still 0,2,4`　本番：`node common/render.js NN W`
+5. 仕上げ：`python3 common/mix.py W 出力.mp4`
+- 字幕は高さ1510、注記は1668。主役は高さ1380より上に置く
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
