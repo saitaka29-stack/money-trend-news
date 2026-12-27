@@ -53,6 +53,7 @@ _im = {}
 def cell(name, t, fix=None):
     f = fidx(t) if fix is None else fix; p = f"{W}/s/{name}/{f:04d}.png"
     while not os.path.exists(p) and f > 0: f -= 1; p = f"{W}/s/{name}/{f:04d}.png"      # 下見で間引いたときは手前のコマを使う
+    if not os.path.exists(p): p = f"{W}/s/{name}/" + sorted(os.listdir(f"{W}/s/{name}"))[0]     # コマが描き始めより少し早く出るとき
     if p not in _im:
         if len(_im) > 12: _im.clear()
         _im[p] = Image.open(p).convert("RGBA")
