@@ -107,7 +107,7 @@ const wait = (a, t) => { const x = a.reduce((s, p) => s + p[0], 0) / 4, y = a.re
 function panel(a, t, t0, inner, dir = 'up', zoom = .012, dir2 = 1) {
   if (t < t0) return dir2 ? wait(a, t) : ''; const k = 1 - out(t, t0, .26), id = 'c' + (cid++), m = [a.reduce((s, p) => s + p[0], 0) / a.length, a.reduce((s, p) => s + p[1], 0) / a.length];
   const [dx, dy] = { up: [0, 1500], down: [0, -1500], left: [1100, 0], right: [-1100, 0], none: [0, 0] }[dir], z = 1 + zoom * Math.min(4, Math.max(0, t - t0)), d = pts(a);
-  return `<g transform="translate(${dx * k} ${dy * k})"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#fff"/><g clip-path="url(#${id})">${scaleAt(m[0], m[1], z, inner)}</g>${P(d, 'none', 10)}</g>`;
+  return (k > 0 && dir != 'none' ? P(d, K, 10) : '') + `<g transform="translate(${dx * k} ${dy * k})"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#fff"/><g clip-path="url(#${id})">${scaleAt(m[0], m[1], z, inner)}</g>${P(d, 'none', 10)}</g>`;
 }
 const box = (x0, y0, x1, y1, sl = 0, sr = 0) => [[x0, y0], [x1, y0 + sl], [x1, y1 + sr], [x0, y1]];   // sl: 上辺の傾き sr: 下辺の傾き
 const FULL = box(40, 70, 1040, 1410);
