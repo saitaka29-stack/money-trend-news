@@ -9,6 +9,7 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | 目印チャームはなぜヒット1位（**漫画**・最新ニュース） | 便利×好きで複数買い |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +31,13 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（04が見本。3Dより速く、全コマ約2分）
+- 絵は `common/manga.js`（主人公・輪っか・コマ・描き文字・集中線・網点）で描き、場面と字幕は `NN/scene.js` に書く
+- フォントは上のほかに、Google Fonts の `ofl/delagothicone/DelaGothicOne-Regular.ttf` と `ofl/reggaeone/ReggaeOne-Regular.ttf` を W に置く
+- 声の切り分けまでは3Dと同じ。続けて `python3 common/timeline.py W 1.0 24`、`echo '{}'` で `W/events.json` と `W/anchors.json` を作る
+- 下見：`node common/render_manga.js NN W --still 0,3,6`　本番：`node common/render_manga.js NN W`　仕上げ：`python3 common/overlay.py NN W 出力.mp4`（`direct.py` は効果音とBGMだけ）
+- Geminiの画像生成は無料枠では使えなかった（2026年12月）。音声は `gemini-3.8-flash-lite-tts` でも台本どおり読めた
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
