@@ -184,11 +184,12 @@ def update(t):
     for o, x, y, p, v in pet: z = 5.4 - ((t * v + p) % 7.); o.hide_render = not theater or z < -.9 or op < .3; o.location = (x + .4 * math.sin(t * 1.2 + p), y, z); o.rotation_euler = (t * 2 + p, t * 1.4 + p, p)
     z = 11.; 
     if t >= EV["drop"]: z = 11 * (1 - E(EV["drop"], .5)) if t < EV["rise"] else 11 * E(EV["rise"], END - EV["rise"] - .25) ** 1.2
-    front.location = (0, 0, z); hide(tree_objs(front), t < EV["drop"] or z > 10.9); kl.energy = 0; f_ = 50 / cd.lens; near.scale = (.14 * f_, .14 * f_, .14)
+    front.location = (0, 0, z); hide(tree_objs(front), t < EV["drop"] or z > 10.9); kl.energy = 0; f_ = 50 / cd.lens; near.scale = (.15 * f_, .14, .15 * f_)
     second = t >= T2; train.location.x = (-15 + 11.0 * (1 - math.exp(-(t - T2) * .95)) * 1.42) if second else (-11 + (t - T1) * 5.2)
     hide([o for e in few for o in e.children], second); hide([o for e in many for o in e.children], not second); hide(tree_objs(plat), not second)
     for i, e in enumerate(wait): e.location.z = 1.4 + .03 * abs(math.sin(t * 3 + i))
     su.energy = 4.0 if outside else 7.0 if pool else 1.2; bg.inputs[1].default_value = .95 if outside else 1.35 if pool else .55; fill.energy = 0 if outside else (1100 if pool else 420); fill.color = (.62, .8, 1) if cold > .5 else (1, .88, .74)
+    if t >= EV["drop"] + .55: k = E(EV["drop"] + .55, .7); su.energy = 1.2 + 5.8 * k; fill.energy = 420 + 680 * k; bg.inputs[1].default_value = .55 + .8 * k     # 幕の裏で少しずつ明るく
     if cold > 0: su.energy = 7.0 - 6 * cold; bg.inputs[1].default_value = 1.35 - .6 * cold; fill.energy = 1100 - 500 * cold
     sp1.energy = sp2.energy = 260 * lit; tl.energy = 500 if outside else 0
 run(update, {}, samples=int(os.environ.get("SPP", 6)), bounces=3, transparent=6)
