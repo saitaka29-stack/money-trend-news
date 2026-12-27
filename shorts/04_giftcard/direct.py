@@ -41,7 +41,7 @@ def draw(im, t):
 # ---------- 音 ----------
 PEN5 = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093]
 def s_coin(t, f=1568, g=.2): add(sfx, t, tone(f * 1.5, .05, .03, BELL), g * .7); add(sfx, t + .055, tone(f * 2, .5, .13, ((1, 1), (2.01, .35), (3.9, .15))), g)
-def s_snore(t, d, g=.2):     # すー、ぴー
+def s_snore(t, d, g=.14):     # すー、ぴー
     n = int(d * .5 * R); x = np.convolve(rng.standard_normal(n), np.ones(60) / 60, "same") * np.sin(np.pi * np.arange(n) / n) ** 2; add(sfx, t, x * (1 + .6 * np.sin(2 * np.pi * 24 * np.arange(n) / R)), g * 9)
     n = int(d * .38 * R); u = np.arange(n) / n; add(sfx, t + d * .55, np.sin(2 * np.pi * np.cumsum(880 + 260 * np.sin(np.pi * u) + 18 * np.sin(2 * np.pi * 6 * u)) / R) * np.sin(np.pi * u) ** 2, g * .38)
 def s_scratch(t, g=.5):      # レコードが止まる音
@@ -60,7 +60,7 @@ def sound():
     s_coin(0.0, 1568, .3)                                             # 1音目から「お金」の音
     s_scratch(e["wake"] - .05, .55); s_boing(e["wake"] + .12, .35); s_pop(e["wake"] + .15, 700, .35)
     s_riser(S[1] - .55, S[1] - .02, .5); s_boom(S[1], .7)               # ここで曲が始まる
-    s_whoosh(e["inn"] - .7, .4, .7); s_coin(e["inn"], 1319, .32); s_reg(e["inn"] + .1, .26); s_pop(e["outc"], 520, .4); s_boing(e["outc"] + .5, .2)
+    s_whoosh(e["inn"] - .7, .4, .7); s_coin(e["inn"], 1319, .32); s_reg(e["inn"] + .1, .19); s_pop(e["outc"], 520, .4); s_boing(e["outc"] + .5, .2)
     s_whoosh(S[2] - .25, .45, .4); s_whoosh(e["tug"], .3, .4); s_boing(e["tug"] + .5, .5); s_ng(e["tug"] + .6, .32); s_pop(e["sec"], 620, .4); s_ok(e["sec"] + .08, .2)
     s_whoosh(S[3] - .25, .4, .4)
     for k in range(20): add(sfx, S[3] + .1 + k * .22, noise(.09, .025, 2), .16)      # カレンダーをめくる音
@@ -69,7 +69,7 @@ def sound():
     s_whoosh(S[4] - .25, .45, .4); s_pop(S[4], 460, .4)
     r0, r1 = e["r0"], e["r1"]; n = 26
     for k in range(n): u = k / n; add(sfx, r0 + (r1 - r0) * u, tone(PEN5[int(u * 10.9)] * 2, .25, .06, BELL), .09 + .09 * u)
-    s_riser(r0, r1, .3); s_boom(r1, 1.0); s_reg(r1, .38); s_tada(r1 + .05, .2)
+    s_riser(r0, r1, .3); s_boom(r1, 1.0); s_reg(r1, .28); s_tada(r1 + .05, .2)
     s_whoosh(S[5] - .25, .45, .4); s_whoosh(e["in5"] - .7, .35, .6); s_coin(e["in5"], 1319, .32); s_pop(e["out5"] + .05, 440, .4); s_boing(e["out5"] + .55, .22)
     s_boom(e["term"], .9); s_tada(e["term"] + .03, .22)
     s_whoosh(S[6] - .25, .45, .4); s_boing(S[6] + .12, .4); s_ok(S[6] + .4, .25)
