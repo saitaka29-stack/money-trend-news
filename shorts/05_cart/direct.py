@@ -2,18 +2,18 @@
 EN = W.rstrip("/").endswith("en"); C = 1560
 CAP = [(0, 0, .45, C, ["Shoppers [hated]"]), (0, .45, 1.06, C, ["the very first", "[shopping carts]"]),
     (1, 0, .58, C, ["In [1937], a grocer", "rolled them out"]), (1, .58, 1.06, C, ["almost [nobody]", "used them"]),
-    (2, 0, .5, C, ["Some men reportedly", "felt that carts"]), (2, .5, 1.07, C, ["made them", "[look weak]"]),
+    (2, 0, .55, C, ["Some men reportedly", "felt that carts"]), (2, .55, 1.07, C, ["made them", "[look weak]"]),
     (3, 0, .58, C, ["So he [hired people]", "to pose as shoppers"]), (3, .58, 1.07, C, ["and [push the carts]", "around"]),
     (4, 0, .58, C, ["Real shoppers saw", "them [having fun]"]), (4, .58, 1.07, C, ["and started", "[to copy]"]),
     (5, 0, .55, C, ["Carts carry [far more]", "than a basket"]), (5, .55, 1.07, C, ["and they spread", "[worldwide]"]),
-    (6, 0, .34, C, ["People don't", "follow instructions"]), (6, .34, .62, C, ["They follow", "[other people]"]), (6, .62, 1.08, C, ["Every trend", "[starts with one]"])] if EN else [
+    (6, 0, .33, C, ["People don't", "follow instructions"]), (6, .33, .66, C, ["They follow", "[other people]"]), (6, .66, 1.08, C, ["Every trend", "[starts with one]"])] if EN else [
     (0, 0, .5, C, ["[ショッピングカート]は"]), (0, .5, 1.06, C, ["最初、お客さんに", "[嫌われていました]"]),
     (1, 0, .62, C, ["[1937年]、アメリカの", "店主が置いても"]), (1, .62, 1.06, C, ["ほとんど", "[誰も使いません]"]),
     (2, 0, .55, C, ["[弱く見られる]のが", "イヤだ"]), (2, .55, 1.07, C, ["という男性も", "いたそうです"]),
-    (3, 0, .45, C, ["そこで店主は", "[お客のふり]をして"]), (3, .45, 1.07, C, ["カートを押す人を", "[雇いました]"]),
-    (4, 0, .5, C, ["[楽しそうに使う姿]を", "見て"]), (4, .5, 1.07, C, ["お客さんも", "[まねし始めます]"]),
-    (5, 0, .48, C, ["カゴより、ずっと", "[たくさん運べる]"]), (5, .48, 1.07, C, ["カートは[世界中]に", "広まりました"]),
-    (6, 0, .55, C, ["人は、説明よりも", "[使っている人]で動く"]), (6, .55, 1.08, C, ["流行は、[最初の一人]", "から始まります"])]
+    (3, 0, .55, C, ["そこで店主は", "[お客のふり]をして"]), (3, .55, 1.07, C, ["カートを押す人を", "[雇いました]"]),
+    (4, 0, .56, C, ["[楽しそうに使う姿]を", "見て"]), (4, .56, 1.07, C, ["お客さんも", "[まねし始めます]"]),
+    (5, 0, .56, C, ["カゴより、ずっと", "[たくさん運べる]"]), (5, .56, 1.07, C, ["カートは[世界中]に", "広まりました"]),
+    (6, 0, .54, C, ["人は、[使っている人]", "を見て動く"]), (6, .55, 1.08, C, ["流行は、[最初の一人]", "から始まります"])]
 MUSIC = ([(60, 64, 67, 72), (65, 69, 72, 77), (62, 65, 69, 74), (55, 59, 62, 67)], [0, None, 1, 2, None, 3, 2, 1], 0)
 def note(im, s): ImageDraw.Draw(im).text((540, 1770), s, font=font(34), fill=WH, stroke_width=6, stroke_fill=DK, anchor="mm")
 def lab(im, n, s, t, a, b, c, dy=0, z=54):
