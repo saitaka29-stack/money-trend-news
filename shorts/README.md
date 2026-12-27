@@ -11,6 +11,7 @@
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
 | 04 | 客ゼロの文房具店はなぜ潰れない（漫画） | 法人との継続取引 |
 | 05 | クレーンゲーム、500円で取れたら店は損？（漫画） | 平均で考える |
+| 06 | 美容室はなぜコンビニの約5倍もある（漫画） | リピート |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -41,7 +42,7 @@ Blenderは使わず、`manga/kit.js` の部品（人物・コマ・吹き出し�
 4. `NN/scene.js` に絵と字幕（CAP）、`NN/direct.py` に効果音を書く
 5. 下見：`node manga/render.js NN W --still 0,3.5,8`　本番：`node manga/render.js NN W` → `CRF=22 python3 common/overlay.py NN W 出力.mp4`
 
-人物の種類は keeper（店主）/ student / girl / guy / kid / lady / manager（店長）。
+人物の種類は keeper（店主）/ student / girl / guy / kid / lady / stylist（美容師）/ manager（店長）。
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
