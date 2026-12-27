@@ -37,21 +37,6 @@ WM = mat("E8EEF0", .25, emit=.25); DR = [ball(1, HIDE, WM, seg=8) for _ in range
 PR = [box((2.1, 2.1, 1), HIDE, mat("FFDF8C", .4, emit=.85), bevel=.05) for _ in range(9)]
 ADD = bar(3.6, 1.8, 1.2, GOLD, .2, .09)
 # 小舟と灯り
-def boat():
-    H, LN, SKN, C1 = mat("4B3022", .7), mat("FFB95A", .4, emit=5), mat("E9B48C", .6), mat("2E3E66", .7)
-    n = 12; vs = []; fs = []
-    for i in range(n + 1):
-        u = i / n * 2 - 1; w_ = .8 * (1 - abs(u) ** 2.6) + .04; z = .75 + .6 * abs(u) ** 3; vs += [(u * 2.9, -w_ * .6, -.2), (u * 2.9, w_ * .6, -.2), (u * 3.1, w_, z), (u * 3.1, -w_, z)]
-    for i in range(n):
-        for k in range(4): a = i * 4; fs.append((a + k, a + (k + 1) % 4, a + 4 + (k + 1) % 4, a + 4 + k))
-    me = bpy.data.meshes.new("bt"); me.from_pydata(vs, [], fs + [(3, 2, 1, 0), tuple(n * 4 + k for k in range(4))]); me.update(); o = bpy.data.objects.new("bt", me); sc.collection.objects.link(o); fin(o, H)
-    ps = [o, cyl(.06, 2.4, (2.2, 0, 2), H, v=8), ball(.5, (2.2, 0, 3.2), LN, None, (1, 1, 1.2), 12)]
-    for x, c in ((-1.2, C1), (.4, mat("8C3B3B", .7))):
-        ps += [ball(.42, (x, 0, 1.25), c, None, (1, 1, 1.5), 12), ball(.3, (x, 0, 2.1), SKN, seg=12)]
-        ps += [line([(x, q * .3, 1.6), (x + .7, q * .45, 2.7)], .1, SKN) for q in (-1, 1)]
-    bpy.ops.object.select_all(action="DESELECT")
-    for p in ps: p.select_set(True); bpy.context.view_layer.objects.active = p
-    bpy.ops.object.convert(target="MESH"); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); o.location = HIDE; return o
 BT = boat(); BO = []
 for i in range(150):
     a = i * 2.39996; r_ = 21 + 4.4 * math.sqrt(i * 2.2) + r3.random() * 3; x, y = CX + r_ * math.cos(a), CY + r_ * math.sin(a)

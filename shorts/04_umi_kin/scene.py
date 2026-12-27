@@ -54,10 +54,6 @@ SX = Vector((-75, 34, 0)); SHIP.rotation_euler = (0, 0, .42)
 # 手前の机とフラスコ
 TB = empty((-75, -20.1, 3.55)); [box((8, .33, .14), (0, -.75 + i * .345, 0), mat("6A4228", .55), TB, .02) for i in range(6)]
 s = NT("glass"); s.p.inputs["Base Color"].default_value = srgb("DDF3F0"); s.p.inputs["Roughness"].default_value = .04; s.p.inputs["Alpha"].default_value = .2; s.p.inputs["Specular IOR Level"].default_value = 1.; GLS = s.m
-def lathe(prof, m, parent, n=48):
-    vs = [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), z) for r, z in prof for k in range(n)]
-    fs = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(prof) - 1) for k in range(n)]
-    me = bpy.data.meshes.new("l"); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new("l", me); sc.collection.objects.link(o); return fin(o, m, parent)
 FL = empty((-.95, .1, .07), TB); lathe([(0, 0), (.42, .0), (.46, .05), (.44, .13), (.15, .8), (.13, .9), (.13, 1.2), (.17, 1.23), (.17, 1.26)], GLS, FL)
 lathe([(0, .02), (.41, .02), (.44, .06), (.42, .13), (.315, .37), (0, .37)], mat("2D7F92", .1, coat=1, emit=.12), FL)
 FD = [ball(.022, (0, 0, 0), GLOWG, FL, seg=8) for _ in range(26)]; fr = r3.random((26, 3))

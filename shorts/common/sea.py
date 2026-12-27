@@ -187,6 +187,29 @@ def shore():
         u = g.random() ** .9 * Lg; w2 = g.uniform(8, 26); p = P0 + d * u + nn * w2; k = g.uniform(1.3, 3.4); inst(rs[i % 3], (p[0], p[1], 5.5 + g.random() * 5.5 * min(1, u / 30 + .3)), (k, k, k * .75), _lf[3 if g.random() < .09 else i % 3], g.random() * 6)
 shore()
 
+# ---------- 小舟・回転体 ----------
+def lathe(prof, m, parent, n=48):
+    vs = [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), z) for r, z in prof for k in range(n)]
+    fs = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(prof) - 1) for k in range(n)]
+    me = bpy.data.meshes.new("l"); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new("l", me); sc.collection.objects.link(o); return fin(o, m, parent)
+def boat(lamp=True, pan=False):
+    """灯りをともした小舟。lamp=灯り、pan=皿を持つ"""
+    H, LN, SKN, C1 = mat("4B3022", .7), mat("FFB95A", .4, emit=5) if lamp else mat("5A4A44", .8), mat("E9B48C", .6), mat("2E3E66", .7)
+    n = 12; vs = []; fs = []
+    for i in range(n + 1):
+        u = i / n * 2 - 1; w_ = .8 * (1 - abs(u) ** 2.6) + .04; z = .75 + .6 * abs(u) ** 3; vs += [(u * 2.9, -w_ * .6, -.2), (u * 2.9, w_ * .6, -.2), (u * 3.1, w_, z), (u * 3.1, -w_, z)]
+    for i in range(n):
+        for k in range(4): a = i * 4; fs.append((a + k, a + (k + 1) % 4, a + 4 + (k + 1) % 4, a + 4 + k))
+    me = bpy.data.meshes.new("bt"); me.from_pydata(vs, [], fs + [(3, 2, 1, 0), tuple(n * 4 + k for k in range(4))]); me.update(); o = bpy.data.objects.new("bt", me); sc.collection.objects.link(o); fin(o, H)
+    ps = [o, cyl(.06, 2.4, (2.2, 0, 2), H, v=8), ball(.5, (2.2, 0, 3.2), LN, None, (1, 1, 1.2), 12)]
+    for x, c in ((-1.2, C1), (.4, mat("8C3B3B", .7))):
+        ps += [ball(.42, (x, 0, 1.25), c, None, (1, 1, 1.5), 12), ball(.3, (x, 0, 2.1), SKN, seg=12)]
+        ps += [line([(x, q * .3, 1.6), (x + .7, q * .45, 2.7)], .1, SKN) for q in (-1, 1)]
+        if pan: ps.append(lathe([(0, 0), (.5, .02), (.78, .2), (.82, .2), (.52, -.03), (0, -.05)], mat("8E96A0", .3, .9), None, 24)); ps[-1].location = (x + .6, 0, 3.0); ps[-1].rotation_euler = (.95, 0, 0)
+    bpy.ops.object.select_all(action="DESELECT")
+    for p in ps: p.select_set(True); bpy.context.view_layer.objects.active = p
+    bpy.ops.object.convert(target="MESH"); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); o.location = HIDE; return o
+
 # ---------- 撮影 ----------
 cd.lens = 28; cd.clip_end = 60000; cd.clip_start = .05        # 見える幅 = 距離 × 0.857
 def film(update, anchors, samples=10):
