@@ -9,6 +9,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 漫画 | 鳥貴族の1人プランはなぜ予約13倍 | 入れない理由を外す |
+| 05 漫画 | 飾りのないケーキをなぜ売る | 余白も価値になる |
+| 06 漫画 | 目印チャームはなぜヒット1位 | 使い道が増えると市場が広がる |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +33,17 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（04〜06が見本。3Dより速く、1本数分で書き出せる）
+白黒＋1色の漫画のコマが動く形。題材は最新ニュース。声と切り分けは上と同じ。
+1. `W/dela.ttf` も用意する：`https://raw.githubusercontent.com/google/fonts/main/ofl/delagothicone/DelaGothicOne-Regular.ttf`
+2. `W/events.json` と `W/anchors.json` に `{}` を書き、`python3 common/timeline.py W .8 24`
+3. `NN/scene.js`（絵と字幕）と `NN/direct.py`（音楽と効果音だけ）を書く。人・吹き出し・コマ・集中線の部品は `common/manga.js`
+4. 下見：`node common/manga_render.js NN W --still 0,3,6`
+5. 本番：`node common/manga_render.js NN W` → `python3 common/overlay.py NN W 出力.mp4`
+
+- 実在のキャラクターや企業ロゴは描かない。画像生成AIは無料枠がないので、絵はすべてコードで描く
+- 3.8-flash-tts の枠が切れたら、`gemini-3.8-flash-lite-tts`、`gemini-3.1-flash-tts-preview` が使える
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
