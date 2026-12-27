@@ -154,4 +154,4 @@ let V = null; const video = v => V = v;
 async function setup(canvas, T) { c = canvas.getContext('2d'); window.T = T; await Promise.all([F1, F2, F3, F4].map(f => document.fonts.load(`40px ${f}`, 'あア漢'))); SPOT = V.spot; }
 function render(time) { t = time; boil = Math.floor(t * 8); const S = T.start, D = T.dur; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, X, Y); bg(PAPER);
   c.save(); V.draw(S, D, T.end); c.restore();
-  V.caps.forEach((L, i) => { let u = 0; const tot = L.reduce((a, l) => a + l.join('').length, 0); L.forEach((l, j) => { const a = S[i] + D[i] * u / tot; u += l.join('').length; const last = j == L.length - 1, b = last ? S[i] + D[i] + .12 : S[i] + D[i] * u / tot; if (t >= a && t < b) caption(l, a, V.capY || 1420); }); }); }
+  V.caps.forEach((L, i) => { let u = 0; const tot = L.reduce((a, l) => a + l.join('').length, 0); L.forEach((l, j) => { const sp = V.split && V.split[i]; const a = S[i] + D[i] * (sp && j ? sp : u / tot); u += l.join('').length; const last = j == L.length - 1, b = last ? S[i] + D[i] + .12 : S[i] + D[i] * (sp || u / tot); if (t >= a && t < b) caption(l, a, V.capY || 1420); }); }); }

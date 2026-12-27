@@ -28,14 +28,14 @@ add("sfx", 0, melody(), .5); add("sfx", Q3, impact(.8), .42); run(Q3, S[1] - .15
 m = melody(.2, 9); m = m[:int((S[2] - S[1] + .1) * R)]; f = far(m)[:len(m)]; k = np.linspace(0, 1, len(m))[:, None]; add("sfx", S[1] - .1, fade(m * (1 - k) * np.array([1.1, .5]) + f * k * np.array([.5, 1.1]), .02, .2), .42)
 add("sfx", S[1] + D[1] * .55, popn(700), .3, .6); add("sfx", S[1] - .15, whoosh(.3), .15)
 # 心臓の音とドア
-q = S[2] + D[2] * .62; [add("sfx", S[2] + i * .5, heart(), .75) for i in range(int((q - S[2]) / .5) + 1)]; [add("sfx", S[2] + i * .125, click(), .035 + .005 * i, .3) for i in range(int((q - S[2]) / .125))]
+q = S[2] + D[2] * .69; [add("sfx", S[2] + i * .5, heart(), .5) for i in range(int((q - S[2]) / .5) + 1)]; [add("sfx", S[2] + i * .125, click(), .035 + .005 * i, .3) for i in range(int((q - S[2]) / .125))]
 add("sfx", S[2] - .05, far(m)[:int((q - S[2]) * R)], .2, 0); add("sfx", q, impact(.9), .5); run(q, S[3] - .5, .1, .4, .3); add("sfx", q + .5, door(.8), .3, .4); add("bgm", q, groove(S[3] - .5 - q, .19, 1), .3)
 # スピーカーの引っ越し
-g = S[3] + D[3] * .62; add("bgm", S[3] - .45, groove(g - S[3] + .1, .26, 0, 0), .3); add("sfx", g - .3, whoosh(.5), .3); add("sfx", g + .2, clunk(), .85); add("sfx", g + .2, impact(.7), .3); [add("sfx", g + .5 + i * .1, bell(74 + (0, 5, 9)[i], .8, .2), .15) for i in range(3)]
+g = S[3] + D[3] * .72; add("bgm", S[3] - .45, groove(g - S[3] + .1, .26, 0, 0), .3); add("sfx", g - .3, whoosh(.5), .3); add("sfx", g + .2, clunk(), .85); add("sfx", g + .2, impact(.7), .3); [add("sfx", g + .5 + i * .1, bell(74 + (0, 5, 9)[i], .8, .2), .15) for i in range(3)]
 # ドアの近くだけ：乾いて小さい、左寄り
 add("sfx", S[4] - .1, fade(norm(filt(melody(.2, 9, .6, .4), 500))[:int((S[5] - S[4]) * R)], .02, .2) * np.array([1.2, .25]), .26)
 add("bgm", S[5] - .1, groove(S[6] - S[5], .29), .42); [add("sfx", S[5] + i * .52, step(), .16, -.5 + .25 * i) for i in range(5)]; q = S[5] + D[5] * .45; add("sfx", q, reverb(bell(79, 1, .3) + bell(86, 1, .3), 1, .3), .15)
-q = S[6] + D[6] * .48; u = T_(.13); [add("sfx", S[6] + i * .19, norm(np.tanh(6 * filt(add_harm(330 * (1, 1.25, 1.12, .95, 1.3, 1.)[i], .15, (1, .9, .8, .7, .6)), 700, 3000))) * np.minimum(1, (.15 - T_(.15)) / .03), .13, -.3) for i in range(6)]
+q = S[6] + D[6] * .54; u = T_(.13); [add("sfx", S[6] + i * .19, norm(np.tanh(6 * filt(add_harm(330 * (1, 1.25, 1.12, .95, 1.3, 1.)[i % 6], .15, (1, .9, .8, .7, .6)), 700, 3000))) * np.minimum(1, (.15 - T_(.15)) / .03), .13, -.3) for i in range(7)]
 add("sfx", q, buzzer(), .3); add("bgm", q + .3, groove(E - .45 - q - .3, .25), .4); [add("sfx", S[7] + .05 + i * .09, bell(79 + (0, 4, 7, 12)[i], 1, .3), .12, -.5 + .3 * i) for i in range(4)]
 add("sfx", S[8] - .1, fade(melody(.21, 9, .3, .3)[:int((E - .45 - S[8]) * R)], .02, .3), .2)
 [add("sfx", E - .42 + i * .1, reverb(bell(m, .8, .25), 1, .25), .3) for i, m in enumerate((74, 76, 78, 81))]

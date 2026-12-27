@@ -85,11 +85,12 @@ def finish():
         if not os.path.exists(p): continue
         w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; r = w.getframerate()
         x = np.interp(np.arange(int(len(x) * R / r)) / R, np.arange(len(x)) / r, x); x = filt(x, 80) ; x = x + .25 * filt(x, 3500); add("voice", S[i], np.tanh(1.3 * x * .15 / np.sqrt(np.mean(x[np.abs(x) > .01] ** 2))) / 1.3)
-    k = np.ones(int(.12 * R)) / int(.12 * R); e = np.convolve(np.abs(bus["voice"][:, 0]), k, "same"); duck = (1 - .55 * np.clip(e * 22, 0, 1))[:, None]; dk2 = (1 - .25 * np.clip(e * 22, 0, 1))[:, None]
+    k = np.ones(int(.12 * R)) / int(.12 * R); e = np.convolve(np.abs(bus["voice"][:, 0]), k, "same"); duck = (1 - .72 * np.clip(e * 26, 0, 1))[:, None]; dk2 = (1 - .58 * np.clip(e * 26, 0, 1))[:, None]
     m = bus["voice"] + bus["sfx"] * dk2 + bus["bgm"] * duck; m = np.where(np.abs(m) < .7, m, np.sign(m) * (.7 + .29 * np.tanh((np.abs(m) - .7) / .29)))
+    on = np.abs(e) > .02; q = lambda x: 20 * np.log10(np.sqrt(np.mean(x[on] ** 2)) + 1e-9); print("声と背景の差(dB)", round(q(bus["voice"]) - q(bus["sfx"] * dk2 + bus["bgm"] * duck), 1), "文ごと", [round(20 * np.log10(np.sqrt(np.mean(bus["voice"][(z := slice(int(a * R), int((a + d) * R)))] ** 2)) / np.sqrt(np.mean((bus["sfx"][z] * dk2[z] + bus["bgm"][z] * duck[z]) ** 2) + 1e-9)), 1) for a, d in zip(S, D)])
     def save(p, x):
         with wave.open(p, "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
     save(f"{W}/raw.wav", m); o = subprocess.run(["ffmpeg", "-hide_banner", "-i", f"{W}/raw.wav", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr; I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", o)[-1])
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{W}/raw.wav", "-af", f"volume={-14 - I}dB,alimiter=limit=0.84:attack=3:release=60:level=false,aresample=48000", f"{W}/mix.wav"], check=True); print("元の音量", I)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{W}/raw.wav", "-af", f"volume={-14 - I}dB,aresample=192000,alimiter=limit=0.78:attack=2:release=60:level=false,aresample=48000", f"{W}/mix.wav"], check=True); print("元の音量", I)
 if __name__ == "__main__":
     exec(compile(open(f"{V}/sound.py").read(), f"{V}/sound.py", "exec")); finish()
