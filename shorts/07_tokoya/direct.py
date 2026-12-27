@@ -19,7 +19,7 @@ def draw(im, t):
     if on(1): sfx_text(im, (540, 300), "全国へ!", 210, pop(t, cut[0] + .4), 5)
     if on(2):
         x, y = anchor("bas", t)
-        if t < cut[1] + 1.5: cross(im, (330, 1000), 170, pop(t, cut[1] + .45))
+        if t < cut[1] + 1: cross(im, (330, 1000), 170, pop(t, cut[1] + .45))
         if EV["raz"] + .2 < t < EV["raz"] + 1: cross(im, (785, 1000), 170, pop(t, EV["raz"] + .3))
         sfx_text(im, (540, 350), "なし!" if t < EV["raz"] else "なし! なし!", 210 if t < EV["raz"] else 170, pop(t, cut[1] + .45 if t < EV["raz"] else EV["raz"] + .3), 5, WH)
     if on(3):

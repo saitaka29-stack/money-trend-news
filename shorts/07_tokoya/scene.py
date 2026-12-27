@@ -87,7 +87,7 @@ def update(t):
         snip(t, (2.5 + .22 * math.sin(t * 5), -.5, 2.75 + .3 * math.sin(t * 3)), .75, 0, 1 if c < 1 else 0, -1.45); BOSS.hide()
         for i, o in enumerate(BITS):
             s = (t * 1.5 + i * .27) % 1.6
-            if c < 1: o.location = (-1.1 + (i * .77) % 2.2, -.9, 3.2 - s * s * 1.5)
+            if c < 1: o.location = ((1 if i % 2 else -1) * (.68 + (i * .23) % .55), -.9, 3.2 - s * s * 1.5)
     elif n == 4:                                 # 手抜き？
         look(*FACE); CH.location = (0, .1, 0); guest(0, t, (0, -.1, .3), 1.05, 1, True)
     elif n == 5:                                 # 家でできること
@@ -100,7 +100,7 @@ def update(t):
         snip(t, (2.5 + .2 * math.sin(t * 9), -.5, 2.8), .75, 0, 1, -1.45); BOSS.pose(t, (-1.75, .7, 0), .3, k=1.15, jump=abs(math.sin(t * 7)) * .15)
         for i, o in enumerate(BITS):
             s = (t * 2 + i * .27) % 1.5
-            if .25 < f < .7: o.location = (-1 + (i * .77) % 2, -.9, 3.1 - s * s * 1.5)
+            if .25 < f < .7: o.location = ((1 if i % 2 else -1) * (.68 + (i * .23) % .55), -.9, 3.1 - s * s * 1.5)
     elif n == 7:                                 # やめて残ったもの
         look(*STAR); u = max(0, t - STP)
         snip(t, (0, -.3, .1), 1.2 * (1 + .25 * (back(t, STP + .15, .25) if u else 0)), hop(t, STP + .15, .4, .3), .6 if u else .1)
