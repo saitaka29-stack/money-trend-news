@@ -73,16 +73,34 @@ def text(s, size, loc, m, parent=None, rot=(math.pi / 2, 0, 0)):
 class Face:
     """-y を向いた顔。k=大きさ"""
     def __init__(s, parent, x, y, z, k=1, ink=EYE, cheeks=True):
-        s.k = k; s.eyes = []
+        s.k = k; s.eyes, s.cheeks = [], []
         for q in (-1, 1):
             e = ball(.078 * k, (x + q * .21 * k, y, z), ink, parent); s.eyes.append(e)
             ball(.02 * k, (-.026 * k, -.072 * k, .036 * k), WHITE, e, seg=10)
-            if cheeks: ball(.062 * k, (x + q * .37 * k, y + .01, z - .09 * k), PINK, parent, (1.2, .3, .7))
+            if cheeks: s.cheeks.append(ball(.062 * k, (x + q * .37 * k, y + .01, z - .09 * k), PINK, parent, (1.2, .3, .7)))
         s.m = [line([(x + math.cos(math.pi * i / 12) * .075 * k, y - .03 * k, z - .1 * k - f * math.sin(math.pi * i / 12) * .05 * k) for i in range(13)], .018 * k, ink, parent) for f in (1, -1)]
     def set(s, t, sad=False, ph=0):
         b = .12 if (t + .5 + ph * .7) % 2.6 < .12 else 1
         for e in s.eyes: e.scale = (1, .5, 1.2 * b)
         s.m[0].hide_render, s.m[1].hide_render = sad, not sad
+
+class Person:
+    """丸っこい人。-y向き。root を動かし、walk() で足踏みさせる"""
+    def __init__(s, shirt, hair="5B3A29", hat=None):
+        s.root = empty(); s.body = empty((0, 0, 0), s.root); sk = mat("FFCF9E", .5)
+        ball(.5, (0, 0, .62), mat(shirt, .5), s.body, (1, .85, 1.15), 32); ball(.47, (0, 0, 1.45), sk, s.body, seg=32)
+        ball(.5, (0, .07, 1.56), mat(hair, .6), s.body, (1, .97, .92), 32); s.face = Face(s.body, 0, -.43, 1.42, 1.05)
+        if hat: ball(.54, (0, .02, 1.68), mat(hat, .35, coat=.4), s.body, (1, 1, .72), 32); cyl(.62, .06, (0, -.06, 1.72), mat(hat, .35, coat=.4), s.body)
+        s.feet = [ball(.17, (q * .22, -.05, .1), mat("22304F", .5), s.root, (1, 1.4, .7)) for q in (-1, 1)]
+        s.hands = [ball(.14, (q * .52, -.18, .72), sk, s.body) for q in (-1, 1)]
+    def walk(s, ph, w=1, turn=0, up=0):
+        """ph=足踏みの位相, w=勢い0〜1, turn=体の向き"""
+        s.body.location.z = abs(math.sin(ph)) * .14 * w + up; s.body.rotation_euler = (0, .06 * math.sin(ph) * w, turn)
+        for i, f in enumerate(s.feet): f.location.z = .1 + .18 * max(0, math.sin(ph + i * math.pi)) * w + up; f.rotation_euler = (0, 0, turn)
+def ring(r, thick, m, parent=None, loc=(0, 0, 0)):
+    """カメラ(-y)に向いた輪"""
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=thick, location=loc, rotation=(math.pi / 2, 0, 0), major_segments=48, minor_segments=12)
+    return fin(bpy.context.object, m, parent)
 
 # ---------- 動き ----------
 cl = lambda x: max(0., min(1., x))
