@@ -5,7 +5,7 @@ if EN:
         (2, 0, .5, C, ["Take out", "[boarding time]"]), (2, .5, 1.08, C, ["only [seven]", "are left"]), (3, 0, 1.15, C, ["So [how] do", "they do it?"]),
         (4, 0, .34, 1690, ["They [split the work]"]), (4, .34, 1.06, 1690, ["Basically, one person", "takes [one car]"]),
         (5, 0, .5, C, ["[Trash], [seats],", "[lost items]"]), (5, .5, 1.05, C, ["Every job is", "[already decided]"]),
-        (6, 0, .56, C, ["Speed comes from", "[never having to guess]"]), (6, .56, 1.1, C, ["That's how the train", "[leaves on time]"])]
+        (6, 0, .56, C, ["Speed comes from", "[never having to guess]"]), (6, .56, 1.01, C, ["That's how the train", "[leaves on time]"])]
     HOOK, BAR, WHAT, CAR = ("7 minutes left", "[Can they do it!?]"), ("Off", "Clean", "On"), ("Trash", "Seats", "Lost items"), "Car"
     NOTE = "*Typical Tokyo Station turnaround (JR East)"
 else:
@@ -13,7 +13,7 @@ else:
         (2, 0, .3, C, ["[乗り降り]を引くと"]), (2, .3, 1.08, C, ["掃除に使えるのは", "[7分だけ]"]), (3, 0, 1.15, C, ["どうやって", "[間に合わせるの？]"]),
         (4, 0, .48, 1690, ["答えは、[分担]"]), (4, .48, 1.06, 1690, ["基本は、", "[1人が1両]を受け持つ"]),
         (5, 0, .56, C, ["[ゴミ]も、[座席]も、", "[忘れ物]も"]), (5, .56, 1.07, C, ["[やること]が", "決まっている"]),
-        (6, 0, .53, C, ["速さは、[迷わない仕組み]", "で作れる"]), (6, .53, 1.08, C, ["だから今日も、新幹線は", "[時間どおり]です"])]
+        (6, 0, .53, C, ["速さは、[迷わない仕組み]", "で作れる"]), (6, .53, 1.01, C, ["だから今日も、新幹線は", "[時間どおり]です"])]
     HOOK, BAR, WHAT, CAR = ("残り7分の新幹線", "[間に合う!?]"), ("降りる", "掃除", "乗る"), ("ゴミ", "座席の向き", "忘れ物"), "号車"
     NOTE = "※東京駅・JR東日本の折り返しの目安"
 MUSIC = ([(62, 66, 69, 74), (57, 61, 64, 69), (59, 62, 66, 71), (55, 59, 62, 67)], [0, 1, 2, 1, 3, 1, 2, 1], 0)
