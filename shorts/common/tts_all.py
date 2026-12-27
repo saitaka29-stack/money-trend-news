@@ -1,7 +1,7 @@
 """台本全体を1回の呼び出しで読ませる（回数制限の節約）。 使い方: python3 tts_all.py lines.json 出力.wav モデル名"""
 import base64, json, sys, urllib.request, wave
 L, OUT, M = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
-text = "\n\n".join(L)
+text = "\n\n".join(L).replace("|", "\n\n")
 if "3.8" not in M: text = "明るくテンポのよい解説ナレーションで、段落の間は1秒あけて読んでください:\n\n" + text
 body = {"contents": [{"parts": [{"text": text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}}}}
 try:
