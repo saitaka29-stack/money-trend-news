@@ -6,7 +6,9 @@ from PIL import Image, ImageDraw, ImageFont
 V, W, OUT = sys.argv[1:4]
 sys.path.insert(0, V)
 T = json.load(open(f"{W}/timeline.json")); S, D, END = T["start"], T["dur"], T["end"]
-EV, ANC = json.load(open(f"{W}/events.json")), json.load(open(f"{W}/anchors.json"))
+import os
+_j = lambda n: json.load(open(f"{W}/{n}")) if os.path.exists(f"{W}/{n}") else {}
+EV, ANC = _j("events.json"), _j("anchors.json")
 FPS, X, Y = 24, 1080, 1920
 WH, YE, RE, GR, DK = "#FFFFFF", "#FFE03A", "#FF4D4D", "#1FBF5B", "#1A1420"
 _f = {}
@@ -74,7 +76,7 @@ G = {k: v for k, v in globals().items() if not k.startswith("__")}
 src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec"), G)     # CAP, draw, sound, MUSIC
 
 def frame(n):
-    t = n / FPS; im = Image.open(f"{W}/f/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
+    t = n / FPS; im = G["base"](t) if "base" in G else Image.open(f"{W}/f/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
     G["draw"](im, t)
     for i, a, b, y, lines in G["CAP"]:
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
@@ -95,6 +97,6 @@ mixd = np.tanh((voice * 1.15 + sfx * .5 + bgm * .42 * duck) * 1.1)
 with wave.open(f"{W}/mix.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd * 32000).astype(np.int16).tobytes())
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix.wav",
     "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-    "-vf", "unsharp=5:5:0.5,scale=out_color_matrix=bt709", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(END), OUT], stdin=subprocess.PIPE)
+    "-vf", ("" if "base" in G else "unsharp=5:5:0.5,") + "scale=out_color_matrix=bt709", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(END), OUT], stdin=subprocess.PIPE)
 for n in range(round(END * FPS)): p.stdin.write(frame(n).tobytes())
 p.stdin.close(); sys.exit(p.wait())

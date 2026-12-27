@@ -9,6 +9,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | 同じ牛丼なのに、店内と持ち帰りで90円差（漫画風） | 代替品 |
+| 05 | 減税の前に、なぜ値上げラッシュ（漫画風） | 値上げの時期 |
+| 06 | お米はなぜ急に安くなった（漫画風） | 在庫 |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +33,17 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画風の作り方（04〜06が見本）
+白黒＋赤と黄色、太い線、網点、コマ割り。3Dから作るので動きもつく。描画は3本同時でも速い（1枚1〜3秒）。
+- 準備：上の0に加えて `pip install opencv-python-headless OpenEXR`。W に `s/` を作り、フォント `MPLUS1p-Black`（ofl/mplus1p）、`DelaGothicOne-Regular`（ofl/delagothicone）、`ReggaeOne-Regular`（ofl/reggaeone）も置く
+- 声と時間割は同じ。`common/timeline.py W .8`
+- `NN/scene.py`：`common/manga.py` の部品でコマごとに `@shot(名前, 開始, 終了, 幅, 高さ)` を書く。表情は `fc.set(t, "w s gape sweat")` のように組み合わせる
+- `NN/direct.py`：`common/manga2d.py` でページ（PAGES）、字幕（C_）、描き文字、吹き出し、効果音を書く
+- 下見：`python3 NN/scene.py W --step 16 --ss 1` → `overlay.py ... --still 秒,秒`。本番：`python3 NN/scene.py W --skip`（下見の絵は先に消す）
+- 灰色を使うと網点になる。色は赤と黄色だけにすると漫画らしい
+- Cycles の `use_persistent_data` は、表情の切り替えで巨大な黒丸が出るので使わない
+- 声の読み間違いに注意（「商売」が「しょうたい」に聞こえたので、ひらがなで読ませ直した）
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
