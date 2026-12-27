@@ -84,6 +84,17 @@ class Face:
         for e in s.eyes: e.scale = (1, .5, 1.2 * b)
         s.m[0].hide_render, s.m[1].hide_render = sad, not sad
 
+def person(col, cap=None, hair="5B3A29", k=1, hold=None):
+    """まるい人。(全体, 体, 顔, 足2つ, 手2つ) を返す。-y を向く"""
+    r = empty(); r.scale = (k,) * 3; b = empty((0, 0, 0), r); sk = mat("FFCF9E", .5)
+    ball(.5, (0, 0, .62), mat(col, .5), b, (1, .85, 1.15)); ball(.47, (0, 0, 1.45), sk, b, seg=32)
+    if cap: ball(.5, (0, .04, 1.6), mat(cap, .5), b, (1, 1, .8)); ball(.34, (0, -.38, 1.72), mat(cap, .5), b, (1, .7, .16))
+    else: ball(.5, (0, .07, 1.56), mat(hair, .6), b, (1, .97, .92), 32)
+    f = Face(b, 0, -.43, 1.4, 1.05)
+    feet = [ball(.17, (q * .22, -.05, .1), mat("22304F", .5), r, (1, 1.4, .7)) for q in (-1, 1)]
+    hands = [ball(.15, (q * .55, -.15, .75), sk, b, seg=16) for q in (-1, 1)]
+    return r, b, f, feet, hands
+
 # ---------- 動き ----------
 cl = lambda x: max(0., min(1., x))
 def ease(t, a, d): x = cl((t - a) / d); return x * x * (3 - 2 * x)

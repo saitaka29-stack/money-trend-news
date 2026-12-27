@@ -76,7 +76,13 @@ src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec")
 def frame(n):
     t = n / FPS; im = Image.open(f"{W}/f/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
     G["draw"](im, t)
-    for i, a, b, y, lines in G["CAP"]:
+    for i, a, b, y, en, ja in G.get("SUB", []):   # 海外向け：英語を大きく、日本語を下に小さく。y=英語1行目の高さ
+        s, e = S[i] + D[i] * a, S[i] + D[i] * b
+        if s <= t < e:
+            k = .85 + .15 * pop(t, s, .15); z = min([88] + [int(88 * 960 / font(88).getlength(l.replace("[", "").replace("]", ""))) for l in en])
+            for j, l in enumerate(en): text(im, (540, y + j * z * 1.17), l, z, k)
+            text(im, (540, y + (len(en) - 1) * z * 1.17 + 98), ja, min(50, int(50 * 960 / font(50).getlength(ja))), 1)
+    for i, a, b, y, lines in G.get("CAP", []):
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
         if s <= t < e:
             for j, l in enumerate(lines): text(im, (540, y + (j - (len(lines) - 1) / 2) * 104), l, 84, .8 + .2 * pop(t, s, .15))
