@@ -17,7 +17,7 @@ def draw(im, t):
     if S[5] - .1 < t < S[6] - .1: star(im, (505, 610), 1.2 * math.sin(math.pi * min(1, (t - S[5] + .1) / 1.6)))
     vtext(im, t, S[6], q(6, .60), ["値段を決めるのは", "[すごさ]だけではなく"], L + 20, 160, 84); vtext(im, t, q(6, .60), END - .1, ["[足りなさ]です"], L, 160, 122)
 def sound():
-    add(sfx, EV["hit"] - .02, boom(), 1.5); add(sfx, EV["hit"], splash(2.6), 1.1); add(sfx, S[1] + .9, shine(), .4); s_pop(q(1, .48), 500, .3)
+    add(sfx, EV["hit"] - .02, boom(), 1.4); add(sfx, EV["hit"], splash(2.0), .7); add(sfx, S[1] + .9, shine(), .4); s_pop(q(1, .48), 500, .3)
     for a in EV["item"]:
         s_whoosh(a, .45, .8)
         for k in range(7): add(sfx, a + .75 + k * .09, tone(1500 + 210 * (k * 3 % 5), .35, .07, BELL), .09)

@@ -99,6 +99,8 @@ def bgm_wa(END, prog=((50, 57, 62), (46, 53, 62), (48, 55, 64), (45, 57, 62)), b
         add(t0, koto(mid(c[0] - 12), 3, .5), .26); add(t0, taiko(), .30); add(t0 + bar * .625, taiko(.7, 74), .15)
     x = rng.standard_normal(N); fq = np.fft.rfftfreq(N, 1 / R); sp = np.fft.rfft(x); sp *= 1 / (1 + (fq / 420) ** 1.6); x = np.fft.irfft(sp, N); x /= abs(x).max()
     return out + x * .30 * (.55 + .45 * np.sin(2 * np.pi * np.arange(N) / N * 5)) ** 2
-def boom(g=1.): return taiko(1.8, 44) * g + .5 * taiko(1.0, 88) * g
+def boom(g=1.):
+    a = taiko(1.8, 44); b = taiko(1.0, 88); a[:len(b)] += .5 * b
+    return a * g
 def splash(d=1.8): n = int(d * R); x = np.convolve(rng.standard_normal(n), np.ones(5) / 5, "same"); return x * np.exp(-np.arange(n) / R * 2.6) * np.minimum(1, np.arange(n) / 900)
 def shine(up=True): f = [1175, 1319, 1568, 1760, 2093, 2349]; f = f if up else f[::-1]; x = np.zeros(int(1.8 * R)); [x.__setitem__(slice(int(i * .055 * R), int(i * .055 * R) + int(1.2 * R)), x[int(i * .055 * R):int(i * .055 * R) + int(1.2 * R)] + koto(q, 1.2, .6)) for i, q in enumerate(f)]; return x
