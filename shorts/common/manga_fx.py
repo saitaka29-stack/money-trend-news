@@ -17,7 +17,7 @@ def nar(im, y, lines, k=1, size=74):
     """ナレーションの四角い枠"""
     f = font(size); w = max(f.getlength(plain(l)) for l in lines) / 2 + 40; h = len(lines) * size * .62 + 26; w, h = w * k, h * k; d = ImageDraw.Draw(im)
     d.rectangle((540 - w + 12, y - h + 14, 540 + w + 12, y + h + 14), fill=INK); d.rectangle((540 - w, y - h, 540 + w, y + h), fill="white", outline=INK, width=9)
-    if k > .9:
+    if k > .84:
         for j, l in enumerate(lines): rich(d, (540, y + (j - (len(lines) - 1) / 2) * size * 1.22), l, f)
 def don(im, xy, s, size, k=1, rot=-8, col=YE, t=0, jit=0):
     """描き文字（ドン！など）"""
