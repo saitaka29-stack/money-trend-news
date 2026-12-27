@@ -63,7 +63,7 @@ for i in range(22):
 PP = [Person(c, h, b) for c, h, b in (("FF6B8A", "5B3426", True), ("4C9BFF", "2A2630", False), ("7BC950", "7A4A2A", False), ("FFB52E", "33262B", True), ("9B6BFF", "4A2F2A", False))]
 
 e = lambda i, k: S[i] + D[i] * k
-SIT = e(0, .42); LOOP = e(6, 1) + .12; FALL = e(2, .1); STAY = e(2, .62); BUY = e(5, .1); GAP = e(4, .5)
+SIT = e(0, .42); LOOP = e(6, 1) + .12; FALL = e(2, .1); STAY = e(2, .68); BUY = e(5, .1); GAP = e(4, .5)
 json.dump(dict(sit=SIT, loop=LOOP, fall=FALL, stay=STAY, gap=GAP), open(f"{W}/events.json", "w"))
 FULL, TOP, BOT = quad(26, 1894), quad(26, 900, 0, 40), quad(926, 1894, 40, 0)
 Y0 = ("focus", "FFF0A8", "FFD23A", "2B2030", .5, .5); R0 = ("focus", "FFD5D5", "FF9C9C", "3A1520", .5, .5); G0 = ("dots", "E4FFE9", "8CEBAA"); B0 = ("dots", "EAF4FF", "8FC4FF"); P0 = ("dots", "FFEAF0", "FFA9BE")
@@ -117,7 +117,7 @@ def update(t):
         for i, p in enumerate(PP):
             a = BUY + i * .22; k = ease(t, a, .9); g = mix((2.3 - (i % 3) * .5, -2.0 - i * .5, 0), (-2.35 + (i % 3) * 1.05, -2.6 - (i // 3) * 1.1, 0), k); p.pose(t, g, 1 if 0 < k < 1 else 0, .25 * abs(math.sin(t * 7 + i)) if k >= 1 else 0, ph=i, up=1 if k >= 1 else 0)
         return [panel("a", FULL, (0, 0, .95), (0, -14.0, 6.2), ("sky", "FFF6DC", "FFD98A", "FFE9BF", .5))]
-    m = e(6, .52)                                                          # まとめ：値札が磁石のように人を引く
+    m = e(6, .61)                                                          # まとめ：値札が磁石のように人を引く
     if t < m:
         x = -1.0 * math.cos((t - S[6]) * 2.6); T_1010.pose((x, .4, 3.0), 1.15, .08 * math.sin(t * 6))
         for i, p in enumerate(PP[:4]): p.pose(t, (keyed(t - .12 - i * .05, [(0, (x,)), (99, (x,))])[0] * .8 + (i - 1.5) * .95, -.6 - (i % 2) * .8, 0), 1, 0, ph=i, up=1)

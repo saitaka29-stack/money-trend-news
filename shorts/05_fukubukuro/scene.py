@@ -53,7 +53,7 @@ HZ = empty(); box((1.5, .9, 1.1), (0, 0, .55), GRAY, HZ, .08); noline(text("ハ�
 SALE = empty(); prism([(-1.15, 0), (1.15, 0), (1.15, 1.0), (-1.15, 1.0)], .16, (0, 0, 0), mat("FFE03A", .5), SALE, .1); noline(text("値下げ", .68, (0, -.1, .5), RED, SALE))
 
 e = lambda i, k: S[i] + D[i] * k
-OP = e(0, .28); LOOP = e(6, 1) + .12; FIL = e(3, .34); OP5 = e(5, .2); TERM = e(6, .55)
+OP = e(0, .28); LOOP = e(6, 1) + .12; FIL = e(3, .42); OP5 = e(5, .2); TERM = e(6, .62)
 json.dump(dict(op=OP, loop=LOOP, fil=FIL, op5=OP5, term=TERM), open(f"{W}/events.json", "w"))
 FULL, TOP, BOT = quad(26, 1894), quad(26, 900, 0, 40), quad(926, 1894, 40, 0)
 Y0 = ("focus", "FFF0A8", "FFD23A", "2B2030", .5, .52); R0 = ("focus", "FFD5D5", "FF9C9C", "3A1520", .5, .5); B0 = ("dots", "EAF4FF", "8FC4FF"); D0 = ("focus", "8E86B8", "4C4478", "120C22", .5, .5); G0 = ("dots", "E4FFE9", "8CEBAA")
