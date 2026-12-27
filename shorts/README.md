@@ -9,6 +9,8 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | 客ゼロの文房具店はなぜ潰れない（漫画） | 法人との継続取引 |
+| 05 | クレーンゲーム、500円で取れたら店は損？（漫画） | 平均で考える |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +32,16 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（04・05が見本）
+Blenderは使わず、`manga/kit.js` の部品（人物・コマ・吹き出し・描き文字・集中線・網点）をSVGで描く。色は白黒＋お金の黄色。1本の書き出しは1〜2分。
+1. フォントは作業フォルダ W の**1つ上**に `MPLUSRounded1c-Black.ttf` と `DelaGothicOne-Regular.ttf`（google/fonts の ofl/delagothicone）、W の中にも前者を置く
+2. 声は上と同じ。3.8-flash-tts が上限なら `gemini-3.8-flash-lite-tts` でもよい（上限の表示が出ても、少し待つと通ることがある）
+3. `python3 common/timeline.py W .75 24`、`W/events.json` と `W/anchors.json` は `{}`
+4. `NN/scene.js` に絵と字幕（CAP）、`NN/direct.py` に効果音を書く
+5. 下見：`node manga/render.js NN W --still 0,3.5,8`　本番：`node manga/render.js NN W` → `CRF=22 python3 common/overlay.py NN W 出力.mp4`
+
+人物の種類は keeper（店主）/ student / girl / guy / kid / lady / manager（店長）。
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
