@@ -113,7 +113,7 @@ ASK = S[0] + D[0] * (.72 if EN else .62)
 A0 = ((0, 0, 1.8), (0, -10.0, 3.1)); A1 = ((0, 0, 1.95), (0, -11.0, 3.5))
 CROWD = ((BX, 4.2, .6), (BX, -11.5, 13.5)); NEAR = ((BX, 1.6, 1.6), (BX, -8.6, 6.4))
 SHOW1 = S[1] + D[1] * .55; RISE = S[2] + .15; LIT = S[2] + D[2] * .55
-SWAP = S[3] + D[3] * (.46 if EN else .5); WAVE = S[4] + D[4] * .1; WEND = S[4] + D[4] * .82
+SWAP = S[3] + D[3] * (.46 if EN else .5); WAVE = S[4] + D[4] * .1; WEND = S[4] + D[4] * (.5 if EN else .62)
 C2 = S[6] - .12; BACK = S[6] + D[6] * (.47 if EN else .41)
 CUT = [(0, "A"), (S[1] - .16, "B"), (S[3] - .16, "C"), (S[4] - .16, "B"), (C2, "C"), (BACK, "A")]
 for n, i in enumerate(ORDER): WHEN[i] = WAVE + (WEND - WAVE) * n / (len(ORDER) - 1)
