@@ -5,7 +5,7 @@ kit.py の形・動きの部品をそのまま使い、素材と書き出しだ�
 import kit
 from kit import *
 
-INK, YEL = "15120F", "FFC91F"
+INK, YEL = "15120F", os.environ.get("ACCENT", "FFC91F")     # 差し色は panels.py で決める
 _t = {}
 def _tree(name):
     m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree; n.nodes.clear()
@@ -57,9 +57,9 @@ def box(size, loc, m, parent=None, bevel=0):
     o = kit.box(size, loc, m, parent, .012); o.data.shade_flat(); return o
 
 class MFace:
-    """漫画の顔。mood: norm / wow / happy / sly"""
+    """漫画の顔。mood: norm / wow / happy / sly / sad"""
     def __init__(s, p, x, y, z, k=1, gap=.3, mouth=True):
-        s.g = {n: empty((x, y, z), p) for n in ("norm", "wow", "happy", "sly")}; s.eyes = []
+        s.g = {n: empty((x, y, z), p) for n in ("norm", "wow", "happy", "sly", "sad")}; s.eyes = []
         for q in (-1, 1):
             c = (q * gap * k, 0, 0)
             e = ball(.13 * k, c, FLAT, s.g["norm"], (.8, .35, 1.3)); s.eyes.append(e); ball(.05 * k, (-.035 * k, -.13 * k, .05 * k), PAPER, e, seg=12)
@@ -67,7 +67,10 @@ class MFace:
             line([(c[0] + math.cos(math.pi * i / 10) * .15 * k, -.02, math.sin(math.pi * i / 10) * .14 * k - .05 * k) for i in range(11)], .035 * k, FLAT, s.g["happy"])
             e = ball(.13 * k, c, FLAT, s.g["sly"], (1, .35, .75)); ball(.045 * k, (-.04 * k, -.13 * k, .02 * k), PAPER, e, seg=12)
             line([(c[0] - .19 * k, -.05, (.19 + q * .07) * k), (c[0] + .19 * k, -.05, (.19 - q * .07) * k)], .035 * k, FLAT, s.g["sly"])
+            e = ball(.12 * k, c, FLAT, s.g["sad"], (.8, .35, 1.1)); ball(.045 * k, (-.03 * k, -.12 * k, .04 * k), PAPER, e, seg=12)
+            line([(c[0] - q * .16 * k, -.05, .3 * k), (c[0] + q * .16 * k, -.05, .19 * k)], .03 * k, FLAT, s.g["sad"])
         if mouth:
+            line([(math.cos(math.pi * i / 12) * .13 * k, -.02, -.3 * k + math.sin(math.pi * i / 12) * .08 * k) for i in range(13)], .03 * k, FLAT, s.g["sad"])
             arc = lambda w, h, z: [(math.cos(math.pi * i / 12) * w * k, -.02, z * k - math.sin(math.pi * i / 12) * h * k) for i in range(13)]
             line(arc(.13, .08, -.2), .03 * k, FLAT, s.g["norm"]); line(arc(.18, .07, -.2), .03 * k, FLAT, s.g["sly"])
             ball(.15 * k, (0, 0, -.36 * k), FLAT, s.g["wow"], (.8, .3, 1.15)); ball(.2 * k, (0, 0, -.27 * k), FLAT, s.g["happy"], (1, .3, .8))

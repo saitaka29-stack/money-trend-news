@@ -3,7 +3,7 @@ import math, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 X, Y = 1080, 1920
-INK, YEL, WH = (21, 18, 15), (255, 201, 31), (255, 255, 255)
+INK, WH = (21, 18, 15), (255, 255, 255); YEL = tuple(bytes.fromhex(os.environ.get("ACCENT", "FFC91F")))
 W = None; _f = {}; _bg = {}
 def font(n, name="DelaGothicOne-Regular"): return _f.setdefault((n, name), ImageFont.truetype(f"{W}/{name}.ttf", n))
 RD = "MPLUSRounded1c-Black"; RG = "ReggaeOne-Regular"
