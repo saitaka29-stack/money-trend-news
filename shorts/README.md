@@ -41,6 +41,9 @@
 3. `NN/story.js` に字幕 `CAP`・7ページの絵 `PAGES`・効果音 `SFX`・曲 `MUSIC` を書く。部品は `common/manga.js`
 4. 下見：`node common/render.js NN W --still 0,2,4`　本番：`node common/render.js NN W`
 5. 仕上げ：`python3 common/mix.py W 出力.mp4`
+- 声の切り分けは ffmpeg の `-ss`/`-t` を `-i` の**前**に書く（後ろに書くと atempo で位置がずれ、最後の文が切れる）
+- 字幕とコマの切り替え（`CAP` と `m = s + d * .xx`）は、声の間（silencedetect）の位置に合わせる
+- 声の無料枠は日本時間17時（夏は16時）ごろに戻る。無音の t0〜t6.wav を置けば声なしの下見版が作れる
 - 字幕は高さ1510、注記は1668。主役は高さ1380より上に置く
 
 ## 注意
