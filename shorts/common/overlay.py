@@ -1,22 +1,34 @@
 """3D画像に字幕を載せ、音を混ぜてMP4にする。動画ごとの内容は各フォルダの direct.py に書く。
-使い方: python3 overlay.py 動画フォルダ 作業フォルダ 出力.mp4   /   確認用の静止画: 最後に --still 秒,秒,..."""
-import json, math, subprocess, sys, wave
+使い方: python3 overlay.py 動画フォルダ 作業フォルダ 出力.mp4   /   確認用の静止画: 最後に --still 秒,秒,...
+英語版: 出力の次に --en。画像は日本語版と共用し、文ごとに再生の速さを合わせる（timeline_en.json, t0_en.wav… を使う）。
+events.json の数はすべて「秒」にすること（英語版の時刻に自動で直すため）"""
+import glob, json, math, os, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 V, W, OUT = sys.argv[1:4]
 sys.path.insert(0, V)
 T = json.load(open(f"{W}/timeline.json")); S, D, END = T["start"], T["dur"], T["end"]
+EN = "--en" in sys.argv; TJ = T
+if EN: T = json.load(open(f"{W}/timeline_en.json")); S, D, END = T["start"], T["dur"], T["end"]
+def warp(t, a, b):
+    """時刻tを、片方の言語の時間からもう片方の時間へ直す"""
+    k = lambda T: [0] + [v for s, d in zip(T["start"], T["dur"]) for v in (s, s + d)] + [T["end"]]
+    return float(np.interp(t, k(a), k(b)))
+def conv(v): return {k: conv(x) for k, x in v.items()} if isinstance(v, dict) else [conv(x) for x in v] if isinstance(v, list) else warp(v, TJ, T)
 EV, ANC = json.load(open(f"{W}/events.json")), json.load(open(f"{W}/anchors.json"))
 FPS, X, Y = 24, 1080, 1920
 WH, YE, RE, GR, DK = "#FFFFFF", "#FFE03A", "#FF4D4D", "#1FBF5B", "#1A1420"
+if EN: EV = conv(EV)
 _f = {}
 def font(n): return _f.setdefault(n, ImageFont.truetype(f"{W}/MPLUSRounded1c-Black.ttf", n))
 def pop(t, a, d=.22):
     x = (t - a) / d
     return 0 if x < 0 else 1 if x >= 1 else 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2
-def fidx(t): return min(int(t * T["fps"] + 1e-6), T["frames"] - 1)
+def fidx(t): return min(int((warp(t, T, TJ) if EN else t) * TJ["fps"] + 1e-6), TJ["frames"] - 1)
 def anchor(k, t): return ANC[k][fidx(t)]
 def text(im, xy, line, size, k=1, col=WH, stroke=None):
+    w = font(100).getlength(line.replace("[", "").replace("]", "")) / 100 * size
+    if w > 1000: size *= 1000 / w
     size = max(8, int(size * k)); f = font(size); st = int(size * .16) if stroke is None else stroke
     parts, cur, c = [], "", col
     for ch in line + "]":
@@ -73,8 +85,12 @@ def music(chords, pat, root):
 G = {k: v for k, v in globals().items() if not k.startswith("__")}
 src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec"), G)     # CAP, draw, sound, MUSIC
 
+def img(i):
+    p = f"{W}/f/{i:04d}.png"
+    if "--still" in sys.argv and not os.path.exists(p): p = min(glob.glob(f"{W}/f/*.png"), key=lambda q: abs(int(q[-8:-4]) - i))   # 下見では一番近いコマ
+    return p
 def frame(n):
-    t = n / FPS; im = Image.open(f"{W}/f/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
+    t = n / FPS; im = Image.open(img(fidx(t))).convert("RGB").resize((X, Y), Image.LANCZOS)
     G["draw"](im, t)
     for i, a, b, y, lines in G["CAP"]:
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
@@ -83,17 +99,17 @@ def frame(n):
     return im
 
 if "--still" in sys.argv:
-    for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still_{float(v):05.2f}.jpg", quality=88)
+    for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still{"_en" if EN else ""}_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
 G["sound"](); voice = np.zeros(N); bgm = music(*G["MUSIC"])
 for i, s in enumerate(S):
-    w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
+    w = wave.open(f"{W}/t{i}{"_en" if EN else ""}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)
     add(voice, s, x * .13 / np.sqrt(np.mean(x[np.abs(x) > .01] ** 2)))
 k = np.ones(int(.15 * R)) / int(.15 * R); duck = 1 - .5 * np.clip(np.convolve(np.abs(voice), k, "same") * 25, 0, 1)
 mixd = np.tanh((voice * 1.15 + sfx * .5 + bgm * .42 * duck) * 1.1)
-with wave.open(f"{W}/mix.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd * 32000).astype(np.int16).tobytes())
-p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix.wav",
+with wave.open(f"{W}/mix{"_en" if EN else ""}.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd * 32000).astype(np.int16).tobytes())
+p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix{"_en" if EN else ""}.wav",
     "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
     "-vf", "unsharp=5:5:0.5,scale=out_color_matrix=bt709", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(END), OUT], stdin=subprocess.PIPE)
 for n in range(round(END * FPS)): p.stdin.write(frame(n).tobytes())
