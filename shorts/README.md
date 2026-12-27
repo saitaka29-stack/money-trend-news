@@ -9,6 +9,8 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | 半額シールを貼られた弁当（ドラマ風） | サンクコスト |
+| 05 | くっつかないのりが付箋になる（ドラマ風・実話） | 弱みは使い道で強みになる |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -17,12 +19,19 @@
 - 物に目と口をつけてキャラにする。本物の紙幣や企業ロゴは再現しない
 - 数字は出典を確認し、目安なら画面と説明文に「※」で書く。諸説あるものは「と言われています」
 
+## ドラマ風の型（04・05）
+- モノを主人公にした「僕」のひとり語り。冒頭の謎 → 危機 → 気づき（学び） → 最初に悲しかった物の意味がひっくり返って終わる
+- 部品は `common/drama.py`：表情（happy / sad / shock）・涙・視線の `Actor`、腕つきの人物 `Person`、カット割り `shots`、場面ごとの照明 `Lights`、揺れ `shake`
+- 1文＝1〜2カット。悲しい場面は暗く寒色、救われる場面は明るく暖色にする
+- 声は `tts_all.py` の4番目で変えられる（04はLeda、05はAchird）。5番目に演じ方を書ける（3.8以外のモデルだけ）。間は文の途中を0.26秒ほどに詰める
+- キャラの形は、別の物に見えないか下見で確かめる（05は丸を重ねた形をやめ、キャップ付きのしずくにした）
+
 ## 手順（02・03が見本。01は共通化する前の古い作り）
 作業フォルダ W はリポジトリの外に作り、`W/f/` と `W/MPLUSRounded1c-Black.ttf` を用意する。
 
 0. 準備：`pip install bpy pillow numpy`。フォントは `https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Black.ttf`
 1. `NN_名前/lines.json` に7文を書く
-2. 声：`python3 common/tts_all.py NN/lines.json W/all.wav gemini-3.8-flash-tts`（全文を1回で読む。同じ文を2回読むことがある）。
+2. 声：（切り分けは `common/cut.py` でもできる）`python3 common/tts_all.py NN/lines.json W/all.wav gemini-3.8-flash-tts`（全文を1回で読む。同じ文を2回読むことがある）。
    ffmpeg の silencedetect で文の切れ目を探し、`atempo=1.12`・24kHz・モノラルで `W/t0.wav`〜`t6.wav` に切り分け、文字起こしで確認する
 3. `python3 common/timeline.py W`
 4. `NN/scene.py`（3D）と `NN/direct.py`（字幕・ラベル・効果音）を書く。部品は `common/kit.py`
