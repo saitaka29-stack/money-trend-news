@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 V, W, OUT = sys.argv[1:4]
 sys.path.insert(0, V)
 T = json.load(open(f"{W}/timeline.json")); S, D, END = T["start"], T["dur"], T["end"]
-EV, ANC = json.load(open(f"{W}/events.json")), json.load(open(f"{W}/anchors.json"))
+EV, ANC = [json.load(open(f"{W}/{k}.json")) if "--audio" not in sys.argv else {} for k in ("events", "anchors")]
 FPS, X, Y = 24, 1080, 1920
 WH, YE, RE, GR, DK = "#FFFFFF", "#FFE03A", "#FF4D4D", "#1FBF5B", "#1A1420"
 _f = {}
@@ -93,6 +93,7 @@ for i, s in enumerate(S):
 k = np.ones(int(.15 * R)) / int(.15 * R); duck = 1 - .5 * np.clip(np.convolve(np.abs(voice), k, "same") * 25, 0, 1)
 mixd = np.tanh((voice * 1.15 + sfx * .5 + bgm * .42 * duck) * 1.1)
 with wave.open(f"{W}/mix.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd * 32000).astype(np.int16).tobytes())
+if "--audio" in sys.argv: sys.exit()   # 漫画版：音だけ作り、絵は manga_render.js
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix.wav",
     "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
     "-vf", "unsharp=5:5:0.5,scale=out_color_matrix=bt709", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(END), OUT], stdin=subprocess.PIPE)
