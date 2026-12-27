@@ -9,6 +9,8 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | 婚約指輪「給料3か月分」は誰が決めた（漫画） | アンカリング |
+| 05 | エレベーターの鏡は誰のため（漫画） | リフレーミング |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +32,15 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（04・05が見本）
+白黒＋差し色1色の漫画を SVG で描く。Blender も画像生成も使わない。1本の書き出しは数分。
+
+1. 声の用意は上の0〜2と同じ。フォントは `W/r.ttf`（MPLUSRounded1c-Black）、`W/dela.ttf`（DelaGothicOne）、`W/reggae.ttf`（ReggaeOne）も置く
+2. `python3 common/timeline.py W .85 24`、`W/events.json` と `W/anchors.json` は `{}` でよい
+3. `NN/scene.js` に絵と字幕、`NN/direct.py` に効果音と曲を書く。部品（人物・吹き出し・集中線・トーン・字幕）は `common/manga.js`
+4. 下見：`node common/manga_render.js NN W --still 0.5,3,6`
+5. 本番：`node common/manga_render.js NN W 0 4` を 0〜3 で同時に動かし、`python3 common/overlay.py NN W 出力.mp4`
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す

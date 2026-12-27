@@ -1,6 +1,6 @@
 """3D画像に字幕を載せ、音を混ぜてMP4にする。動画ごとの内容は各フォルダの direct.py に書く。
 使い方: python3 overlay.py 動画フォルダ 作業フォルダ 出力.mp4   /   確認用の静止画: 最後に --still 秒,秒,..."""
-import json, math, subprocess, sys, wave
+import json, math, os, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 V, W, OUT = sys.argv[1:4]
@@ -74,7 +74,7 @@ G = {k: v for k, v in globals().items() if not k.startswith("__")}
 src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec"), G)     # CAP, draw, sound, MUSIC
 
 def frame(n):
-    t = n / FPS; im = Image.open(f"{W}/f/{fidx(t):04d}.png").convert("RGB").resize((X, Y), Image.LANCZOS)
+    t = n / FPS; p = f"{W}/f/{fidx(t):04d}"; im = Image.open(p + (".jpg" if os.path.exists(p + ".jpg") else ".png")).convert("RGB").resize((X, Y), Image.LANCZOS)
     G["draw"](im, t)
     for i, a, b, y, lines in G["CAP"]:
         s, e = S[i] + D[i] * a, S[i] + D[i] * b
