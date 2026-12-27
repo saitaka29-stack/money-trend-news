@@ -91,3 +91,48 @@ function flame(x, y, r, t, col = RED) {
   const f = (k, q) => shape(() => { const a = Math.sin(t * 17) * .3 * k, b = Math.cos(t * 13) * .25 * k; c.moveTo(x - k, y); c.bezierCurveTo(x - k * 1.5, y - k * 1.2, x - k * .3 + a * .5, y - k * 1.3, x + b, y - k * 3 - a * .5); c.bezierCurveTo(x + k * .4, y - k * 1.7, x + k * 1.6 + a * .5, y - k * 1.2, x + k, y); c.quadraticCurveTo(x, y + k * .9, x - k, y); }, q, 0);
   f(r, col); f(r * .5, "#fff");
 }
+// ---- 人物（胸から上）。kind 0=ツンツン髪 1=長い髪 2=会社員 / mood: angry wow cool bored happy / hand: 髪を直す手
+const BLU = "#0C9BE0";
+const star = (x, y, r, col = PAP, lw = 6, a = 0) => at(x, y, a, 1, 1, () => shape(() => { for (let i = 0; i < 4; i++) { const p = i * TAU / 4, q = p + TAU / 8; c[i ? "lineTo" : "moveTo"](Math.cos(p) * r, Math.sin(p) * r); c.quadraticCurveTo(Math.cos(q) * r * .16, Math.sin(q) * r * .16, Math.cos(p + TAU / 4) * r, Math.sin(p + TAU / 4) * r); } c.closePath(); }, col, lw));
+function person(x, y, s, t, { kind = 0, mood = "angry", rot = 0, hand = 0 } = {}) {
+  at(x, y, rot, s, s, () => {
+    if (kind === 1) shape(() => { c.moveTo(-190, -210); c.quadraticCurveTo(-290, 60, -236, 400); c.lineTo(236, 400); c.quadraticCurveTo(290, 60, 190, -210); c.closePath(); }, INK, 12);
+    const neck = () => { c.moveTo(-76, 170); c.lineTo(-92, 300); c.lineTo(0, 390); c.lineTo(92, 300); c.lineTo(76, 170); c.closePath(); };
+    shape(() => { c.moveTo(-330, 1500); c.lineTo(-310, 480); c.quadraticCurveTo(-290, 330, -90, 290); c.lineTo(90, 290); c.quadraticCurveTo(290, 330, 310, 480); c.lineTo(330, 1500); c.closePath(); }, kind === 1 ? PAP : kind ? tone(12, .36) : INK, 12);
+    shape(neck, PAP, 11); clip(neck, () => { c.fillStyle = tone(12, .34); c.fillRect(-100, 170, 200, 105); });
+    if (kind === 2) { for (const d of [-1, 1]) shape(poly([[0, 385], [96 * d, 290], [130 * d, 360], [44 * d, 440]]), PAP, 9); shape(poly([[-26, 392], [26, 392], [16, 430], [44, 600], [0, 640], [-44, 600], [-16, 430]]), INK, 8); }
+    for (const d of [-1, 1]) if (kind !== 1) shape(ell(194 * d, 10, 32, 50, .12 * d), PAP, 11);
+    const f = () => { c.moveTo(-188, -130); c.quadraticCurveTo(-204, 60, -156, 140); c.quadraticCurveTo(-90, kind === 1 ? 232 : 240, 0, 254); c.quadraticCurveTo(90, kind === 1 ? 232 : 240, 156, 140); c.quadraticCurveTo(204, 60, 188, -130); c.closePath(); };
+    shape(f, PAP, 12); clip(f, () => { c.fillStyle = tone(12, .25); c.beginPath(); c.moveTo(200, -100); c.lineTo(140, 20); c.lineTo(150, 120); c.lineTo(66, 260); c.lineTo(260, 260); c.fill(); c.fillRect(-220, -140, 440, 70);
+      if (mood === "cool" || mood === "happy") for (const d of [-1, 1]) for (let i = 0; i < 3; i++) shape(() => { c.moveTo(118 * d + i * 15 - 14, 92); c.lineTo(118 * d + i * 15 - 26, 114); }, null, 5, RED); });
+    const shut = mood === "happy" || (mood !== "wow" && (t + kind * .9 + .8) % 2.9 < .09 && t > .5);
+    for (const d of [-1, 1]) at(86 * d, 6, 0, 1, 1, () => {
+      if (shut) shape(() => c.arc(0, mood === "happy" ? 26 : -4, 44, mood === "happy" ? 3.5 : .4, mood === "happy" ? 5.9 : 2.75), null, 13);
+      else { const wow = mood === "wow", half = mood === "cool" || mood === "bored", top = wow ? -76 : half ? -24 : -44, e = () => { c.moveTo(-56, -6); c.quadraticCurveTo(-4, top, 56, -10); c.quadraticCurveTo(56, 42, 8, wow ? 56 : 44); c.quadraticCurveTo(-46, 42, -56, -6); };
+        shape(e, PAP, 7); clip(e, () => { const px = mood === "bored" ? 20 : 0; if (wow || mood === "angry") shape(ell(d * (wow ? 0 : -8), 2, 13, 17), INK, 0); else { shape(ell(px, 6, 30, 36), INK, 0); if (mood === "cool") { star(px - 8, -2, 19, PAP, 0); shape(ell(px + 12, 20, 6), PAP, 0); } else shape(ell(px - 8, -4, 8), PAP, 0); } });
+        shape(() => { c.moveTo(-62, -8); c.quadraticCurveTo(-4, top - 6, 62, -14); }, null, 15); if (kind === 1) for (const k of [0, 1]) shape(() => { c.moveTo(56 * d - k * 14 * d, -14 - k * 8); c.lineTo(80 * d - k * 14 * d, -34 - k * 10); }, null, 8); }
+      const [a, b] = { angry: [-34, -84], wow: [-96, -92], cool: [-66, -78], bored: [-52, -50], happy: [-70, -78] }[mood];   // 眉：内側a 外側b
+      shape(poly([[-58 * d, a - 14], [62 * d, b - 8], [66 * d, b + 6], [-54 * d, a + 14]]), INK, 4); });
+    if (kind === 2) { for (const d of [-1, 1]) shape(rr(86 * d - 74, -52, 148, 112, 26), null, 10); shape(() => { c.moveTo(-14, -4); c.lineTo(14, -4); }, null, 10); }
+    shape(() => { c.moveTo(6, 74); c.lineTo(-10, 100); c.lineTo(8, 104); }, null, 7);
+    if (mood === "wow") shape(ell(0, 168, 26, 36), INK, 0);
+    else if (mood === "angry") { const m = () => { c.moveTo(-70, 200); c.quadraticCurveTo(-60, 136, 0, 134); c.quadraticCurveTo(60, 136, 70, 200); c.closePath(); }; shape(m, PAP, 9); clip(m, () => { for (let i = -3; i < 4; i++) shape(() => { c.moveTo(i * 20, 130); c.lineTo(i * 20, 204); }, null, 4); shape(() => { c.moveTo(-80, 170); c.lineTo(80, 170); }, null, 5); }); }
+    else if (mood === "cool") shape(() => { c.moveTo(-40, 160); c.quadraticCurveTo(14, 182, 60, 142); }, null, 10);
+    else if (mood === "bored") { const o = .5 + .5 * Math.sin(t * 5); shape(ell(0, 168, 26 + 8 * o, 10 + 30 * o), INK, 0); }
+    else { const m = () => { c.moveTo(-70, 134); c.quadraticCurveTo(0, 152, 70, 134); c.quadraticCurveTo(56, 214, 0, 216); c.quadraticCurveTo(-56, 214, -70, 134); }; shape(m, INK, 8); clip(m, () => shape(ell(0, 212, 40, 28), RED, 0)); }
+    if (kind === 0) shape(poly([[-206, 40], [-268, -40], [-214, -60], [-312, -170], [-218, -166], [-290, -300], [-168, -244], [-176, -380], [-70, -284], [-10, -420], [44, -290], [150, -390], [150, -260], [280, -310], [212, -178], [318, -176], [214, -70], [262, -36], [206, 40], [184, -50], [150, -124], [120, -40], [78, -142], [30, -50], [-12, -146], [-70, -44], [-94, -136], [-146, -46], [-160, -124], [-188, -40]]), INK, 9);
+    if (kind === 1) shape(() => { c.moveTo(-214, 120); c.quadraticCurveTo(-270, -330, 0, -336); c.quadraticCurveTo(270, -330, 214, 120); c.quadraticCurveTo(196, -40, 150, -120); c.lineTo(120, -58); c.lineTo(86, -124); c.lineTo(40, -56); c.lineTo(4, -128); c.lineTo(-44, -56); c.lineTo(-80, -124); c.lineTo(-124, -58); c.lineTo(-152, -118); c.quadraticCurveTo(-196, -40, -214, 120); }, INK, 9);
+    if (kind === 2) shape(() => { c.moveTo(-200, 20); c.quadraticCurveTo(-240, -200, -130, -270); c.quadraticCurveTo(60, -350, 190, -230); c.quadraticCurveTo(236, -140, 200, 20); c.lineTo(182, -60); c.quadraticCurveTo(170, -130, 100, -150); c.quadraticCurveTo(-30, -130, -80, -190); c.quadraticCurveTo(-110, -120, -170, -110); c.lineTo(-186, -40); c.closePath(); }, INK, 9);
+    c.fillStyle = PAP; for (const [a, b, r] of [[-120, -232, -.6], [-60, -262, -.25], [110, -246, .45]]) at(a, b, r, 1, 1, () => { c.beginPath(); c.moveTo(0, -36); c.quadraticCurveTo(13, 0, 0, 36); c.quadraticCurveTo(-5, 0, 0, -36); c.fill(); });
+    if (mood === "angry") at(138, -200, .2, 1 + .12 * Math.sin(t * 20), 1 + .12 * Math.sin(t * 20), () => { for (let i = 0; i < 4; i++) at(0, 0, i * TAU / 4, 1, 1, () => { for (const [w, q] of [[30, PAP], [15, RED]]) shape(() => { c.moveTo(14, 58); c.quadraticCurveTo(14, 14, 58, 14); }, null, w, q); }); });
+    if (hand > 0) { const w = Math.sin(t * 15) * 26, hx = lerp(330, 176 + w, hand), hy = lerp(700, -226 + Math.abs(w) * .7, hand);
+      for (const [lw, q] of [[116, PAP], [94, INK]]) { c.beginPath(); c.moveTo(250, 1100); c.quadraticCurveTo(500, 260, hx + 34, hy + 60); c.lineWidth = lw; c.strokeStyle = q; c.lineCap = "round"; c.stroke(); }
+      for (let i = 0; i < 4; i++) shape(ell(hx - 54 + i * 9, hy - 36 + i * 24, 40, 15, -.35 + i * .12), PAP, 8); shape(ell(hx + 14, hy + 8, 50, 54), PAP, 9); shape(ell(hx + 14, hy + 8, 38, 42), PAP, 0); }
+  });
+}
+// 揺れ・注釈・字幕。HITS=[[秒,強さ]], CAP=[[文,開始,終了,行,強調色]]
+function stage(t, HITS, draw) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = PAP; c.fillRect(0, 0, X, Y); c.save(); let sx = 0, sy = 0;
+  for (const [h, a] of HITS) if (t >= h && t < h + .3) { const k = a * (1 - (t - h) / .3); sx += Math.sin((t - h) * 95) * k * .6; sy += Math.cos((t - h) * 80) * k; }
+  c.translate(X / 2 + sx, Y / 2 + sy); c.scale(1.03, 1.03); c.translate(-X / 2, -Y / 2); draw(); c.restore(); }
+function note(s) { c.font = "30px Rounded"; c.textAlign = "center"; c.textBaseline = "middle"; const w = c.measureText(s).width + 50; c.fillStyle = PAP; c.fillRect(540 - w / 2, 72, w, 46); c.fillStyle = "#333"; c.fillText(s, 540, 96); }
+function captions(t, S, CAP, y = 1530) { for (const [i, a, b, l, hi] of CAP) if (t >= S[i] + a && t < S[i] + b) box(l, 540, y, l.some(q => q.replace(/[\[\]]/g, "").length > 11) ? 68 : 80, .8 + .2 * back(seg(t, S[i] + a, .14)), { hi: hi || RED }); }
