@@ -59,7 +59,7 @@ ink(0); box((60, 80, .2), (Q, 0, -.1), mat("9BDB7E", flat=True), bevel=0); ink(.
 for q in (-1, 1): box((.9, .12, .9), (Q + q * 1.45, 1.2, 1.5), mat("BFE9FF"))
 
 F0 = ((0, 0, 2.15), (0, -13, 3.0)); MAPC = ((O, .4, .6), (O, -9.5, 13.5)); BYE = ((0, 0, 1.7), (0, -11.5, 2.5)); CUTC = ((0, 0, 2.0), (0, -9.6, 2.7)); FACE = ((0, 0, 2.15), (0, -6.6, 2.4)); HOUC = ((Q, 0, 2.0), (Q, -12.6, 3.0)); LINE = ((0, 0, 1.95), (0, -12, 2.8)); STAR = ((0, 0, 1.75), (0, -10, 2.2))
-SPR = S[0] + D[0] * .52; RAZT = S[1] + D[1] * .5; TEN = S[2] + D[2] * .58; HOU = S[4] + D[4] * .25; PRI = S[5] + D[5] * .62; STP = S[6] + D[6] * .28; HOME = S[6] + D[6] * .72
+SPR = S[0] + D[0] * .52; RAZT = S[1] + D[1] * .5; TEN = S[2] + D[2] * .58; HOU = S[4] + D[4] * .25; PRI = S[5] + D[5] * .72; STP = S[6] + D[6] * .28; HOME = S[6] + D[6] * .72
 CUT = [SPR, S[1] - .15, S[2] - .15, S[3] - .15, S[4] - .15, S[5] - .15, S[6] - .15, HOME]
 json.dump(dict(cut=CUT, raz=RAZT, ten=TEN, hou=HOU, pri=PRI, stp=STP, home=HOME), open(f"{W}/events.json", "w"))
 
