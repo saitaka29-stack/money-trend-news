@@ -38,11 +38,11 @@ def sound():
     for k in range(6): s_tick(.1 + k * .5, .3)
     s_whoosh(S[1] - .35, .5, .8)
     for k in range(12): s_pop(S[1] + .15 + k * .05, 380 + k * 25, .12)
-    s_ng(S[2] + D[2] * .3, .22); s_pop(S[2] + D[2] * .6, 640, .35); s_whoosh(S[3] - .3, .45)
-    for k, u in enumerate(EV["key"]): s_pop(u, 420 + 70 * k, .38)
+    s_ng(S[2] + D[2] * .3, .22); s_pop(S[2] + D[2] * .6, 640, .35); s_whoosh(S[3] - .45, .2, .4)
+    for k, u in enumerate(EV["key"]): s_pop(u, 420 + 70 * k, .14)
     s_whoosh(S[4] - .2, .45, .8)
     for k, u in enumerate(EV["drop"]): s_thud(u + .06, .5); s_pop(u + .06, 440 + 60 * k, .25)
     s_whoosh(EV["go"], .6, .8); t = EV["go"] + .35
-    while t < EV["done"] - .3: s_tick(t, .22); add(sfx, t + .1, noise(.16, .06, 5), .22); t += .23
-    for k in range(6): s_ok(EV["go"] + 1.2 + k * .5, .05)
+    while t < EV["done"] - .3: g = .25 if t > S[6] else .7; s_tick(t, .22 * g); add(sfx, t + .1, noise(.16, .06, 5), .22 * g); t += .23
+    for k in range(6): s_ok(EV["go"] + 1.2 + k * .5, .015)
     s_tada(EV["done"], .2); s_whoosh(EV["bye"] + .1, .7, 1.2); s_ok(EV["bye"], .12); s_whoosh(EV["next"] - .1, .5, .9)
