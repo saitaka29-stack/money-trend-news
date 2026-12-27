@@ -2,7 +2,8 @@
 import base64, json, sys, urllib.request, wave
 L, OUT, M = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
 text = "\n\n".join(L)
-if "3.8" not in M: text = "明るくテンポのよい解説ナレーションで、段落の間は1秒あけて読んでください:\n\n" + text
+EN = "_en" in sys.argv[1]
+if "3.8" not in M: text = ("Read this as a bright, upbeat YouTube Shorts narrator with an American accent, pausing one second between paragraphs:\n\n" if EN else "明るくテンポのよい解説ナレーションで、段落の間は1秒あけて読んでください:\n\n") + text
 body = {"contents": [{"parts": [{"text": text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}}}}
 try:
     r = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{M}:generateContent", json.dumps(body).encode(), {"Content-Type": "application/json"})
