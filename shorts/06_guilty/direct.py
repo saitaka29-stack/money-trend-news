@@ -30,7 +30,7 @@ def p1(im, t):
         if t > at(1, a): tag2(im, x, y, s, "#4B8B6A", max(8, int(76 * back((t - at(1, a)) / .18))))
 def p2(im, t):
     b = at(2, .55); wait_box(im, t, P[2], 1214, "#4B1787", "#2B0B52"); panel(im, t, P[2], (24, 24, 1056, 1190), "enter", (1.0, 1.15), (.5, .4), enter="U", shake=30, tilt=(0, 24), lines=dict(inner=1.0)); panel(im, t, b, (24, 1214, 1056, 1896), "gasp", (1.0, 1.12), (.5, .4), enter="L", tilt=(24, 0), shake=16)
-    sfx_text(im, t, P[2] + .15, P[3], (250, 190), "ドン!!", 170, YL, 10, edge=INK); bubble(im, t, at(2, .22), P[3], (880, 830), ["ギルティ", "参上"], 58, (-170, -130), True, True); sfx_text(im, t, b + .15, P[3], (850, 1290), "ざわっ", 100, PU, -8)
+    sfx_text(im, t, P[2] + .15, P[3], (250, 190), "ドン!!", 170, YL, 10, edge=INK); bubble(im, t, at(2, .22), P[3], (850, 850), ["ギルティ", "参上"], 58, (-170, -130), True, True); sfx_text(im, t, b + .15, P[3], (850, 1290), "ざわっ", 100, PU, -8)
 def p3(im, t):
     b = at(3, .3); wait_box(im, t, P[3], 784, "#4B1787", "#2B0B52"); panel(im, t, P[3], (24, 24, 1056, 760), "tired", (1.0, 1.12), (.4, .6), enter="D", tilt=(0, 20)); panel(im, t, b, (24, 784, 1056, 1896), "whisper", (1.0, 1.14), (.5, .4), enter="0", tilt=(20, 0))
     sfx_text(im, t, at(3, .04), P[4], (240, 150), "ぐったり", 105, "#5B5B70", 8); bubble(im, t, b + .35, P[4], (205, 1010), ["今日くらい", "いいだろ?"], 52, (240, 60), False, True)
@@ -50,10 +50,10 @@ def p6(im, t):
         g = tone(w, h, "#E3D3F7", "#F7F1FF", 30, 7).copy(); k = ease((t - at(6, .45)) / .8)
         for i in range(9): put(g, cut("goody", 430), (420 + i * 175 - u * 260 - 160 * k, 560 - 16 * abs(math.sin(u * 9 + i))), 3 * math.sin(u * 9 + i))
         d = ImageDraw.Draw(g); d.line((0, 566, w, 566), fill=INK, width=9)
-        if t > at(6, .3): put(g, cut("villain", 860), (-260 + 760 * k + 30 * max(0, u - 3), 1420 - 14 * abs(math.sin(u * 8)) * (1 if k < 1 else .3)), 2 * math.sin(u * 8))
+        if t > at(6, .3): put(g, cut("villain", 860), (-260 + 600 * k + 30 * max(0, u - 3), 1420 - 14 * abs(math.sin(u * 8)) * (1 if k < 1 else .3)), 2 * math.sin(u * 8))
         return g
     panel(im, t, P[6], (24, 24, 1056, 1470), stage, enter="U"); panel(im, t, P[6], (24, 1494, 1056, 1896), strip(), enter="U")
-    sfx_text(im, t, at(6, .08), 99, (300, 100), "← みんな", 80, "#5B5B70", 0, 0); sfx_text(im, t, at(6, .52), 99, (790, 720), "ガラ空き →", 88, PU, 0, 2)
+    sfx_text(im, t, at(6, .08), 99, (300, 100), "← みんな", 80, "#5B5B70", 0, 0); sfx_text(im, t, at(6, .52), 99, (800, 720), "ガラ空き →", 88, PU, 0, 2)
 def base(t): im = Image.new("RGB", (X, Y), PAPER); play(im, t, list(zip(P, (p0, p1, p2, p3, p4, p5, p6)))); return im
 def draw(im, t): pass
 def sound():
