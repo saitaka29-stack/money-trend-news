@@ -5,7 +5,7 @@ exec(open(os.path.join(V, "../common/sounds.py")).read())
 C = 1640; at_ = lambda i, k: S[i] + D[i] * k
 if EN:
     CAP = [(0, 0, 1.12, C, ["Did you know that", "[money has a lifespan?]"]), (1, 0, .58, C, ["A one dollar bill lasts", "[about 7 years]"]), (1, .6, 1.07, C, ["A hundred?", "[About 24]"]), (2, 0, .5, C, ["Small bills are", "[used more often]"]), (2, .5, 1.08, C, ["so they pass through", "[more hands]"]),
-        (3, 0, .35, C, ["Back at the", "[Federal Reserve]"]), (3, .35, .62, C, ["machines [check them]"]), (3, .62, 1.06, C, ["and worn-out bills", "[get shredded]"]), (4, 0, 1.12, C, ["That's old money,", "[every single year]"]), (5, 0, .42, C, ["[Fresh bills]", "take their place"]), (5, .42, 1.07, C, ["so everyone can", "[trust their cash]"]),
+        (3, 0, .31, C, ["Back at the", "[Federal Reserve]"]), (3, .31, .57, C, ["machines [check them]"]), (3, .57, 1.06, C, ["and worn-out bills", "[get shredded]"]), (4, 0, 1.12, C, ["That's old money,", "[every single year]"]), (5, 0, .42, C, ["[Fresh bills]", "take their place"]), (5, .42, 1.07, C, ["so everyone can", "[trust their cash]"]),
         (6, 0, .4, C, ["[Trust] needs", "[maintenance]"]), (6, .42, 1.12, C, ["And that's why your money", "[keeps on traveling]"])]
     TT, TQ, TS = "IT'S STILL MONEY...", "[Why shred it?!]", (92, 128); L = dict(lg="$100", sm="$1", lgv="about 24 years", smv="about 7 years", yr=lambda y: f"YEAR {int(y)}", ok="OK", ng="WORN OUT", top="THOUSANDS OF", big="TONS", note="* U.S. cash, rough estimate", key="TRUST", sub="= regular maintenance", n1="* Federal Reserve estimates, 2025")
     fmt, SZ, KZ = (lambda q: "TONS"), 185, 200
