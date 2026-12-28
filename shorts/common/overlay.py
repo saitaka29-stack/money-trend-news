@@ -101,7 +101,7 @@ def frame(n):
 if "--still" in sys.argv:
     for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still{"_en" if EN else ""}_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
-G["sound"](); voice = np.zeros(N); bgm = music(*G["MUSIC"])
+G["sound"](); voice = np.zeros(N); bgm = G["music"](*G["MUSIC"])
 for i, s in enumerate(S):
     w = wave.open(f"{W}/t{i}{"_en" if EN else ""}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)
@@ -109,6 +109,7 @@ for i, s in enumerate(S):
 k = np.ones(int(.15 * R)) / int(.15 * R); duck = 1 - .5 * np.clip(np.convolve(np.abs(voice), k, "same") * 25, 0, 1)
 mixd = np.tanh((voice * 1.15 + sfx * .5 + bgm * .42 * duck) * 1.1)
 with wave.open(f"{W}/mix{"_en" if EN else ""}.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd * 32000).astype(np.int16).tobytes())
+if "--audio" in sys.argv: sys.exit()     # 音だけ作って確認する
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix{"_en" if EN else ""}.wav",
     "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
     "-vf", "unsharp=5:5:0.5,scale=out_color_matrix=bt709", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(END), OUT], stdin=subprocess.PIPE)
