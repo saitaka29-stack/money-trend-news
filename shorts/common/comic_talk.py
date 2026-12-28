@@ -7,7 +7,9 @@ def _t(i, q):
 # ---------- 漫画の部品 ----------
 _g = {}
 def sf(n): return _g.setdefault(n, ImageFont.truetype(SFXF, n))
-_tag = tag
+_tag, _text = tag, text
+def text(im, xy, line, size, k=1, *a, **b):
+    if k > .15: _text(im, xy, line, size, k, *a, **b)
 def tag(im, xy, s, size, k, *a):
     if k > .15: _tag(im, xy, s, size, k, *a)
 def shout(im, xy, s, size, k=1, rot=0, col="#FF3B3B", edge="#FFFFFF"):

@@ -28,7 +28,7 @@ class Shelf:
         for i, (o, l, r, f, q) in enumerate(s.p):
             e = cl(a * 1.9 - i * .16); e = e * e * (3 - 2 * e); fl = (f[0], f[1], f[2] + .12 * math.sin(t * 5 + i) * (1 - e)); o.location = mix(fl, l, e); o.rotation_euler = (0, r + (q + .15 * math.sin(t * 4 + i)) * (1 - e), 0)
         for i, o in enumerate(s.sc):
-            e = cl(a * 2 - 1); x = (-1, 1)[i % 2]; o.location = mix((x * (2.5 - .5 * (i // 2)), -1.2, 1.4 + 1.45 * (i % 3) + .15 * math.sin(t * 6 + i)), (x * 1.12, -.15, 3.3) if i < 2 else (x * 1.32, -.3, .55), e)
+            e = cl(a * 2 - 1); x = (-1, 1)[i % 2]; o.location = mix((-1.45 if i == 0 else x * (2.5 - .5 * (i // 2)), -1.2, (3.3 if i == 0 else 1.4 + 1.45 * (i % 3)) + .15 * math.sin(t * 6 + i)), (x * 1.12, -.15, 3.3) if i < 2 else (x * 1.32, -.3, .55), e)
             o.rotation_euler = (0, (1 - e) * (1.2 * x + t * 5) + (0 if i < 2 else x * math.pi / 2) * e, 0)
         s.pt.location = (.55 + 4 * math.sin(wob), -.1, 3.2) if a > .95 else HIDE; s.pt.rotation_euler = (0, -wob * 1.5, 0)
 class Hammer:
