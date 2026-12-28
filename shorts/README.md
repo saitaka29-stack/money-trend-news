@@ -9,6 +9,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | ゲーム機の値上げとAI（漫画・日英） | 需要と供給 |
+| 05 | カカオは半値、チョコは高いまま（漫画・日英） | 仕入れの時間差 |
+| 06 | 銀行はなぜ利息をくれる（漫画・日英） | 利ざや |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +33,19 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（04〜06。白黒＋差し色1色。3Dより速く、1本数分で描ける）
+作業フォルダ W の下に `NN_名前/ja` と `NN_名前/en` を作る。フォント4つ（MPLUSRounded1c-Black、DelaGothicOne、ReggaeOne、Bangers）も google/fonts から W に入れる。
+
+1. `NN_名前/ja.json` と `en.json` に7文ずつ書く
+2. 声：Geminiの回数が残っていれば上の手順2。なければ `common/tts_local.py`（回数制限なし。日本語=VOICEVOX、英語=Kokoro）
+   - 仮想環境に `kokoro-onnx soundfile` と voicevox_core 0.16.0（GitHub）を入れる
+   - `W/vv/` に voicevox_vvm の `0.vvm`、voicevox_onnxruntime 1.17.3、open_jtalk の辞書。`W/ko/` に kokoro-onnx の `k.onnx` と `v.bin`
+   - 説明文に「VOICEVOX:春日部つむぎ」のクレジットを必ず入れる
+3. `python3 common/timeline.py W/NN/ja`
+4. `NN_名前/manga.js` に7場面を書く（日英共通。`L('日本語','English')` で切り替え）。部品は `common/manga/props.js`、線・トーン・吹き出しは `engine.js`
+5. 下見：`node common/manga/render.js $PWD/NN W/NN/ja ja W --still 0,2,4 出力の頭`
+6. 本番：`--still` なしで同じ命令 → `python3 common/manga/mix.py W/NN/ja 出力.mp4 0`（最後の数字はBGM 0〜2）
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
