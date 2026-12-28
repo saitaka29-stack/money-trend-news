@@ -35,8 +35,8 @@ def sound():
     t = S[1] - .1; k = 0
     while t < EV["up"]: add(sfx, t, noise(.2, .07, 2) * np.sin(np.pi * np.arange(int(.2 * R)) / (.2 * R)), .55 if k % 2 else .4); t += .285; k += 1
     for k in range(6): s_clink(EV["up"] + .1 + k * .11, .12, 1); s_drip(EV["up"] + k * .11, .15, 500 + 60 * k)
-    for k in range(9): s_tick(S[2] + k * .11, .12)
-    s_wave(EV["go"] - .2, 2.4, .5); s_whoosh(EV["go"], .3, .8)
+    for k in range(9): s_tick(S[2] + k * .11, .05)
+    s_wave(EV["go"] + .1, 2.2, .3); s_whoosh(EV["go"], .3, .8)
     for k in range(3): s_pop(S[3] + .25 + k * .15, 480 - k * 50, .3)
     s_ng(EV["flop"], .45); add(sfx, EV["flop"] + .3, swoop(400, 130, .8), .3)
     t = S[3] + .5

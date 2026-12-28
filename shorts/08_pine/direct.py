@@ -42,8 +42,8 @@ def sound():
     s_ok(EV["hand"] + .45, .22); s_pop(S[4] - .15, 700, .5); s_tada(S[4], .18)
     t = EV["next"]; s_whoosh(t - .1, .4, .4); k = 0
     while t < EV["arr"] - .1: add(sfx, t, tone(620 if k % 2 else 480, .1, .02, ((1, 1), (2.7, .4))), .4); t += .17; k += 1
-    add(sfx, EV["arr"] - .05, brass(41, .8) + .8 * brass(48, .8), .13); s_wave(EV["arr"], 2.2, .4)
-    t = EV["pour"]; k = 0
+    add(sfx, EV["arr"] - .05, brass(41, .7) + .8 * brass(48, .7), .11); s_wave(EV["arr"] - .3, 1.3, .3)
+    t = EV["pour"] + .35; k = 0
     while t < EV["back"] - .45: s_pop(t + .25, 260 + (k * 53) % 260, .13); t += .115; k += 1
     f = EV["fall"]; add(sfx, f, swoop(1100, 260, .5), .22); [add(sfx, f + .5 + a, tone(1400 - 180 * k, .5, .12, BELL), .3 * .6 ** k) for k, a in enumerate((0, .16, .27))]; s_ng(f + .55, .3)
     s_whoosh(EV["back"], .3, .4); s_ok(EV["crown"] + .28, .25); s_fanfare(EV["crown"] + .3, .055)
