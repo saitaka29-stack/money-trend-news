@@ -28,7 +28,8 @@ def draw(im, t):
         text(im, (540, 1815), "※ジンバブエ（2009年）　お札の絵はイメージです", 34, stroke=5)
     if S[5] < t < S[6] - .2:
         text(im, (540, 260), "これが[インフレ]", 128, pop(t, S[5], .2)); x, y = anchor("pile", t)
-        if t > EV["bundles"][3]: tag(im, (x, 500), "お金が増える", 50, pop(t, EV["bundles"][3]), GR); tag(im, (anchor("tag", t)[0], 500), "値段が上がる", 50, pop(t, S[5] + D[5] * .8), RE)
+        if t > EV["bundles"][3]: tag(im, (x, 500), "お金が増える", 50, pop(t, EV["bundles"][3]), GR)
+        if t > S[5] + D[5] * .8: tag(im, (anchor("tag", t)[0], 500), "値段が上がる", 50, pop(t, S[5] + D[5] * .8), RE)
 def sound():
     s_crowd(0, 1.6, .16); s_paper(0, .5, .3)
     for k in range(26):
