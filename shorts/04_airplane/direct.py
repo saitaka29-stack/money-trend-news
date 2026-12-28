@@ -35,7 +35,7 @@ def draw(im, t):
     if hooky(t):
         k = 1 + .02 * math.sin(t * 8); big(im, (540, 170), L("その席、", "YOUR SEAT"), L(150, 165), k); big(im, (540, 345), L("[2人]に売れてる!?", "SOLD [TWICE]?!"), L(136, 165), k)
         if t < BOOM or t >= END - .55:
-            for a in (.05, .62): onoma(im, (L(850, 860), 1210 if a < .1 else 560), L("ドクン", "BA-DUM"), 120, t, a, .42, -10 if a < .1 else 12, WH)
+            for a in (.05, .62): onoma(im, (230 if a < .1 else 850, 560), L("ドクン", "BA-DUM"), 120, t, a, .42, -10 if a < .1 else 12, WH)
         else:
             u = t if t < E_["cut"] else t - E_["home"] + BOOM; bubble(im, (285, 600), L(["私の席です!"], ["That's mine!"]), (290, 730), 54, pop(u, BOOM + .1), True); bubble(im, (800, 520), L(["いや、私の!"], ["No, MINE!"]), (800, 730), 54, pop(u, BOOM + .3), True)
         box_text(im, (900 if LANG == "ja" else 880, 1330 - 100), [L("※イメージです", "*Dramatized")], 30, bw=3)
@@ -67,7 +67,7 @@ def draw(im, t):
         if t > a + .1: big(im, (540, 520), L("乗れなかったのは[1人]", "left behind: [1]"), 100, pop(t, a + .1), hi=RE); d = ImageDraw.Draw(im); r = 150 + 12 * math.sin(t * 9); [d.ellipse((x - r - w, y - r + 60 - w, x + r + w, y + r + 60 + w), outline=c, width=q) for w, c, q in ((6, DK, 26), (0, RE, 14))]
         box_text(im, (540, 1665), L(["※2023年7〜9月、国土交通省の資料から計算", "協力して便を変えた人は含みません"], ["*Jul-Sep 2023, from Japan transport ministry data.", "Excludes volunteers who switched flights."]), 32, bw=3)
     else:
-        k = E_["take"]; v = int(100 * (1 - cl((t - k - .25) / .9))); big(im, (540, 190), L("空席の価値", "Empty seat value"), 110, pop(t, S[6])); big(im, (540, 380), f"[{v}%]", 230, 1 + (.5 * (1 - cl((t - k - 1.15) / .12)) if t > k + 1.15 else 0), hi=RE if v < 50 else YE)
+        k = E_["take"]; v = int(100 * (1 - cl((t - k - .25) / .9))); z = t > k + 1.15; big(im, (540, 760 if z else 190), L("空席の価値", "Empty seat value"), 110, pop(t, S[6])); big(im, (540, 980 if z else 380), f"[{v}%]", 300 if z else 230, 1 + (.5 * (1 - cl((t - k - 1.15) / .12)) if t > k + 1.15 else 0), hi=RE if v < 50 else YE)
         onoma(im, (300, 1200), L("ゴォォォ", "WHOOOSH"), 170, t, k + .1, 1.3, 14, WH)
 def sound():
     for a in (.05, .62): s_heart(a)
