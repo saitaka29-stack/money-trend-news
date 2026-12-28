@@ -18,6 +18,9 @@ CAP = [(i, _t(i, a) / D[i], _t(i, b) / D[i], 1700 if i == 1 or S[i] + _t(i, a) >
 # ---------- 漫画の部品 ----------
 _g = {}
 def sf(n): return _g.setdefault(n, ImageFont.truetype(SFXF, n))
+_tag = tag
+def tag(im, xy, s, size, k, *a):
+    if k > .15: _tag(im, xy, s, size, k, *a)
 def shout(im, xy, s, size, k=1, rot=0, col="#FF3B3B", edge="#FFFFFF"):
     """描き文字：白フチ＋黒フチ、斜め"""
     if k <= .02: return
@@ -45,6 +48,7 @@ def title(im, t):
 def at(n, t): return ANC[fidx(t)].get(n)
 L = (lambda a, b: a) if JA else (lambda a, b: b)
 def draw(im, t):
+    t = fidx(t) / T["fps"]     # 3Dのコマと同じ時刻で描く（場面の切り替わりをそろえる）
     c = EV["cut"]; q = lambda a, d=.2: pop(t, a, d); w = 1 + .06 * math.sin(t * 22)
     if t < c[1]:
         if t > .2: shout(im, (L(890, 850), L(500, 560)), L("ドスン!!", "WHAM!!"), L(112, 150), q(.2) * w, 12)
@@ -106,7 +110,7 @@ def s_glint(t, g=.13): [add(sfx, t + k * .035, tone(f, .8, .22, BELL), g) for k,
 def s_coin(t, g=.2): add(sfx, t, tone(1976, .1, .06), g); add(sfx, t + .07, tone(2637, .5, .16, ((1, 1), (2, .3))), g)
 def s_riser(t, d, g=.3): n = int(d * R); q = np.arange(n) / n; add(sfx, t, (np.sin(2 * np.pi * np.cumsum(np.geomspace(200, 1100, n)) / R) * .5 + .5 * rng.standard_normal(n) * .4) * q ** 2, g)
 def sound():
-    c = EV["cut"]; e = EV; s_whoosh(0, .8, .25); s_boom(e["land"], 1.0); s_boing(e["land"] + .06, 230, .34); s_boing(1.0, 330, .3)
+    c = EV["cut"]; e = EV; s_boom(e["land"] - .15, .42); s_boing(1.0, 330, .3)
     for k in range(4): s_pop(1.2 + k * .48, 300 + 25 * k, .16)
     s_whoosh(c[1] - .1, .5, .35)
     for k in range(20): s_pop(e["fill"] + k * .04, 420 + 22 * k, .15)
@@ -119,5 +123,5 @@ def sound():
 def gate(tt):
     """BGMを止めて言葉を立たせる場所"""
     e = EV; g = np.ones_like(tt)
-    for a, b, v in ((.2, .62, .0), (e["b2"] - .05, e["cut"][3], .25), (e["b3"] - .05, e["cut"][4], .0), (e["n6"] - .45, e["n6"], .0)): g = np.where((tt >= a) & (tt < b), v, g)
+    for a, b, v in ((0, S[0] + .75, .0), (e["b2"] - .05, e["cut"][3], .25), (e["b3"] - .05, e["cut"][4], .0), (e["n6"] - .45, e["n6"], .0)): g = np.where((tt >= a) & (tt < b), v, g)
     k = int(.02 * R); return np.convolve(g, np.ones(k) / k, "same")
