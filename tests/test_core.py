@@ -532,3 +532,15 @@ def test_annotate_skips_terms_inside_existing_explanation():
 
     s = "投資の詰め合わせパック（＝投資信託）の順位"
     assert annotate(s) == s
+
+
+def test_sent_this_week_uses_japan_monday(tmp_path):
+    from datetime import datetime, timezone
+    from src.dedup import SentStore
+
+    s = SentStore(tmp_path / "h.json")
+    s.records = [{"url": "u", "sent_at": "2026-12-27T22:40:00+00:00"}]  # 月曜 7:40 JST
+    assert s.sent_this_week(datetime(2026, 12, 28, 2, 0, tzinfo=timezone.utc))      # 同じ月曜の11時
+    assert not s.sent_this_week(datetime(2027, 1, 3, 22, 30, tzinfo=timezone.utc))  # 次の月曜 7:30
+    s.records = [{"url": "u", "sent_at": "2026-12-27T14:00:00+00:00"}]  # 日曜 23:00 JST＝先週分
+    assert not s.sent_this_week(datetime(2026, 12, 28, 2, 0, tzinfo=timezone.utc))

@@ -29,6 +29,7 @@ def main() -> int:
     load_dotenv(ROOT / ".env")
     ap = argparse.ArgumentParser(description="週刊お金・トレンドAI新聞")
     ap.add_argument("--dry-run", action="store_true", help="LINE送信せず文面を表示する")
+    ap.add_argument("--force", action="store_true", help="今週すでに配信済みでも送る")
     ap.add_argument("--mode", choices=["push", "subscribers", "broadcast"], default=os.getenv("DELIVERY_MODE", "push"))
     ap.add_argument("--format", choices=["text", "flex"], default="text", help="LINEメッセージ形式")
     ap.add_argument("--fixture", type=Path, help="RSSの代わりに保存済み記事JSONを使う（オフライン確認用）")
@@ -54,6 +55,10 @@ def main() -> int:
 
     # F5 重複除外
     store = SentStore(args.history)
+    if not args.dry_run and not args.force and store.sent_this_week():
+        # Google Apps Script の起動と GitHub の定期実行の、両方が動いても1回しか送らない
+        log.info("今週はすでに配信済みなので、何もしません（もう一度送るときは --force）")
+        return 0
     fresh = store.filter_new(articles)
     log.info("配信済み・重複を除いて %d件", len(fresh))
     if len(fresh) < 3:

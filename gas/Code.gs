@@ -316,6 +316,37 @@ function notify_(subject, message) {
 }
 
 /** 動作確認用：エディタでこの関数を実行すると、名簿シート作成と通知メールのテストができる */
+// ---- 毎週月曜7時ごろに、GitHub の配信を起動する（GitHub の定期実行は数時間遅れることがあるため）----
+// 準備：GitHub のトークンを「プロジェクトの設定 → スクリプト プロパティ」に GITHUB_TOKEN として登録し、
+//       setupWeeklyTrigger を1回だけ実行する
+function dispatchWeekly() {
+  const token = prop_('GITHUB_TOKEN', '');
+  const repo = prop_('GITHUB_REPO', 'saitaka29-stack/money-trend-news');
+  if (!token) { notify_('配信を起動できませんでした', 'スクリプト プロパティに GITHUB_TOKEN がありません。'); return; }
+  const res = UrlFetchApp.fetch(`https://api.github.com/repos/${repo}/actions/workflows/weekly.yml/dispatches`, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+    payload: JSON.stringify({ ref: 'main', inputs: { dry_run: 'false', mode: 'auto' } }),
+    muteHttpExceptions: true,
+  });
+  const code = res.getResponseCode();
+  if (code !== 204) {
+    notify_('配信を起動できませんでした',
+      `GitHub への起動依頼が失敗しました（${code}）。\n${res.getContentText().slice(0, 300)}\n\n` +
+      'トークンの期限切れ・権限不足の可能性があります。予備として GitHub の定期実行が遅れて動きます。');
+  }
+  return code;
+}
+/** 1回だけ実行：毎週月曜 7:00 ごろ（前後15分）に dispatchWeekly が動くように予約する */
+function setupWeeklyTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'dispatchWeekly')
+    .forEach(t => ScriptApp.deleteTrigger(t)); // 何回実行しても予約は1つだけ
+  ScriptApp.newTrigger('dispatchWeekly').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY)
+    .atHour(7).nearMinute(0).inTimezone('Asia/Tokyo').create();
+  Logger.log('予約しました：毎週月曜 7:00 ごろ（前後15分）');
+}
+
 function setupAndTest() {
   sheet_();
   notify_('テスト通知', 'この通知が届けば、メール通知の設定はOKです。');

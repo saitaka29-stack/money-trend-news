@@ -79,3 +79,19 @@ Apps Script のコードを貼り替えたら、**デプロイ → デプロイ�
 2. 残った最後の行が `};` であることを確認する（古い版で GEMINI_API_KEY の行が無い人は、`};` が9行目なので10行目から消す）
 3. 11行目に、`Code_更新用_11行目から.gs` の中身を全部貼る
 4. 💾 保存 → デプロイ → デプロイを管理 → ✏️ → 新バージョン → デプロイ
+
+
+## 月曜7時ごろに確実に届ける（GitHub の定期実行の遅れ対策）
+GitHub の定期実行は、混雑で数時間遅れることがあります。そこで Apps Script が毎週月曜 7:00 ごろ（前後15分）に GitHub の配信を起動します。
+GitHub の定期実行（7:30）も予備として残しますが、配信は週1回だけです（後から動いた方は「今週は配信済み」で何もしません）。
+
+1. GitHub で起動用のトークンを作る
+   右上のアイコン → Settings → 左下 Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
+   - Token name：`money-trend-news 起動用`
+   - Expiration：1年など（切れたらメールで知らせます）
+   - Repository access：**Only select repositories** → `money-trend-news`
+   - Permissions → Repository permissions → **Actions：Read and write**
+   - Generate token → `github_pat_` で始まる文字をコピー
+2. Apps Script の ⚙️（プロジェクトの設定）→ 一番下「スクリプト プロパティ」→ 追加
+   - プロパティ：`GITHUB_TOKEN` ／ 値：1のトークン → 保存
+3. エディタ上部の関数の選択で **setupWeeklyTrigger** を選んで ▶ 実行（初回は許可を求められるので許可）

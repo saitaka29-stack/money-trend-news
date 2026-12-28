@@ -2,7 +2,9 @@ name: weekly-digest
 
 on:
   schedule:
-    # 毎週月曜 7:30 JST（= 日曜 22:30 UTC）。GitHubの混雑で数分〜数十分遅れることがあります
+    # 予備：毎週月曜 7:30 JST（= 日曜 22:30 UTC）。GitHubの定期実行は混雑で数時間遅れることがあるため、
+    # 本命は Google Apps Script が月曜7時ごろに起動する（gas/Code.gs の dispatchWeekly）。
+    # どちらが先に動いても、配信は週1回だけ（2回目は「今週は配信済み」で何もしない）
     - cron: "30 22 * * 0"
   workflow_dispatch:
     inputs:
@@ -13,8 +15,12 @@ on:
       mode:
         description: "配信モード"
         type: choice
-        options: [push, subscribers, broadcast]
-        default: push
+        options: [auto, push, subscribers, broadcast]
+        default: auto   # auto = Variables の DELIVERY_MODE に従う
+      force:
+        description: "今週すでに配信済みでも、もう一度送る"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # 配信履歴 data/sent_urls.json をコミットするため
@@ -30,6 +36,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 待たされた実行でも、最新の配信履歴を見て二重配信を防ぐ
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -64,7 +72,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY || secrets.GEMINI_KEY || secrets.GEMINI_API || vars.GEMINI_API_KEY || vars.GOOGLE_API_KEY }}
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
-          DELIVERY_MODE: ${{ inputs.mode || vars.DELIVERY_MODE || 'push' }}
+          DELIVERY_MODE: ${{ (inputs.mode != '' && inputs.mode != 'auto') && inputs.mode || vars.DELIVERY_MODE || 'push' }}
           # subscribers モード用（Google Apps Script の名簿）。定員は既定40人＝月200通÷最大5回
           SUBSCRIBERS_URL: ${{ secrets.SUBSCRIBERS_URL }}
           SUBSCRIBERS_TOKEN: ${{ secrets.SUBSCRIBERS_TOKEN }}
@@ -72,6 +80,8 @@ jobs:
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python main.py --dry-run
+          elif [ "${{ inputs.force }}" = "true" ]; then
+            python main.py --force
           else
             python main.py
           fi
