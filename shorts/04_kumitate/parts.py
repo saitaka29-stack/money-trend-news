@@ -28,12 +28,15 @@ def s_knock(t, g=.55, f=430):
 def s_coin(t, f, g=.13): add(sfx, t, tone(f, .3, .06, BELL), g); add(sfx, t + .045, tone(f * 1.5, .35, .09, BELL), g)
 def slide(t, d, a, b, g):
     n = int(d * R); w = np.geomspace(a, b, n); add(sfx, t, np.sin(2 * np.pi * np.cumsum(w) / R) * np.sin(np.pi * np.arange(n) / n) ** .5, g)
+def s_whoosh(t, g=.5, d=.5):
+    """雑音の風切り音は息づかいに聞こえるので、木琴を軽くすべらせる音にする"""
+    for k, f in enumerate((523, 659, 784, 1047, 1319)): add(sfx, t + k * d * .13, tone(f, .3, .06, MAR), g * .22)
 def sound():
     for k, h in enumerate(EV["h0"]): s_knock(h, (.75, .85, 1.15)[k], (380, 430, 520)[k])
     add(sfx, 0, wood(330), .6); s_thud(EV["h0"][2], .45); s_ok(EV["h0"][2] + .1, .12)
     s_whoosh(S[1] - .15, .6, .5)
     for k in range(4): s_knock(S[1] + .22 + k * .06, .2, 260 + 30 * k)
-    for k, h in enumerate(EV["h1"]): s_whoosh(h - .28, .2, .26); s_knock(h, .8, 370 + 45 * k)
+    for k, h in enumerate(EV["h1"]): s_knock(h, .8, 370 + 45 * k)
     s_ok(EV["h1"][-1] + .1, .2); s_whoosh(EV["inn"], .5, .5)
     PEN = (784, 880, 988, 1175, 1319, 1568, 1760, 1976)
     for k, h in enumerate(EV["cm"]): s_coin(h, PEN[k], .15)
@@ -45,7 +48,7 @@ def sound():
     s_thud(EV["dr2"] + .33, .45); s_knock(EV["dr2"] + .33, .5, 200)
     for k in range(8): s_coin(EV["drain"] + k * .08, PEN[7 - k] * .5, .08)
     s_ng(EV["drain"] + .75, .25)
-    for k, h in enumerate(EV["h5"]): s_whoosh(h - .28, .25, .26); s_knock(h, .85 + .15 * k, 400 + 70 * k)
+    for k, h in enumerate(EV["h5"]): s_knock(h, .85 + .15 * k, 400 + 70 * k)
     s_tada(EV["done"] + .08, .2); s_thud(EV["done"], .8); s_whoosh(EV["done"] + .05, .4, .7)
     for k in range(5): s_pop(EV["love"] + .1 + k * 2 * E8, 480 + 60 * k, .16)
     s_whoosh(EV["burst"], .6, .45); s_pop(EV["burst"], 300, .4)
