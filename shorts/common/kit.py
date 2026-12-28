@@ -145,4 +145,6 @@ def run(update, anchors, manga=False):
     for f in range(A, min(B, T["frames"]), STEP):
         p = f"{W}/f/{f:04d}.{'exr' if manga else 'png'}"
         if os.path.exists(p) and "--skip" in sys.argv: continue
-        update(f / FPS); r.filepath = p; bpy.ops.render.render(write_still=True)
+        update(f / FPS)
+        for l in [o for o in sc.collection.objects if o.type == "LIGHT"]: l.hide_render = abs(l.location.x - cam.location.x) > 40     # 映っていないセットの照明は計算しない
+        r.filepath = p; bpy.ops.render.render(write_still=True)
