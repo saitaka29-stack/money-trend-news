@@ -87,7 +87,7 @@ CLO = box((.42, .12, .34), HIDE, mat("FF8FAB", .8), RF, .08)
 RG = empty((XG, 0, 0)); box((60, .3, 40), (0, 9, 6), mat("7FB8FF", .8, emit=.15), RG, 0); GL = empty((0, .6, -.6), RG); ball(2.0, (0, 0, 0), mat("58B7F0", .4, coat=.3), GL, seg=48)
 for i in range(16): a, b = i * 2.4, math.asin(-.9 + 1.8 * (i + .5) / 16); ball(.62, (1.62 * math.cos(b) * math.cos(a), 1.62 * math.sin(b), 1.62 * math.cos(b) * math.sin(a)), mat("6CCB7A", .6), GL, (1.05, 1.05, 1.05), 20)
 for i in range(12):
-    a = i * math.pi / 6 + .2; e = empty((2.12 * math.sin(a), -.35 if i % 2 else .35, 2.12 * math.cos(a)), GL); e.rotation_euler = (0, a, 0)
+    a = i * math.pi / 6 + .2; e = empty((1.93 * math.sin(a), .55, 1.93 * math.cos(a)), GL); e.rotation_euler = (0, a, 0)
     if i % 2: box((.36, .36, .36), (0, 0, .15), PAPER, e); cone(.32, .02, .28, (0, 0, .46), mat(("FF5A5F", "FFB400", "8338EC")[i // 2 % 3], .5), e, v=4)
     else: cyl(.05, .25, (0, 0, .1), WOOD, e); cone(.22, .02, .5, (0, 0, .42), mat("2E9E5B", .6), e)
 CLD = []
@@ -110,7 +110,7 @@ def body(t, i, x):
     ARM_.location = HIDE; BA.r.location = HIDE
     if x == XA:
         z = 2.95 - .6 * ease(t, .15, S[1] - .5) + .05 * math.sin(t * 40) * (t > .5) * .5; sw = .1 * math.sin(t * 2.2); BA.r.location = (-1.25 * sw, 0, z - .0); BA.r.rotation_euler = (0, sw + .02 * math.sin(t * 45), 0); BA.r.scale = (1.0,) * 3; BA.set(2, t); wide(BA.f)
-        ARM_.rotation_euler = (0, sw, 0); grab(-1.25 * sw + 1.25 * math.sin(sw), 0, z + 1.38 * math.cos(sw))
+        ARM_.rotation_euler = (0, sw, 0); grab(-1.25 * sw + 1.12 * math.sin(sw), 0, z + 1.24 * math.cos(sw))
         for r, q in zip(RL, (-1, 1)): r.rotation_euler = (q * t * 7, 0, 0)
         SHF.set(t); SHR.location = (.02 * math.sin(t * 50), 0, .02 * abs(math.sin(t * 31)))
         for o in LAMP: o.scale = (1 + .5 * max(0, math.sin(t * 12)),) * 3
