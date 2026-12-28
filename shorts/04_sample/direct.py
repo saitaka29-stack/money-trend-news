@@ -5,14 +5,14 @@ J = [cap(0, 0, 2.25, b1, ["この[ラーメン]、", "[9,800円]"]), cap(0, 2.3,
     cap(1, 0, 1.15, b1, ["正体は…"]), cap(1, 1.15, 3.5, b1, ["お店の前に並ぶ", "[食品サンプル]"]),
     cap(2, 0, .95, b1, ["なぜ、[偽物]に"]), cap(2, .95, 2.95, b1, ["そんな[お金]を", "かけるのでしょう？"]),
     cap(3, 0, c["gl"] - s[3], b1, ["[量]も、[具]も、[見た目]も"]), cap(3, c["gl"] - s[3], 3.0, b1, ["[ひと目]で", "わかるからです"]),
-    cap(4, 0, 1.13, b1, ["[日本語が読めない]", "人にも"]), cap(4, 1.13, 2.5, b1, ["ちゃんと", "[伝わります]"]),
+    cap(4, 0, 1.13, b1, ["[日本語が読めない]", "人にも"]), cap(4, 1.13, 2.5, 1715, ["ちゃんと", "[伝わります]"]),
     cap(5, 0, 2.55, b1, ["入る前の「どんな料理？」", "という[不安]を"]), cap(5, 2.55, 3.8, b1, ["[消してくれる]んです"]),
     cap(6, 0, 1.35, b1, ["百の[説明]より"]), cap(6, 1.35, 2.45, b1, ["一つの[見本]"]), cap(6, 2.5, c["loop"] - s[6], b1, ["[偽物]が、[本物]を", "売っています"])]
 E_ = [cap(0, 0, 2.95, b1, ["This ramen costs", "[9,800 yen]"]), cap(0, 3.0, 4.8, b1, ["And you", "[can't eat it!]"]),
     cap(1, 0, 1.0, b1, ["It's [fake food]"]), cap(1, 1.0, 3.2, b1, ["made for restaurant", "windows in Japan"]),
     cap(2, 0, 2.28, b1, ["So why pay that much", "for a [fake]?"]),
     cap(3, 0, c["gl"] - s[3], b1, ["The [size], the [toppings],", "the [look]"]), cap(3, c["gl"] - s[3], 3.65, b1, ["You get it all", "[at a glance]"]),
-    cap(4, 0, 1.2, b1, ["Can't read [Japanese]?"]), cap(4, 1.2, 2.88, b1, ["No problem.", "[Just point!]"]),
+    cap(4, 0, 1.2, b1, ["Can't read [Japanese]?"]), cap(4, 1.2, 2.88, 1715, ["No problem.", "[Just point!]"]),
     cap(5, 0, 1.05, b1, ["It [answers] your questions"]), cap(5, 1.05, 2.58, b1, ["before you even", "[walk in]"]),
     cap(6, 0, 1.0, b1, ["Don't [explain] it."]), cap(6, 1.0, 1.9, b1, ["[Show it.]"]), cap(6, 1.9, c["loop"] - s[6], b1, ["The [fake] sells", "the [real thing]"])]
 CAP = E_ if EN else J
@@ -57,7 +57,7 @@ def draw(im, t, k):
             lett(im, (xy[0] + (55 if EN and n == "top" else 10), xy[1]), wd, 100 if EN and n == "top" else 150, stampk(t, a + .06), col, 5, .5)
         if t > c["p1"] + .25: q = pop(t, c["p1"] + .25); arrow(im, 175, 905, 470, q)
         if t > c["p2"] + .15:
-            for n, wd, i, off in (("cha", tx("チャーシュー", "PORK"), 0, tx((30, -25), (150, 5))), ("nar", tx("なると", "FISH CAKE"), 1, (-60, 70)), ("egg", tx("味玉", "EGG"), 2, (150, 40))):
+            for n, wd, i, off in (("cha", tx("チャーシュー", "PORK"), 0, tx((30, -25), (215, -12))), ("nar", tx("なると", "FISH CAKE"), 1, (-60, 70)), ("egg", tx("味玉", "EGG"), 2, (150, 40))):
                 x, y = anchor("top." + n, t); lett(im, (max(170, x + off[0]), y + off[1]), wd, 50, pop(t, c["p2"] + .18 + i * .1), "#FFFFFF", 0, 0, RE, ROUND)
         if t > c["p3"]: [twinkle(im, x, y, r, t, p) for x, y, r, p in ((930, 1130, 75, 0), (840, 1290, 44, 2), (170, 1420, 58, 4), (970, 1440, 46, 1))]
         if t >= c["gl"]: star(im, (790, 905), 270, 112, stampk(t, c["gl"]), RE, 16, 4); lett(im, (790, 905), tx("一発！", "GOT IT!"), 108, stampk(t, c["gl"]), YE, -6 + w * .5, .6)
@@ -72,7 +72,7 @@ def draw(im, t, k):
         elif t >= h + .75: lett(im, (540, 300), tx("いらっしゃい！", "WELCOME!"), 140, pop(t, h + .75), YE, 4, .8)
     elif t < c["loop"]:
         h = c["stamp"]
-        if t < h: lett(im, (780, 180), tx("説明…", "BLAH BLAH"), 110, pop(t, s[6] + .1), "#D5DBE6", -5 + w)
+        if t < h: lett(im, (tx(780, 700), 180), tx("説明…", "BLAH BLAH"), 110, pop(t, s[6] + .1), "#D5DBE6", -5 + w)
         else: lett(im, (320, 170), tx("ドンッ!!", "BAM!!"), 170, stampk(t, h), RE, 9 + w)
         a = c["sell"]
         if t > a + .1:
