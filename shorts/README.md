@@ -9,6 +9,8 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | 減税なのに食品が値上がり（漫画・日英） | 価格改定のタイミング |
+| 05 | 同じ商品なのに値段が違う（漫画・日英） | 価格テスト |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +32,15 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（04・05が見本。3Dは使わない。1本30秒ほどで描ける）
+W の親フォルダにフォント3つ（MPLUSRounded1c-Black.ttf、Dela.ttf＝Dela Gothic One、Bangers.ttf）を置く。作業フォルダ名の末尾は `ja` か `en` にする。
+1. `lines_ja.json` と `lines_en.json` に7文ずつ書き、声を `W/t0.wav`〜`t6.wav` に作る（Geminiの枠がなければ `common/kokoro_tts.py`）
+2. `python3 common/timeline.py W`
+3. `NN/scene.js` に7場面、`NN/cues.py` に効果音を書く。絵の部品は `common/manga.js`
+4. 下見：`node common/manga_render.js NN W ja 0.5,3,8`　本番：秒の指定を外す
+5. 仕上げ：`python3 common/sound.py NN W 出力.mp4`
+- 差し色は1本につき1色。「来年」など投稿日で変わる言葉は使わない。投稿文は `投稿文_漫画版.txt`
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
