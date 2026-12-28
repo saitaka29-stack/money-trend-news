@@ -8,13 +8,13 @@ if EN:
         (3, 0, .35, C, ["Back at the", "[Federal Reserve]"]), (3, .35, .62, C, ["machines [check them]"]), (3, .62, 1.06, C, ["and worn-out bills", "[get shredded]"]), (4, 0, 1.12, C, ["That's old money,", "[every single year]"]), (5, 0, .42, C, ["[Fresh bills]", "take their place"]), (5, .42, 1.07, C, ["so everyone can", "[trust their cash]"]),
         (6, 0, .4, C, ["[Trust] needs", "[maintenance]"]), (6, .42, 1.12, C, ["And that's why your money", "[keeps on traveling]"])]
     TT, TQ, TS = "IT'S STILL MONEY...", "[Why shred it?!]", (92, 128); L = dict(lg="$100", sm="$1", lgv="about 24 years", smv="about 7 years", yr=lambda y: f"YEAR {int(y)}", ok="OK", ng="WORN OUT", top="THOUSANDS OF", big="TONS", note="* U.S. cash, rough estimate", key="TRUST", sub="= regular maintenance", n1="* Federal Reserve estimates, 2025")
-    fmt, SZ, KZ = (lambda q: "TONS"), 205, 200
+    fmt, SZ, KZ = (lambda q: "TONS"), 185, 200
 else:
     CAP = [(0, 0, 1.12, C, ["お札にも[寿命]があるって", "知っていましたか？"]), (1, 0, .53, C, ["1万円札は、だいたい", "[4〜5年]"]), (1, .55, 1.07, C, ["千円札は", "[1〜2年]ほど"]), (2, 0, .4, C, ["千円札が短いのは"]), (2, .4, 1.08, C, ["おつりで、何度も", "[人の手を渡る]から"]),
         (3, 0, .45, C, ["日本銀行に戻ると", "[検査]され"]), (3, .45, 1.06, C, ["傷んだお札は", "[細かく裁断]されます"]), (4, 0, 1.12, C, ["その数、たった[1年]で"]), (5, 0, .5, C, ["[きれいなお札]に", "入れ替えるから"]), (5, .5, 1.08, C, ["みんなが[安心]して", "使えるんです"]),
         (6, 0, .42, C, ["[信用]は", "[手入れ]で守られる"]), (6, .43, 1.14, C, ["だから今日も、お札は", "[旅をしています]"])]
     TT, TQ, TS = "本物のお金なのに", "[なぜ粉々に!?]", (112, 142); L = dict(lg="1万円札", sm="千円札", lgv="4〜5年", smv="1〜2年", yr=lambda y: f"{int(y)}年", ok="合格", ng="傷みあり", top="およそ", big="42億枚", note="※2025年度（新しいお札への切り替え期）", key="信用", sub="＝ こまめな手入れ", n1="※日本銀行による目安")
-    fmt, SZ, KZ = (lambda q: f"{int(42 * q)}億枚"), 210, 230
+    fmt, SZ, KZ = (lambda q: f"{int(42 * q)}億枚"), 180, 230
 def draw(im, t):
     e = EV
     if t < S[1] - .15: k = 1 + .025 * math.sin(t * 2 * math.pi); text(im, (540, 200), TT, TS[0], k); text(im, (540, 365), TQ, TS[1], k)
