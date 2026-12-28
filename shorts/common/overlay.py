@@ -24,6 +24,8 @@ def text(im, xy, line, size, k=1, col=WH, stroke=None):
             if cur: parts.append((cur, c))
             cur = ""; c = YE if ch == "[" else col
         else: cur += ch
+    wd = sum(f.getlength(p) for p, _ in parts)
+    if wd > 1010 and k <= 1.2: return text(im, xy, line, size * 1000 / wd, 1, col, stroke)     # 長い行は自動で縮める
     d = ImageDraw.Draw(im); x0 = xy[0] - sum(f.getlength(p) for p, _ in parts) / 2
     for off in (7, 0, None):
         x = x0
