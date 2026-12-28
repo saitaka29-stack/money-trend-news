@@ -21,13 +21,14 @@ def srgb(h):
 def mat(col, rough=.45, metal=0, emit=0, coat=0):
     k = (col, rough, metal, emit, coat)
     if k in _m: return _m[k]
-    m = bpy.data.materials.new(col); m.use_nodes = True
+    m = bpy.data.materials.new(col); m.use_nodes = True; m.pass_index = len(_m) + 1
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
     b["Base Color"].default_value = srgb(col); b["Roughness"].default_value = rough
     b["Metallic"].default_value = metal; b["Coat Weight"].default_value = coat
     if emit: b["Emission Color"].default_value = srgb(col); b["Emission Strength"].default_value = emit
     _m[k] = m; return m
 EYE, WHITE, PINK = mat("14110F", .1, coat=1), mat("FFFFFF", .3, emit=.5), mat("FF8FA0", .6)
+PINK.pass_index = 0     # ほっぺには漫画の輪郭線を引かない
 
 def fin(o, m, parent=None, bevel=0):
     o.data.materials.append(m)
@@ -122,12 +123,18 @@ cd = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", cd); sc.collecti
 cd.sensor_fit = "HORIZONTAL"; cd.lens = 50; cd.sensor_width = 24     # 見える幅 = 距離 × 0.48
 def look(tg, ps): cam.location = ps; cam.rotation_euler = (Vector(tg) - Vector(ps)).to_track_quat("-Z", "Y").to_euler()
 
-def run(update, anchors):
+def run(update, anchors, manga=False):
+    """manga=True なら、輪郭線と網点を作るための情報つきEXRで書き出す（common/manga.py で漫画にする）"""
     r = sc.render; r.engine = "CYCLES"; r.resolution_x = RX; r.resolution_y = RX * 16 // 9; r.use_persistent_data = True
     c = sc.cycles; c.samples = 6; c.max_bounces = 2; c.diffuse_bounces = c.glossy_bounces = 1; c.use_light_tree = False
     c.use_denoising = True; c.denoising_prefilter = "FAST"; c.denoising_quality = "BALANCED"; c.use_adaptive_sampling = False
     c.sample_clamp_indirect = 4; c.seed = 1; c.caustics_reflective = c.caustics_refractive = False
     sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; r.image_settings.file_format = "PNG"
+    if manga:
+        c.samples = 4; vl = sc.view_layers[0]
+        vl.use_pass_normal = vl.use_pass_z = vl.use_pass_material_index = vl.use_pass_diffuse_color = True
+        r.image_settings.media_type = "MULTI_LAYER_IMAGE"; r.image_settings.file_format = "OPEN_EXR_MULTILAYER"
+        r.image_settings.color_depth = "16"; r.image_settings.exr_codec = "ZIP"
     # 字幕を物に重ねるための画面上の位置（1080×1920）を書き出す
     out = {k: [] for k in anchors}
     for f in range(T["frames"]):
@@ -136,6 +143,6 @@ def run(update, anchors):
             v = world_to_camera_view(sc, cam, Vector(p)); out[k].append((round(v.x * 1080), round((1 - v.y) * 1920)))
     json.dump(out, open(f"{W}/anchors.json", "w"))
     for f in range(A, min(B, T["frames"]), STEP):
-        p = f"{W}/f/{f:04d}.png"
+        p = f"{W}/f/{f:04d}.{'exr' if manga else 'png'}"
         if os.path.exists(p) and "--skip" in sys.argv: continue
         update(f / FPS); r.filepath = p; bpy.ops.render.render(write_still=True)

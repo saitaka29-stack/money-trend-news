@@ -9,6 +9,8 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | 飛行機が席より多く予約を受ける理由（漫画・日英） | イールドマネジメント |
+| 05 | 忘れたカードの残高は誰のもの（漫画・日英） | ブレイケージ |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +32,17 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版・日英2本の作り方（04・05が見本）
+映像は1回だけ描き、声・字幕・描き文字を日英で差し替える。フォントは `W/../fonts/` に MPLUSRounded1c-Black、ReggaeOne-Regular、Bangers-Regular（どれも google/fonts の ofl）。`pip install OpenEXR scipy` も必要。
+
+1. `lines.json` と `lines_en.json` を書き、`tts_all.py` で `W/all_ja.wav` と `W/all_en.wav` を作る（英語は出力名を `_en.wav` で終える）
+2. 文の切れ目を `W/cuts.json` に書き、`python3 common/bilingual.py W`（日英の尺をそろえて timeline.json まで作る）→ `python3 common/check_voice.py W/ja` で確認
+3. `scene.py` の最後を `run(..., manga=True)` にして描く（EXR）→ `python3 common/manga.py W` で輪郭線と網点をつける
+4. `python3 common/manga_overlay.py NN W ja 出力.mp4`（海外版は en）。`--still 秒,秒` で下見、`--audio` で音だけ
+- ドキッとさせる型：冒頭は白黒＋心音 → 1秒前後で「ドン」と色がつく。オチの直前は `hush` でBGMを消す
+- 3Dの中に文字を入れない（言葉は direct.py で `L("日本語", "English")`）
+- セットを並べるときは、地面どうしが重ならないよう十分離す
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
