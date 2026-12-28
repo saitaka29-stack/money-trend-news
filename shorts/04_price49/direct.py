@@ -67,7 +67,7 @@ def band():
         if s == "race": add("bgm", t, sn, .05 + .22 * (t - K["p3"]) / (K["hush"] - K["p3"]), .1); add("bgm", t, tone(hz(57 + int(5 * (t - K["p3"]) / (K["hush"] - K["p3"]))), .16, .08, ((1, 1), (2, .6), (3, .5), (5, .3))), .14, -.1)
 def sound():
     band(); c0, p1, p1b, p2, p3, p3b, hush, p4, win, p5, p5b, p6, wall_, loop = (K[k] for k in ("c0", "p1", "p1b", "p2", "p3", "p3b", "hush", "p4", "win", "p5", "p5b", "p6", "wall", "loop"))
-    slam(0, .95); stampede(0, 1.0, .5); cheer(.45, 1.8, .22)                    # 0秒：地鳴りの足音から始まる
+    slam(0, .95); stampede(0, 1.0, .3); cheer(.75, 1.6, .16)                    # 0秒：地鳴りの足音から始まる
     slam(c0, .6); slam(c0 + .14, .8, 60)
     for k, f in enumerate((392, 370, 349, 330)): add("sfx", c0 + .22 + k * .11, tone(f, .5 if k == 3 else .16, .2 if k == 3 else .1, ((1, 1), (2, .6), (3, .5), (4, .3), (5, .25))), .16, .2)   # ガーン
     slam(p1, .5); whoosh(p1 + .5, .35, .7, True, (-.6, .6)); popp(p1 + .85, 380, .4); bell(p1 + .98, 1568, .12)                       # 本が開いて服が出る
