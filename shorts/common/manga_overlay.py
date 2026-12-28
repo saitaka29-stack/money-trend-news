@@ -6,7 +6,9 @@ import numpy as np
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont
 V, W, OUT = sys.argv[1:4]; sys.path.insert(0, V)
+import pages as _pg
 from pages import make
+BG1, BG2, BGP = getattr(_pg, 'THEME', ('#FFDF2B', '#FFB800', '#FFF7D6'))     # 背景の主役の色・網点の色・紙の色（pages.py の THEME で変える）
 T = json.load(open(f"{W}/timeline.json")); S, D, END, LANG = T["start"], T["dur"], T["end"], T["lang"]
 pages, K = make(T); FPS, X, Y = 24, 1080, 1920
 WH, YE, RE, DK = "#FFFFFF", "#FFE03A", "#FF3355", "#14101A"
@@ -30,9 +32,9 @@ def dots(d, w, h, col, f, cell=26):
         if r > .8:
             for i in range(int(w / cell) + 2): x = i * cell + (j % 2) * cell / 2; y = j * cell / 2; d.ellipse((x - r, y - r, x + r, y + r), fill=col)
 def background(kind, w, h, t, a):
-    s = 2; im = Image.new("RGB", (w, h), {"focusY": "#FFDF2B", "gaan": "#3A3550", "black": "#14101A", "sun": "#FFF7D6", "sunB": "#FFF7D6"}.get(kind, "#FFFFFF")); d = ImageDraw.Draw(im); seed = int(t * 12)
+    s = 2; im = Image.new("RGB", (w, h), {"focusY": BG1, "gaan": "#3A3550", "black": "#14101A", "sun": BGP, "sunB": BGP}.get(kind, "#FFFFFF")); d = ImageDraw.Draw(im); seed = int(t * 12)
     if kind in ("focus", "focusY", "focusR"):
-        if kind == "focusY": dots(d, w, h, "#FFB800", lambda y: max(0, y - .45) * 1.3)
+        if kind == "focusY": dots(d, w, h, BG2, lambda y: max(0, y - .45) * 1.3)
         else: dots(d, w, h, "#D5D2E0", lambda y: max(0, y - .3) * .9)
         c = (w / 2, h * .46); rays(d, w, h, c, DK, 110 if kind != "focusR" else 170, min(w, h) * (.66 if kind != "focusR" else .5), seed, .011 if kind != "focusR" else .014, 1.3 if h > w * 1.3 else 1)
     if kind == "tone": dots(d, w, h, "#BDB9CC", lambda y: .15 + .75 * y)
@@ -45,8 +47,8 @@ def background(kind, w, h, t, a):
         dots(d, w, h, "#6D6788", lambda y: max(0, y - .35) * 1.1)
     if kind in ("sun", "sunB"):
         c = (w / 2, h * .42); R = math.hypot(w, h); o = t * .25
-        for i in range(18): b = o + i * math.pi / 9; d.polygon([c, (c[0] + math.cos(b) * R, c[1] + math.sin(b) * R), (c[0] + math.cos(b + math.pi / 18) * R, c[1] + math.sin(b + math.pi / 18) * R)], fill="#FFDF2B")
-        dots(d, w, h, "#FFB800", lambda y: max(0, y - .62) * 1.5)
+        for i in range(18): b = o + i * math.pi / 9; d.polygon([c, (c[0] + math.cos(b) * R, c[1] + math.sin(b) * R), (c[0] + math.cos(b + math.pi / 18) * R, c[1] + math.sin(b + math.pi / 18) * R)], fill=BG1)
+        dots(d, w, h, BG2, lambda y: max(0, y - .62) * 1.5)
     if kind == "black": dots(d, w, h, "#3A3550", lambda y: max(0, abs(y - .5) - .22) * 1.3)
     return im
 _bg = {}
@@ -106,6 +108,13 @@ def bubble(im, c, rx, ry, lines, size, k, tail=None, spiky=False):
     if tl: d.polygon(tl, fill=WH)
     f = font(max(8, int(size * k)))
     for j, l in enumerate(lines): d.text((c[0], c[1] + (j - (len(lines) - 1) / 2) * size * 1.2 * k), l, font=f, fill=DK, anchor="mm")
+def star(im, c, r, col=WH, k=1.):                                       # きらめき
+    if r * k < 2: return
+    P = [(c[0] + math.cos(math.pi * i / 4) * r * k * (1 if i % 2 == 0 else .2) * (.72 if i % 4 == 0 else 1), c[1] + math.sin(math.pi * i / 4) * r * k * (1 if i % 2 == 0 else .2)) for i in range(8)]
+    d = ImageDraw.Draw(im); d.line(P + P[:2], fill=DK, width=12, joint="curve"); d.polygon(P, fill=col)
+def heart(im, c, r, col=RE):
+    P = [(c[0] + r * 16 * math.sin(a) ** 3 / 16, c[1] - r * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)) / 16) for a in [2 * math.pi * i / 40 for i in range(40)]]
+    d = ImageDraw.Draw(im); d.line(P + P[:2], fill=DK, width=12, joint="curve"); d.polygon(P, fill=col); d.ellipse((c[0] - r * .55, c[1] - r * .5, c[0] - r * .28, c[1] - r * .22), fill=WH)
 def note(im, s, y=1726): text(im, (540, y), s, min(34, int(34 * 1000 / font(34).getlength(s))), 1, WH, 6)
 
 # ---------- 音（すべて自作・ステレオ） ----------
