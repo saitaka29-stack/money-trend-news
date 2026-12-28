@@ -9,6 +9,7 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 04 | 関税の返金はなぜ客に届かない（**漫画版・日英2本**） | 価格の硬直性 |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -30,6 +31,15 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（04が見本。1本1分ほどで描ける）
+絵はブラウザのcanvasで描く。部品とキャラは `common/manga.js`、場面と字幕は `NN/scenes.js`、音は `NN/direct.py`。
+1. 作業フォルダ W に `font.ttf`（MPLUSRounded1c-Black）、`dela.ttf`（DelaGothicOne）、`bangers.ttf`（Bangers）を置く。言語ごとに `W/JA`・`W/EN`（中に `f/`、`t0.wav`〜`t6.wav`、`MPLUSRounded1c-Black.ttf`、`{}` だけの events.json と anchors.json）を作る
+2. 日本語の声は3Dと同じ。英語は枠が切れていたら `common/tts_kokoro_en.py`（npmの kokoro-js と kokoro-q8-shards、pipの kokoro-onnx。商用可のApache-2.0。Wで実行）
+3. `python3 common/timeline.py W/JA` のあと、timeline.json の fps を24、frames を2倍にする
+4. 下見：`node render.js ja W/JA 0,2,5`（指定した秒の絵だけ）→ 本番：`node render.js ja W/JA`
+5. 仕上げ：`python3 common/overlay.py 04_tariff_manga W/JA 出力.mp4`（フォルダ名の JA / EN で効果音の位置が変わる）
+- 画像生成AIは無料枠が0なので使えない（2026年12月）
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
