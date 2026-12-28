@@ -110,7 +110,9 @@ def label(im, t, xy, s, size, a, b=99, bgc=DK, fg=WH, rot=0):
     d.rectangle((3, 3, w + 8, h + 8), fill=bgc, outline=DK, width=7); d.text((w / 2 + 6, h / 2 + 4), s, font=f, fill=fg, anchor="mm")
     g = g.resize((max(1, int(g.width * k)), max(1, int(g.height * k)))).rotate(rot, Image.BICUBIC, expand=True); im.paste(g, (int(xy[0] - g.width / 2), int(xy[1] - g.height / 2)), g)
 def note(im, s):
-    f = font("cap", 30); d = ImageDraw.Draw(im); d.text((540, 1716), s, font=f, fill=DK, stroke_width=7, stroke_fill=WH, anchor="mm")
+    f = font("cap", 30); d = ImageDraw.Draw(im); s, *more = s.split("\n")
+    for i, m in enumerate(more): d.text((540, 1756 + 40 * i), m, font=f, fill=DK, stroke_width=7, stroke_fill=WH, anchor="mm")
+    d.text((540, 1716), s, font=f, fill=DK, stroke_width=7, stroke_fill=WH, anchor="mm")
 def caption(im, s, y, k=1):
     """ナレーション枠。[ ]の中はマーカー"""
     size = 72 if JA else 66; L = s.split("\n"); f = font("cap", size); wid = lambda l: f.getlength(l.replace("[", "").replace("]", ""))

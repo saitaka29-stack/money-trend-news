@@ -15,7 +15,7 @@ def page(im, t):
     elif t < M4: panel(im, t, "cal", FULL, "toneup", S[4])
     elif t < S[5]: panel(im, t, "give", FULL, "acc", M4)
     elif t < S[6]: panel(im, t, "army", FULL, "focusacc", S[5])
-    elif t < M6: panel(im, t, "door", FULL, "dark", S[6])
+    elif t < M6: panel(im, t, "door", FULL, "focus", S[6])
     else: panel(im, t, "worry", FULL, "gloom", M6)
 def draw(im, t):
     if t < 1: bubble(im, t, (540, 330), J("チョコもらった!", "Chocolate!!"), 92, -.3, 1)
@@ -28,10 +28,10 @@ def draw(im, t):
     word(im, t, (850, 420), J("ペラ…", "FLIP..."), 120, S[3] + .4, M3, rot=-8, mode="pop")
     word(im, t, (540, 360), J("これだ!!", "THAT'S IT!!"), J(280, 320), M3 + .1, S[4], fg=ACC, kind="big", rot=-6, shake=6)
     word(im, t, (540, 210), J("お返しの日!", "GIVE-BACK DAY!"), J(150, 210), S[4] + .4, M4, fg=HOT, kind="big", rot=-3); word(im, t, (540, 330), J("はいっ", "HERE!"), J(190, 230), M4 + .3, S[5], rot=-8, mode="pop")
-    word(im, t, (540, 310), J("全国へ!!", "ALL OVER\nJAPAN!!"), J(250, 250), Q("army") + D[5] * .5, S[6], fg=HOT, kind="big", rot=-5, shake=3)
+    word(im, t, (540, J(310, 235)), J("全国へ!!", "ALL OVER\nJAPAN!!"), J(250, 190), Q("army") + D[5] * .5, S[6], fg=HOT, kind="big", rot=-5, shake=3)
     word(im, t, (540, 250), J("不満＝入口", "COMPLAINT =\nOPPORTUNITY"), J(180, 180), S[6] + .6, M6, fg=ACC, kind="big", rot=-3); word(im, t, (890, 640), J("ギィ…", "CREAK"), 120, S[6] + .4, M6, rot=8, mode="pop")
-    word(im, t, (540, 250), J("何にしよう…!?", "WHAT DO I\nGET HER?!"), J(150, 210), M6 + .15, 99, fg=HOT, kind="big", rot=-4, shake=5); word(im, t, (190, 520), J("ざわ…", "PANIC!"), J(130, 130), M6 + .5, 99, rot=-10, mode="pop", shake=4); word(im, t, (900, 560), J("ざわ…", "HELP!"), J(130, 130), M6 + .8, 99, rot=10, mode="pop", shake=4)
-    if C0 <= t < S[1] or S[5] <= t < S[6]: note(im, J("※福岡の石村萬盛堂の説。飴の業界団体が広めた説もあります", "One origin story: Ishimura Manseido, Fukuoka. Others credit the candy industry."))
+    word(im, t, (540, 250), J("何にしよう…!?", "WHAT DO I\nGET HER?!"), J(150, 210), M6 + .15, 99, fg=HOT, kind="big", rot=-4, shake=5); word(im, t, (J(140, 190), J(450, 520)), J("ざわ…", "PANIC!"), J(130, 130), M6 + .5, 99, rot=-10, mode="pop", shake=4); word(im, t, (J(940, 900), J(470, 560)), J("ざわ…", "HELP!"), J(130, 130), M6 + .8, 99, rot=10, mode="pop", shake=4)
+    if C0 <= t < S[1] or S[5] <= t < S[6]: note(im, J("※福岡の石村萬盛堂の説。飴の業界団体が広めた説もあります", "One origin story: Ishimura Manseido, Fukuoka.\nOthers credit the candy industry."))
 def SHAKE(): return [(1.0, .35, 20), (C0 + .35, .3, 14), (S[2], .3, 14), (S[2] + D[2] * J(.55, .66), .45, 24), (M3 + .1, .45, 22), (S[4] + .25, .25, 14), (S[5] + .4, .8, 8), (M6 + .15, .3, 12)]
 def FLASH(): return [(1.0, WH), (S[2], WH), (M3, WH), (S[5], WH)]
 def MUTE(): return [(.95, 1.5), (S[2] - .25, S[2]), (M3 - .4, S[4])]
