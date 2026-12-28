@@ -39,8 +39,8 @@ def draw(im, t):
     h = hits()
     for i, a in enumerate(h[:-1]): sfx_text(im, (210 + 60 * (i % 2), 180 + 90 * (i % 2)), "トン" if JA else "TAP", 120, t, a, min(a + .26, h[i + 1]), RE, -12 + 20 * (i % 2), 6)
     sfx_text(im, (300, 1130), W_["stare"], 130, t, p2b + .25, p3, "#8E8BFF", -5, 2)
-    if p3 <= t < hush:
-        for x, s, c in ((270, "見ただけ" if JA else "LOOKED", "#6B6878"), (810, "作った" if JA else "BUILT IT", RE)): text(im, (x, 130), s, 84, pop(t, p3 + .1) or .01, WH)
+    if p3 + .1 <= t < hush:
+        for x, s, c in ((270, "見ただけ" if JA else "LOOKED", "#6B6878"), (810, "作った" if JA else "BUILT IT", RE)): text(im, (x, 130), s, 84, max(.3, pop(t, p3 + .1)), WH)
         if t < roll: note(im, "箱は、どちらも同じ物" if JA else "Both boxes are the same product")
     sfx_text(im, (540, 1420), W_["roll"], 170, t, roll, hush, RE, -6, 14, .3)
     if hush <= t < p4: text(im, (540, 480), "[結果は…]" if JA else "[AND...]", 130)
