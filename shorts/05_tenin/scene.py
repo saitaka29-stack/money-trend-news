@@ -47,9 +47,9 @@ CAPR = empty(parent=CO[2][0]); box((.6, .3, .13), (0, 0, .44), mat(GRN, .5), CAP
 for X in (0, X4): area((X - 5, -9, 13), (X, 0, 2), 5, 1500, (1, .95, .86)); area((X + 7, -8, 8), (X, 0, 2), 5, 750, (.86, .92, 1))
 ROOM = [bpy.data.lights[i] for i in range(2)]; POW = [l.energy for l in ROOM]
 C0 = ((0, 1, 2.75), (0, -13.6, 5.6)); C1 = ((.5, -.6, 1.9), (-.7, -11.8, 4.6)); C2 = ((-.1, 4, 2.45), (-.3, -5.4, 4.9)); C3 = ((0, 0, 2.2), (0, -13.8, 8.4)); C6 = ((0, .8, 2.3), (0, -11.6, 4.8))
-VAN = [S[0] + D[0] * q for q in (.44, .53, .62)]; Q = [S[1] + .15 + i * .42 for i in range(6)]
+VAN = [S[0] + D[0] * q for q in (.6, .69, .78)]; Q = [S[1] + .15 + i * .42 for i in range(6)]
 EMP = {(r, i): S[2] + D[2] * .3 + ((i * 7 + r * 11) % 36) / 36 * D[2] * .72 for g, r, i in GOODS}
-DT = [S[3] + .15 + i * .13 for i in range(16)]; ONE = S[4] + D[4] * .6; BACK = [S[5] + D[5] * .5 + i * .22 for i in range(3)]; REF = BACK[2] + .1; BOX = S[2] + .1
+DT = [S[3] + .15 + i * .13 for i in range(16)]; ONE = S[4] + D[4] * .73; BACK = [S[5] + D[5] * .5 + i * .22 for i in range(3)]; REF = BACK[2] + .1; BOX = S[2] + .1
 json.dump(dict(vanish=VAN, queue=Q, empty=sorted(EMP.values()), dirt=DT, one=ONE, back=BACK, refill=REF, boxes=BOX, coins=[S[4] + .1 + i * .09 for i in range(10)]), open(f"{W}/events.json", "w"))
 POS = [(.55, 1.25, 0), (-1.3, 2.7, 0), (-1.65, -1.5, 0)]           # 店員の持ち場
 LINE = [(.75, -1.1), (1.95, -1.6), (-.25, -2.0), (.95, -2.7), (2.2, -3.2), (-.3, -3.6)]
