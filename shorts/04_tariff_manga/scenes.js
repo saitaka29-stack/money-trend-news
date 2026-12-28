@@ -1,8 +1,5 @@
 // 04 関税の返金：場面。t は場面が始まってからの秒、q(行,割合) はナレーションの行の位置（場面内の秒）
 const HOOKB = { ja: ['ぼくの分は？'], en: ["Where's", 'mine?'] };
-const TOP = [[34, 34], [1046, 34], [1046, 760], [34, 900]], BOT = [[34, 936], [1046, 796], [1046, 1886], [34, 1886]], FULL = [[34, 34], [1046, 34], [1046, 1886], [34, 1886]];
-const HALFT = [[34, 34], [1046, 34], [1046, 880], [34, 800]], HALFB = [[34, 836], [1046, 916], [1046, 1886], [34, 1886]];
-const note = (s, y = 1650) => { c.font = '32px MP'; const w = c.measureText(s).width + 40; c.fillStyle = W; c.fillRect(540 - w / 2, y - 27, w, 54); txt(s, 540, y, 32); };
 
 function hook(t, q) { // 会社に札束の雨、客には来ない
   const B = q(0, L(.72, .8));
@@ -89,12 +86,3 @@ function rocket(t, q) { // 上がるのは速い、下がるのは遅い
 const SC = LANG_ => LANG_ === 'ja' ? [[0, hook], [1, total], [2, survey], [3, doors], [4, importer], [5, norush], [6, rocket]] : [[0, hook], [1, importer], [2, survey], [4, doors], [5, norush], [6, rocket]];
 const CAPS = { ja: [[0, 0, .7, ['会社に[巨額の関税]が', '返ってきました']], [0, .72, 1.03, ['でも、値段は', '[ほとんど下がらない]']], [1, 0, 1.08, ['返金の総額は', '[およそ1300億ドル]']], [2, 0, .46, ['使い道を答えた', '[69社]のうち']], [2, .46, .78, ['お客さんに', '[還元する]のは']], [2, .78, 1.05, ['[11社だけ]']], [3, 0, 1.08, ['多くは、[貯金]や', '[借金の返済]に']], [4, 0, .4, ['返金を受け取るのは']], [4, .4, 1.06, ['[関税を払った会社]', 'だから']], [5, 0, .58, ['今の値段で', '[売れるなら]']], [5, .58, 1.06, ['急いで下げる', '[理由がない]']], [6, 0, .56, ['値段は、上がる', 'ときは[速く]']], [6, .56, 1.12, ['下がるときは', '[遅い]んです']]],
   en: [[0, 0, .8, ['[$131 billion] in', 'tariff refunds']], [0, .8, 1.06, ['Where is [yours]?']], [1, 0, 1.1, ['Refunds go to firms', 'that [paid tariffs]']], [2, 0, 1.1, ['[69 firms] shared', 'what they did']], [3, 0, 1.1, ['Only 11: [price cuts]', 'or [rebates]']], [4, 0, 1.1, ['Most went to', '[cash] and [debt]']], [5, 0, .46, ['If shoppers', '[keep paying]...']], [5, .46, 1.08, ['little rush to', '[cut prices]']], [6, 0, .52, ['Prices rise', 'like [rockets]']], [6, .52, 1.2, ['and fall', 'like [feathers]']]] };
-let base = 0;
-function render(t, TL) { // 1コマ描く。最後の0.25秒は最初のコマが滑りこんでループする
-  const z = TL.end - t; draw1(t, TL); if (z < .25) { base = clamp(z / .25) ** 2 * 1150; draw1(0, TL); base = 0; } }
-function draw1(t, TL) {
-  T = t; boil = floor(t * 8); seed = 1; c.setTransform(1, 0, 0, 1, base, 0); c.lineJoin = c.lineCap = 'round'; c.globalAlpha = 1; c.fillStyle = PA; c.fillRect(0, 0, X, Y);
-  const S = TL.start, D = TL.dur, sc = SC(LANG), st = i => i ? S[sc[i][0]] - .14 : 0; let i = 0; while (i + 1 < sc.length && t >= st(i + 1)) i++;
-  const run = (n, tt) => { const [l, f] = sc[n], o = st(n); f(tt - o, (ln, k) => S[ln] + D[ln] * k - o, l); };
-  if (i && t < st(i) + .36) { run(i - 1, st(i)); seed = 1; } run(i, t);
-  for (const [ln, a, b, l] of CAPS[LANG]) { const s = S[ln] + D[ln] * a, e = S[ln] + D[ln] * b; if (t >= s - (ln || a ? .02 : 9) && t < e) caption(l, ln || a ? out((t - s + .02) / .12) : 1); } }

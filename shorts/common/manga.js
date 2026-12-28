@@ -75,14 +75,42 @@ function boy(o = {}) { const { eye = 'dot', mo = 'smile', aL = [[-60, -150], [-1
   if (o.sweat) { c.beginPath(); c.moveTo(112, -400); c.quadraticCurveTo(142, -350, 112, -344); c.quadraticCurveTo(84, -350, 112, -400); c.fillStyle = '#bfe6ff'; c.fill(); c.lineWidth = 7; c.strokeStyle = K; c.stroke(); } }
 function gov(o = {}) { const { aL = [[-190, -200], [-260, -170], [-280, -100]], aR = [[190, -200], [260, -170], [280, -100]] } = o; c.translate(0, sin(T * 7) * 4); limb(aL, 46); limb(aR, 46);
   poly([[-215, -40], [215, -40], [215, 0], [-215, 0]], '#ddd', 10); poly([[-190, -270], [190, -270], [190, -40], [-190, -40]], '#8d8794', 10); for (const x of [-160, -96, 56, 120]) rr(x, -262, 42, 220, 6, W, 8);
-  poly([[-225, -315], [225, -315], [225, -268], [-225, -268]], W, 10); poly([[-225, -315], [0, -470], [225, -315]], W, 11); ell(0, -385, 24, 24, YE, 7);
+  poly([[-225, -315], [225, -315], [225, -268], [-225, -268]], W, 10); poly([[-225, -315], [0, -470], [225, -315]], W, 11); if (o.mark !== false) ell(0, -385, 24, 24, YE, 7);
   rr(-86, -236, 172, 160, 30, W, 9); at(0, -170, .85, 0, () => eyes(44, o.eye || 'dot')); at(0, -124, .7, 0, () => mouth(o.mo || 'smile')); for (const h of [aL, aR]) ell(...h[h.length - 1], 27, 27, W, 9); }
 function bill(face = false, walk = 0) { if (walk) { const q = sin(walk) * 16; curve([[-22, 34], [-24 + q, 66]], 9); curve([[22, 34], [24 - q, 66]], 9); }
   rr(-78, -42, 156, 84, 10, YE, 8); rr(-64, -29, 128, 58, 6, null, 4); if (face) { at(0, -6, .5, 0, () => eyes(42, face === true ? 'dot' : face)); at(0, 10, .36, 0, () => mouth('smile')); } else txt('$', 0, 3, 52); }
 function bag(s = '$') { poly([[-28, -120], [28, -120], [44, -150], [-44, -150]], YE, 9); c.beginPath(); c.moveTo(-28, -118); c.bezierCurveTo(-130, -70, -110, 0, -60, 0); c.lineTo(60, 0); c.bezierCurveTo(110, 0, 130, -70, 28, -118); c.closePath(); c.fillStyle = YE; c.fill(); c.lineWidth = 10; c.strokeStyle = K; c.stroke(); txt(s, 0, -48, 74); }
 function pricetag(s, eye = 'dot', mo = 'smile') { poly([[-110, -70], [70, -70], [130, 0], [70, 70], [-110, 70]], W, 10); ell(92, 0, 13, 13, K, 0); txt(s, -28, -26, 58, RE); at(-28, 22, .5, 0, () => eyes(50, eye)); at(-28, 44, .4, 0, () => mouth(mo)); }
+function server(o = {}) { const on = o.on ?? true; c.translate(0, on ? sin(T * 14) * 3 : 0); // サーバーくん
+  rr(-120, -440, 240, 440, 22, on ? W : '#8f8a99', 11); c.save(); c.beginPath(); c.roundRect(-114, -434, 228, 428, 18); c.clip(); c.fillStyle = tone(.3, K, 12); c.fillRect(72, -440, 60, 440); c.restore();
+  for (const y of [-400, -340]) { rr(-90, y, 180, 42, 8, '#3a3644', 7); for (let i = 0; i < 4; i++) ell(-66 + i * 30, y + 21, 8, 8, on ? (floor(T * 9 + i * 1.7 + y) % 3 ? '#5be37d' : YE) : '#5a5564', 0); }
+  at(0, -215, 1.15, 0, () => o.zz ? [-1, 1].forEach(m => curve([[m * 48 - 24, -4], [m * 48, 16], [m * 48 + 24, -4]], 10)) : eyes(48, o.eye || 'dot')); at(0, -152, 1, 0, () => mouth(o.mo || 'smile')); for (const y of [-78, -56, -34]) curve([[-70, y], [70, y]], 6); }
+function hacker(o = {}) { const b = sin(T * 6) * 5; c.translate(0, b); // あやしい影
+  poly([[-150, 0], [-140, -170], [-90, -240], [90, -240], [140, -170], [150, 0]], '#2b2438', 10); limb(o.aL || [[-110, -160], [-180, -120], [-200, -60]], 46, '#2b2438'); limb(o.aR || [[110, -160], [180, -120], [200, -60]], 46, '#2b2438');
+  poly([[-140, -260], [-120, -400], [0, -480], [120, -400], [140, -260], [80, -190], [-80, -190]], '#2b2438', 11, true, 1); ell(0, -300, 96, 92, '#0b0810', 8);
+  for (const m of [-1, 1]) o.eye === 'shock' ? at(m * 40, -305, 1, 0, () => { ell(0, 0, 28, 32, W, 6); ell(0, 0, 7, 7, K, 0); }) : poly([[m * 14, -296], [m * 74, -334], [m * 66, -282], [m * 26, -276]], RE, 0);
+  if (o.eye === 'shock') ell(0, -246, 14, 18, W, 0); else curve([[-34, -250], [0, -232], [34, -250]], 8, RE); }
+function app(o = {}) { const { eye = 'dot', mo = 'smile', aL = [[-125, -230], [-190, -190], [-205, -120]], aR = [[125, -230], [190, -190], [205, -120]] } = o; // アプリ会社（スマホ）
+  limb([[-50, -40], [-54, -8]], 46, '#555'); limb([[50, -40], [54, -8]], 46, '#555'); ell(-64, -4, 42, 18, K, 0); ell(64, -4, 42, 18, K, 0); c.translate(0, sin(T * 8) * 5); limb(aL, 46); limb(aR, 46);
+  rr(-130, -470, 260, 440, 40, K, 8); rr(-108, -432, 216, 366, 14, o.col || '#dff0fb', 0); rr(-30, -456, 60, 12, 6, '#666', 0); at(0, -280, 1.15, 0, () => eyes(48, eye)); at(0, -212, 1, 0, () => mouth(mo)); poly([[-22, -150], [-22, -90], [34, -120]], RE, 8); for (const h of [aL, aR]) ell(...h[h.length - 1], 27, 27, W, 9); }
+function clock(h, r = 60) { ell(0, 0, r, r, W, 9); curve([[0, 0], [cos(h * PI / 6 - PI / 2) * r * .5, sin(h * PI / 6 - PI / 2) * r * .5]], 10); curve([[0, 0], [cos(h * 2 * PI - PI / 2) * r * .75, sin(h * 2 * PI - PI / 2) * r * .75]], 6); }
+function coin(r = 46) { ell(0, 0, r, r, YE, 9); txt('$', 0, 4, r * 1.2); }
+function cross(k, s = 1) { if (k > 0) { c.save(); c.scale(k * s, k * s); for (const [w, col] of [[52, W], [40, K], [24, RE]]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(-90, -90); c.lineTo(90, 90); c.moveTo(90, -90); c.lineTo(-90, 90); c.stroke(); } c.restore(); } }
 function caption(lines, k) { // ナレーションの箱。[ ]の中は黄色いマーカー
   if (k <= 0) return; const size = 74, lh = 106, yy = 1500; c.font = `${size}px MP`; const wd = l => c.measureText(l.replace(/[\[\]]/g, '')).width, w = max(...lines.map(wd)) + 76, h = lines.length * lh + 34;
-  at(540, yy, .85 + .15 * k, 0, () => { c.fillStyle = K; c.fillRect(-w / 2 + 14, -h / 2 + 14, w, h); c.fillStyle = W; c.fillRect(-w / 2, -h / 2, w, h); c.lineWidth = 9; c.strokeStyle = K; c.strokeRect(-w / 2, -h / 2, w, h);
+  at(540, yy, (.85 + .15 * k) * min(1, 930 / w), 0, () => { c.fillStyle = K; c.fillRect(-w / 2 + 14, -h / 2 + 14, w, h); c.fillStyle = W; c.fillRect(-w / 2, -h / 2, w, h); c.lineWidth = 9; c.strokeStyle = K; c.strokeRect(-w / 2, -h / 2, w, h);
     lines.forEach((l, i) => { let x = -wd(l) / 2; const y = (i - (lines.length - 1) / 2) * lh, seg = l.split(/([\[\]])/); let hi = false; c.font = `${size}px MP`;
       for (const s of seg) { if (s === '[') { hi = true; continue; } if (s === ']') { hi = false; continue; } if (!s) continue; c.font = `${size}px MP`; const q = c.measureText(s).width; if (hi) { c.fillStyle = YE; c.fillRect(x - 4, y + 2, q + 8, 40); } txt(s, x, y, size, K, 'left'); x += q; } }); }); }
+const TOP = [[34, 34], [1046, 34], [1046, 760], [34, 900]], BOT = [[34, 936], [1046, 796], [1046, 1886], [34, 1886]], FULL = [[34, 34], [1046, 34], [1046, 1886], [34, 1886]];
+const HALFT = [[34, 34], [1046, 34], [1046, 880], [34, 800]], HALFB = [[34, 836], [1046, 916], [1046, 1886], [34, 1886]];
+const note = (s, y = 1650) => { c.font = '32px MP'; const z = min(1, 900 / c.measureText(s).width); c.font = `${32 * z}px MP`; const w = c.measureText(s).width + 40; c.fillStyle = W; c.fillRect(540 - w / 2, y - 27, w, 54); txt(s, 540, y, 32 * z); };
+let base = 0;
+// ---- 進行。場面は scenes.js の SC（[行, 関数] の並び）と CAPS（字幕）に書く ----
+function render(t, TL) { // 1コマ描く。最後の0.25秒は最初のコマが滑りこんでループする
+  const z = TL.end - t; draw1(t, TL); if (z < .25) { base = clamp(z / .25) ** 2 * 1150; draw1(0, TL); base = 0; } }
+function draw1(t, TL) {
+  T = t; boil = floor(t * 8); seed = 1; c.setTransform(1, 0, 0, 1, base, 0); c.lineJoin = c.lineCap = 'round'; c.globalAlpha = 1; c.fillStyle = PA; c.fillRect(0, 0, X, Y);
+  const S = TL.start, D = TL.dur, sc = SC(LANG), st = i => i ? S[sc[i][0]] - .14 : 0; let i = 0; while (i + 1 < sc.length && t >= st(i + 1)) i++;
+  const run = (n, tt) => { const [l, f] = sc[n], o = st(n); f(tt - o, (ln, k) => S[ln] + D[ln] * k - o, l); };
+  if (i && t < st(i) + .36) { run(i - 1, st(i)); seed = 1; } run(i, t);
+  for (const [ln, a, b, l] of CAPS[LANG]) { const s = S[ln] + D[ln] * a, e = S[ln] + D[ln] * b; if (t >= s - (ln || a ? .02 : 9) && t < e) caption(l, ln || a ? out((t - s + .02) / .12) : 1); } }

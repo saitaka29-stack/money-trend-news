@@ -10,6 +10,8 @@
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
 | 04 | 関税の返金はなぜ客に届かない（**漫画版・日英2本**） | 価格の硬直性 |
+| 05 | 年末年始、わざと止める会社（漫画版・日英2本） | リスク管理 |
+| 06 | スクロールに終わりがない理由（漫画版・日英2本） | アテンション・エコノミー |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -33,11 +35,11 @@
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
 
 ## 漫画版の手順（04が見本。1本1分ほどで描ける）
-絵はブラウザのcanvasで描く。部品とキャラは `common/manga.js`、場面と字幕は `NN/scenes.js`、音は `NN/direct.py`。
+絵はブラウザのcanvasで描く。部品とキャラと進行は `common/manga.js`、場面と字幕は `NN/scenes.js`、音は `NN/direct.py`。
 1. 作業フォルダ W に `font.ttf`（MPLUSRounded1c-Black）、`dela.ttf`（DelaGothicOne）、`bangers.ttf`（Bangers）を置く。言語ごとに `W/JA`・`W/EN`（中に `f/`、`t0.wav`〜`t6.wav`、`MPLUSRounded1c-Black.ttf`、`{}` だけの events.json と anchors.json）を作る
-2. 日本語の声は3Dと同じ。英語は枠が切れていたら `common/tts_kokoro_en.py`（npmの kokoro-js と kokoro-q8-shards、pipの kokoro-onnx。商用可のApache-2.0。Wで実行）
+2. 日本語の声は3Dと同じ。枠が切れていたら、W で `common/tts_kokoro.py en|ja 台本 出力フォルダ`（日本語は声 jm_kumo、速さ 1.0）。npmの kokoro-js と kokoro-q8-shards、pipの kokoro-onnx、日本語は misaki（0.9.4、--no-deps --ignore-requires-python）と pyopenjtalk-plus と addict も使う。Apache-2.0で商用可
 3. `python3 common/timeline.py W/JA` のあと、timeline.json の fps を24、frames を2倍にする
-4. 下見：`node render.js ja W/JA 0,2,5`（指定した秒の絵だけ）→ 本番：`node render.js ja W/JA`
+4. 下見：`node common/render_manga.js 04_tariff_manga ja W/JA 0,2,5`（指定した秒の絵だけ）→ 本番：`node common/render_manga.js 04_tariff_manga ja W/JA`
 5. 仕上げ：`python3 common/overlay.py 04_tariff_manga W/JA 出力.mp4`（フォルダ名の JA / EN で効果音の位置が変わる）
 - 画像生成AIは無料枠が0なので使えない（2026年12月）
 

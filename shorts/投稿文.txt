@@ -99,3 +99,87 @@ Refund total is through November 2026. The 11 of 69 figure covers only firms tha
 Sources: Federal Reserve Bank of Richmond, Fortune (December 2026)
 
 #business #economics #money #tariffs #comics
+
+
+【5本目 わざと止める会社（漫画・日本語版）】
+
+■タイトル
+年末年始、わざとサービスを止める会社が増えた理由【リスク管理】
+
+■説明文
+この年末年始、自分からサービスを止める会社が増えています。
+壊れたからではなく、サイバー攻撃を防ぐためです。
+会社に人が少ない時期は、気づくのも直すのも遅れやすいからです。
+
+今日のビジネス用語：リスク管理
+止めて失うものと、続けて失うかもしれないものを比べて、先に手を打つこと。
+お店の臨時休業や、仕事を断る判断にも使える考え方です。
+
+あなたの職場で「思いきって止めてよかったこと」は何ですか？コメントで教えてください。
+
+※しくみを簡単にしたイメージです。損の大きさは、会社やサービスによって異なります。
+参考：国家サイバー統括室とIPAの注意喚起（2026年12月17日）、ITmedia NEWS
+
+#ビジネス #リスク管理 #経営 #サイバーセキュリティ #漫画
+
+
+【5本目 わざと止める会社（漫画・英語版）】
+
+■タイトル
+Why Companies in Japan Are Shutting Down on Purpose
+
+■説明文
+This holiday season, more companies in Japan are switching off their own online services. Nothing is broken. They are trying to stop cyberattacks before they start.
+When offices are nearly empty, attacks are noticed late and fixed late.
+
+Today's business idea: Risk Management
+Compare what you lose by stopping with what you could lose by carrying on.
+
+Would you shut down your business for a few days to stay safe? Tell me in the comments.
+
+This is a simplified picture. The actual cost depends on the company and the service.
+Sources: Japan's National Cybersecurity Office and IPA guidance (December 17, 2026), ITmedia NEWS
+
+#business #riskmanagement #cybersecurity #japan #comics
+
+
+【6本目 終わらないスクロール（漫画・日本語版）】
+
+■タイトル
+動画アプリに「終わり」がない理由。払っているのは時間【ビジネスの裏側】
+
+■説明文
+見始めると止まらない動画アプリ。画面に終わりがないのは、長く見てもらうための工夫と言われています。
+見る時間が長いほど、広告を見てもらえる回数も増えるからです。
+2026年12月、EUはこうした仕組みが行きすぎだとして、動画アプリ1社に約19億ユーロの罰金を科しました。会社側は争う姿勢です。
+
+今日のビジネス用語：アテンション・エコノミー
+人の「見る時間」や「注目」が、お金と同じような価値を持つこと。
+集客やSNS発信を考えるときの、土台になる考え方です。
+
+つい見すぎてしまうアプリは何ですか？コメントで教えてください。
+
+※罰金は2026年12月17日の欧州委員会の発表です。しくみは簡単にしたイメージです。
+参考：CNBC、CTV News（2026年12月）
+
+#ビジネス #マーケティング #お金の勉強 #SNS #漫画
+
+
+【6本目 終わらないスクロール（漫画・英語版）】
+
+■タイトル
+Why Your Feed Never Ends (And Who Gets Paid)
+
+■説明文
+An endless feed gives you no natural place to stop. The longer you watch, the more ads you can be shown.
+In December 2026, the EU said one video app's design went too far and fined it about 1.9 billion euros, roughly 2 billion dollars. The company disagrees and says it will appeal.
+
+Today's business idea: The Attention Economy
+When a product is free, your time and attention can be what gets sold.
+
+Which app eats most of your time? Tell me in the comments.
+
+The fine was announced by the European Commission on December 17, 2026. This is a simplified picture of how ad-funded apps work.
+Sources: CNBC, CTV News (December 2026)
+
+#business #marketing #attentioneconomy #socialmedia #comics
