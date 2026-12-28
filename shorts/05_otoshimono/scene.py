@@ -162,12 +162,12 @@ def update(t):
     r, b, f, arms = FP; g = FIN + LEN[1] / SPD - .75; joy = 0
     if t < S[5] - .25: x, y = FX, 0; joy = ease(t, g, .2); z = joy * .22 * abs(math.sin((t - g) * 7)); b.rotation_euler = (0, .06 * math.sin(t * 3), 0)
     else: x, y = -1.35, -1.1; joy = ease(t, CHN + .1, .2); z = joy * .25 * abs(math.sin((t - CHN) * 7)); b.rotation_euler = (0, 0, .45 * (1 - joy))
-    if t > S[6] - .25: x, y, z = HIDE
+    if t > S[6] + .05: x, y, z = HIDE
     r.location = (x, y, z); r.scale = (.92,) * 3 if x > 5 else (1.05,) * 3; f.set(t, False, 2)
     for q, o in zip((-1, 1), arms): o.location = (q * (.64 + .1 * joy), -.25, .8 + 1.2 * joy)
     k = ease(t, g, S[4] - .4 - g) if g < t < S[5] - .25 else 0; FPILE.location = (FX, -.75, 0) if k else HIDE; FPILE.scale = (.4 + .8 * k,) * 3
     # おまわりさん
-    r, b, f, arms = PO; k = HAND + .5; vis = S[5] - .3 < t < S[6] - .25
+    r, b, f, arms = PO; k = HAND + .5; vis = S[5] - .3 < t < S[6] + .05
     r.location = (1.35, -1.1, hop(t, k, .35, .2)) if vis else HIDE; r.scale = (1.08,) * 3; b.rotation_euler = (0, 0, -.45 + .3 * ease(t, CHN, .3)); f.set(t, False, 3); sal = ease(t, k + .1, .25)
     arms[0].location = (-.64 + .2 * sal, -.25 - .32 * sal, .8 + .82 * sal); arms[1].location = (.64, -.25, .8)
     # 青いお財布：拾った人 → おまわりさん
@@ -182,10 +182,10 @@ def update(t):
     CAL.rotation_euler = (-.5 * fl, 0, .05 * math.sin(t * 5)); CAL.scale = (1.05,) * 3
     for i, o in enumerate(NUM): o.hide_render = i != n
     # 贈り物・コイン・ハート
-    k = back(t, CHN, .35); GIFT.location = (-.35, -2.0, .1 + .55 * math.sin(math.pi * cl((t - CHN) / .5))) if CHN < t < S[6] - .25 else HIDE; GIFT.scale = (max(.01, 1.15 * k),) * 3; GIFT.rotation_euler = (0, 0, .5 + .25 * math.sin(t * 4))
+    k = back(t, CHN, .35); GIFT.location = (-.35, -2.0, .1 + .55 * math.sin(math.pi * cl((t - CHN) / .5))) if CHN < t < S[6] + .05 else HIDE; GIFT.scale = (max(.01, 1.15 * k),) * 3; GIFT.rotation_euler = (0, 0, .5 + .25 * math.sin(t * 4))
     for i, o in enumerate(SPARK):
         u = t - CHN - .15 - (i % 3) * .3; a = i * 2.4
-        o.location = (1.3 * math.cos(a) * u * 1.2, -1.6 + .3 * math.sin(a), .8 + 3.4 * u - 4.6 * u * u) if 0 < u < .85 and t < S[6] - .25 else HIDE; o.rotation_euler = (t * 7 + i, t * 5, 0)
+        o.location = (1.3 * math.cos(a) * u * 1.2, -1.6 + .3 * math.sin(a), .8 + 3.4 * u - 4.6 * u * u) if 0 < u < .85 and t < S[6] + .05 else HIDE; o.rotation_euler = (t * 7 + i, t * 5, 0)
     for i, o in enumerate(HEARTS):
         for a in (h + .1, GOH + .75):
             u = t - a - i * .2

@@ -27,7 +27,7 @@ def draw(im, t):
         if a < t < b: tag(im, (540, 240), L[k][0], 62, pop(t, a), bg); text(im, (540, 400), "[" + L[k][1] + "]", 150, pop(t, a + .12) * (1 + .02 * math.sin(t * 7)))
     if EV["own"] < t < S[5] - .3: text(im, (540, 90), L["src"], 34, stroke=5)
     c, f = EV["cal"], EV["fin"]
-    if c < t < f - .02:
+    if c < t < c + (f - c) * .97 - .1:
         n = 1 + (t >= c + (f - c) * .33) + (t >= c + (f - c) * .62); text(im, (540, 300), f"[{n}か月]" if JA else f"[{n} {'MONTH' if n == 1 else 'MONTHS'}]", 130, pop(t, c + (f - c) * (0, .33, .62)[n - 1], .15))
     if EV["chance"] + .1 < t < S[6] - .3: text(im, (540, 270), "[" + L["chance"] + "]", 150, pop(t, EV["chance"] + .1) * (1 + .03 * math.sin(t * 8)))
 def s_flap(t, g=.2, f=0): add(sfx, t, noise(.09, .022, 2) * (1 + .8 * np.sin(2 * np.pi * (55 + f) * np.arange(int(.09 * R)) / R)), g)   # お札「バサッ」
