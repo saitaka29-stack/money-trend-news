@@ -28,7 +28,7 @@ def draw(im, t):
         else: shout(im, (540, 190), L("コワい!!", "HURT EVERYONE!!"), L(220, 140), q(EV["fear"]) * w, 5)
         if t > EV["fear"] + .2: bubble(im, (800, 1410), L("家賃が払えない…", "I can't pay..."), 50, q(EV["fear"] + .2), (at("p", t)[0], at("p", t)[1] + 60))
     elif t < c[4]:
-        u = max(0, back_(t, EV["turn"], .4)); card(im, at("g", t), L(("みんなで", "豊かに"), ("EVERYONE", "WINS")), L(80, 72) * (1 - .4 * u), "#1FAE5B", 10 * u); card(im, at("r", t), L(("独り占めで", "勝ち"), ("CRUSH", "THEM ALL")), L(68, 78) * (1 + .42 * u), "#E0342F", 0)
+        u = max(0, back_(t, EV["turn"], .4)); card(im, at("g", t), L(("みんなで", "豊かに"), ("EVERYONE", "WINS")), L(80, 62) * (1 - .4 * u), "#1FAE5B", 10 * u); card(im, at("r", t), L(("独り占めで", "勝ち"), ("CRUSH", "THEM ALL")), L(68, 64) * (1 + .42 * u), "#E0342F", 0)
         if t < EV["turn"]: text(im, (540, 230), L("ルールは[2つ]あった", "IT HAD [2 RULE SETS]"), L(100, 88), q(c[3] + .08))
         else: shout(im, (540, 230), L("こっちが広まった!!", "THIS ONE SPREAD!!"), L(118, 130), q(EV["turn"]) * w, 5)
     elif t < c[5]:

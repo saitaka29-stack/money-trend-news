@@ -43,7 +43,7 @@ def draw(im, t):
 def pie(im, t):
     q = lambda a: pop(t, a, .2); p = EV["pie"]; a, b, f = at("a", t), at("b", t), at("ab", t); big = t >= EV["cut"][6]
     if a and t > p + .15:
-        shout(im, (540, a[1] - (260 if big else 150)), L("本当はこっち!", "THE TRUTH!"), 150 if big else 110, q(p + .3) * (1 + .05 * math.sin(t * 22)), 4, "#FF5A1F"); tag(im, (a[0], min(f[1] + 70, 1530 if not big else 1600)), T3, 70, q(p + .3), "#FF5A1F"); tag(im, (b[0], min(f[1] + 70, 1530 if not big else 1600)), T4, 56, q(p + .45), "#3A86FF"); text(im, (540, min(f[1] + 70, 1530 if not big else 1600)), ">", 110, q(p + .6))
+        shout(im, (540, a[1] - (260 if big else 150)), L("本当はこっち!", "THE TRUTH!"), 150 if big else 110, q(p + .3) * (1 + .05 * math.sin(t * 22)), 4, "#FF5A1F"); tag(im, (a[0], min(f[1] + 70, 1500 if not big else 1600)), T3, 70, q(p + .3), "#FF5A1F"); tag(im, (b[0], min(f[1] + 70, 1530 if not big else 1600)), T4, 56, q(p + .45), "#3A86FF"); text(im, (540, min(f[1] + 70, 1530 if not big else 1600)), ">", 110, q(p + .6))
 MUSIC = ([(60, 64, 67, 72), (57, 60, 64, 69), (65, 69, 72, 77), (55, 59, 62, 67)], [0, 2, None, 3, 1, None, 3, 2], 2)
 def sound():
     c, e = EV["cut"], EV; s_boom(e["land"], .85); s_ring(.75, .4, .07); s_pop(.5, 420, .3); s_whoosh(e["ko"] - .15, .5, .3); s_boom(e["ko"] + .18, 1.0); s_thud(e["ko"] + .3, .5); s_ring(e["ko"] + .4, .45, .07)
