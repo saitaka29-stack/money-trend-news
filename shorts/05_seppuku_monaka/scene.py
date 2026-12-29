@@ -48,7 +48,7 @@ SM = [Monaka(True) for _ in range(28)]
 # 0 会場
 floor(0, "E7D8F5"); [box((9, 1.5, .6 + .75 * r), (0, 2.2 + 1.5 * r, .3 + .375 * r), M(("C9B2E3", "B79BD8", "A586CC")[r]), bevel=0) for r in range(3)]; cyl(1.35, .5, (0, -1.6, .25), M("FFD23F"))
 # 1 発表
-A1 = 200; floor(A1, "FFD23F"); SG = signboard("切腹最中" if JA else "SEPPUKU MONAKA", 4.7, 1.25, .95 if JA else .5)
+A1 = 200; floor(A1, "FFD23F"); SG = signboard("切腹最中" if JA else "SEPPUKU MONAKA", 4.7, 1.25, .95 if JA else .6)
 # 2 忠臣蔵
 A2 = 400; floor(A2, "4A4F7D"); [box((1.5, .1, 3.6), (A2 - 2.4 + 1.6 * i, 1.6, 1.8), WHT, None, .02) for i in range(4)]; box((7, .16, .25), (A2, 1.5, 3.6), M("7A3B22")); box((2.9, 2.2, .18), (A2, -.4, .09), M("F4F1E4")); cyl(.3, 7, (A2 + 3.0, 1.0, 3.2), M("6B4226")); [ball(r, (A2 + x, .9, z), M("FFB7D0"), seg=18) for x, z, r in ((2.9, 6.3, 1.3), (1.5, 6.7, 1.0), (.4, 6.3, .7), (3.4, 5.2, .9))]
 PT = [ball(.14, HIDE, M("FF9DBF"), None, (1.3, .5, .9), 12) for _ in range(18)]
@@ -60,7 +60,7 @@ A4 = 800; floor(A4, "F2DDC2"); BX = empty(HIDE); box((1.15, .85, .34), (0, 0, 0)
 A5 = 1000; floor(A5, "FFF0C9"); box((6.0, 2.2, .7), (A5, -.2, .35), M("B87941"))
 # 6 看板
 A6 = 1200; floor(A6, "3C3F73"); [box((1.5, 1.4, h), (A6 + x, 4.4, h / 2), M(c), bevel=0) for x, h, c in ((-3.4, 6.2, "5A5FA0"), (-1.7, 4.4, "4C5190"), (0, 5.2, "5A5FA0"), (1.8, 4.0, "4C5190"), (3.5, 6.6, "5A5FA0"))]
-[box((.24, .24, .24), (A6 + x, 3.66, z), M("FFE94A"), bevel=0) for x in (-3.7, -3.1, 3.2, 3.8) for z in (1.6, 2.6, 3.6, 4.6, 5.6)]; [cyl(.12, 3.4, (A6 + q * 1.9, .9, 1.6), M("8E93B8")) for q in (-1, 1)]; BB = signboard("切腹最中" if JA else "SEPPUKU MONAKA", 5.3, 1.5, 1.08 if JA else .56, "FFE03A", RD, "E8202E")
+[box((.24, .24, .24), (A6 + x, 3.66, z), M("FFE94A"), bevel=0) for x in (-3.7, -3.1, 3.2, 3.8) for z in (1.6, 2.6, 3.6, 4.6, 5.6)]; [cyl(.12, 3.4, (A6 + q * 1.9, .9, 1.6), M("8E93B8")) for q in (-1, 1)]; BB = signboard("切腹最中" if JA else "SEPPUKU MONAKA", 5.3, 1.5, 1.08 if JA else .68, "FFE03A", RD, "E8202E")
 BU = [ball(.12, HIDE, M("FFFBE0"), seg=10) for _ in range(18)]
 
 # ---------- 時間割 ----------

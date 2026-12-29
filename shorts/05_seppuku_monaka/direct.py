@@ -30,7 +30,7 @@ def draw(im, t):
         if t < EV["laf"]:
             x = at("cl", t); bubble(im, (770, 440), L("どうしてくれる!", "Explain this!"), 58, q(c[4] + .1), (x[0], x[1] - 20), True)
             if t > c[4] + .5: bubble(im, (290, 640), L("すみません…!", "So sorry...!"), 56, q(c[4] + .5), (at("wk", t)[0], at("wk", t)[1] + 20))
-        else: shout(im, (540, 260), L("ぷっ!!", "PFFT!!"), 260, q(EV["laf"]) * w, 7, "#FF3D7F"); bubble(im, (760, 560), L("腹を切ったか!", "You did it!"), 58, q(EV["laf"] + .25), (at("cl", t)[0], at("cl", t)[1] - 10)) if t > EV["laf"] + .25 else None
+        else: shout(im, (540, 260), L("ぷっ!!", "PFFT!!"), 260, q(EV["laf"]) * w, 7, "#FF3D7F"); bubble(im, (760, 560), L("腹を切ったか!", "Ha! Seppuku?!"), 58, q(EV["laf"] + .25), (at("cl", t)[0], at("cl", t)[1] - 10)) if t > EV["laf"] + .25 else None
     elif t < c[6]:
         n = int(7000 * min(1, max(0, (t - c[5] - .1) / max(.5, EV["cnt"] + .9 - c[5]))) ** 1.6)
         shout(im, (540, 230), L(f"{n}個!!" if n >= 7000 else f"{n}個", f"{n:,}!!" if n >= 7000 else f"{n:,}"), L(190, 280), 1 if n < 7000 else w, 5)
