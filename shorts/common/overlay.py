@@ -92,7 +92,8 @@ for i, s in enumerate(S):
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)
     add(voice, s, x * .13 / np.sqrt(np.mean(x[np.abs(x) > .01] ** 2)))
 k = np.ones(int(.15 * R)) / int(.15 * R); duck = 1 - .5 * np.clip(np.convolve(np.abs(voice), k, "same") * 25, 0, 1)
-mixd = np.tanh((voice * 1.15 + sfx * .5 + bgm * .42 * duck) * 1.1)
+# direct.py で SFXDUCK=0〜1 を決めると、声の間だけ効果音を下げる
+mixd = np.tanh((voice * G.get("VOL", 1.15) + sfx * .5 * (1 - 2 * G.get("SFXDUCK", 0) * (1 - duck)) + bgm * .42 * duck) * 1.1)
 with wave.open(f"{W}/mix.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd * 32000).astype(np.int16).tobytes())
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix.wav",
     "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",

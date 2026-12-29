@@ -45,6 +45,7 @@ def draw(im, t):
         else: shout(im, (540, 290), L("商品!!", "PRODUCT!!"), L(310, 225), q(EV["h6"]) * w, 6)
     else: title(im, t)
 
+SFXDUCK, VOL = .62, 1.35     # 声を優先する
 MUSIC = ([(65, 69, 72, 77), (62, 65, 69, 74), (58, 62, 65, 70), (60, 64, 67, 72)], [0, 1, 2, None, 3, 2, None, 1], 0)
 def s_key(t, g=.16): add(sfx, t, tone(1150, .06, .012, ((1, 1), (2.3, .6))) + .8 * noise(.06, .008), g)
 def s_ding(t, g=.2): add(sfx, t, tone(2349, 1.0, .3, BELL), g)

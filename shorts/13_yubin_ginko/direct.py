@@ -16,7 +16,7 @@ def draw(im, t):
     if t < c[1]:
         title(im, t)
         if t > EV["asm"]:
-            if t < EV["asm"] + 1.1: shout(im, (200, 700), L("ズボッ!!", "STUFF!!"), L(108, 120), q(EV["asm"]) * w, 10)
+            if t < EV["asm"] + 1.1: shout(im, (180, 840), L("ズボッ!!", "STUFF!!"), L(108, 120), q(EV["asm"]) * w, 10)
             else: bubble(im, (850, 690), L("入りません!", "It won't fit!"), 50, q(EV["asm"] + 1.1), (at("po", t)[0] - 20, at("po", t)[1] - 20), True)
     elif t < c[2]:
         if t < EV["w1"]: tag(im, (540, 200), L("1916年 アメリカ・ユタ州", "UTAH, 1916"), L(66, 100), q(c[1] + .1), "#3A6FD8")
@@ -43,6 +43,7 @@ def draw(im, t):
         else: shout(im, (540, 240), L("本当に建った!!", "IT WORKED!!"), L(150, 190), q(EV["h6"]) * w, 5)
     else: title(im, t)
 
+SFXDUCK, VOL = .62, 1.35     # 声を優先する
 MUSIC = ([(60, 64, 67, 72), (65, 69, 72, 77), (67, 71, 74, 79), (60, 64, 67, 72)], [0, None, 2, 1, 3, None, 2, 1], 2)
 def s_step(t, g=.12): add(sfx, t, tone(210, .09, .025) + .4 * noise(.09, .01, 3), g)
 def sound():
@@ -53,7 +54,7 @@ def sound():
     s_whoosh(c[2] - .06, .35, .35); s_pop(c[2] + .25, 440, .3); s_boom(e["g2"], .8); [s_coin(e["g2"] + .1 + k * .13, .13) for k in range(4)]; s_sad(e["g2"] + .5, .12)
     s_whoosh(c[3] - .06, .35, .35); s_riser(c[3] + .3, .5, .28); s_thud(c[3] + .8, .5); s_pop(e["b3"] + .1, 620, .3); s_boom(e["r3"], .85); s_ok(e["r3"] + .12); s_tada(e["r3"] + .3, .12)
     k = c[4]
-    while k < c[5] - .1: s_step(k, .13); s_step(k + .1, .08); k += .196
+    while k < c[5] - .1: s_step(k, .08); s_step(k + .1, .05); k += .196
     s_riser(c[4] + .25, max(.3, e["n4"] + .55 - c[4]), .22); s_boom(e["n4"] + .8, .6); s_glint(e["n4"] + .9, .08)
     for i in range(26): s_step(c[5] + .1 + i * (e["b5"] + .4 - c[5]) / 26, .12 + .05 * (i % 3))
     s_ring(c[5] + .3, .7, .05); s_boom(e["b5"] + .2, .9); s_ng(e["b5"] + .3, .12)

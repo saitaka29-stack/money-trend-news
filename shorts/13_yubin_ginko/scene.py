@@ -20,11 +20,11 @@ A5 = 1000; floor(A5, "D7E3F5"); box((5.0, .3, 4.0), (A5, 2.3, 2.0), M("9FB6DC"))
 SG = grp(); box((2.7, .14, 1.35), (0, 0, 0), M("FFFFFF"), SG); box((2.9, .1, 1.55), (0, .05, 0), M("E8322E"), SG)
 A6 = 1200; floor(A6, "CFE8B0"); mount(A6 - 3.0, 6, 3.4, 5.0, "9DB4D8"); mount(A6 + 3.1, 6.4, 3.8, 5.6, "86A0CC")
 
-CUT = [s - .12 for s in S]; ASM = .55; G2 = at(2, 1, .62); B3 = at(3, 2, .4); R3 = at(3, 3, .66); B5 = at(5, 1, .5); N4 = at(4, 1, .15); W1 = at(1, 2.2, .55); H6 = at(6, 2.5, .62); BREAK = END - .36; BLD = CUT[6] + .1
+CUT = [s - .12 for s in S]; ASM = .55; G2 = at(2, 1, .62); B3 = at(3, 2, .4); R3 = at(3, 2.999, .66, .04); B5 = at(5, 1, .5); N4 = at(4, 1, .15); W1 = at(1, 2.2, .55); H6 = at(6, 2.5, .62); BREAK = END - .36; BLD = CUT[6] + .1
 json.dump(dict(w1=W1, cut=CUT, asm=ASM, g2=G2, b3=B3, r3=R3, n4=N4, b5=B5, h6=H6, brk=BREAK, bld=BLD), open(f"{W}/events.json", "w"))
 def hook(t, a):
     """a: 0=ポストの真上 → 1=めりこむ"""
-    q = t - ASM if a >= 1 else -1; s = squash(t, ASM, .2) if q > 0 else 0; z = 4.0 - 1.95 * a + (.07 * math.sin(t * 24) if q > .3 else 0)
+    q = t - ASM if a >= 1 else -1; s = squash(t, ASM, .2) if q > 0 else 0; z = 3.3 - 1.25 * a + (.07 * math.sin(t * 24) if q > .3 else 0)
     PS.put((0, 0, 0), t, s, q > 0); BK.put((0, 0, z), t, 1, .78, s * .5, .05 * math.sin(t * 24) if q > .3 else 0)
     MAN.put((-2.35, -1.3, bounce(t, ASM, .5) if q > 0 else 0), t, 1, arm=1, k=.98); PO.put((2.35, -1.3, 0), t, 2, sad=q > 0, arm=1 if q > 0 else 0, k=.98, rot=.06 * math.sin(t * 30) if q > 0 else 0)
     return [dict(cam=((0, 0, 2.6 + (shake(t, ASM, .16) if q > 0 else 0)), (0, -15.6 + (.9 * ease(t, ASM, CUT[1] - ASM) if q > 0 else 0), 4.6)), poly=FULL, bg=("burst",), anc=dict(po=(2.35, -1.3, 2.3), top=(0, 0, 5)))]

@@ -40,6 +40,7 @@ def draw(im, t):
         else: shout(im, (540, 270), L("便利サイコー!!", "SO CONVENIENT!!"), L(140, 150), q(EV["h6"]) * w, 5)
     else: title(im, t)
 
+SFXDUCK, VOL = .62, 1.35     # 声を優先する
 MUSIC = ([(57, 60, 64, 69), (62, 65, 69, 74), (55, 59, 62, 67), (60, 64, 67, 72)], [0, 2, None, 3, 1, None, 2, 3], 0)
 def s_clang(t, g=.3): add(sfx, t, tone(420, 1.0, .28, ((1, 1), (1.51, .8), (2.43, .6), (3.77, .5), (5.1, .3))), g)
 def s_saw(t, up, g=.2):
@@ -51,7 +52,7 @@ def sound():
     s_whoosh(c[1] - .06, .35, .35); s_glint(c[1] + .1, .05); [s_pop(c[1] + .1 + k * .2, 300 + 40 * k, .1) for k in range(4)]; s_pop(c[1] + 1.1, 520, .3)
     s_whoosh(c[2] - .06, .35, .35); [add(sfx, c[2] + .5 + k * .09, noise(.07, .015), .12) for k in range(8)]; s_sad(c[2] + .7, .13); s_thud(e["b2"], .45); [s_thud(e["b2"] + .4 + k * .22, .35) for k in range(4)]; s_boing(e["b2"] + .78, 380, .2)
     s_whoosh(c[3] - .06, .35, .35); s_pop(c[3] + .15, 420, .3); s_riser(e["st"] - .7, .65, .3); s_boom(e["st"], 1.0); s_ng(e["st"] + .15, .2)
-    for n, t in strokes(c[4], c[5] - .1): s_saw(t, n % 2, .22 if t < e["b4"] else .07)
+    for n, t in strokes(c[4], c[5] - .1): s_saw(t, n % 2, .13 if t < e["b4"] else .04)
     s_thud(e["b4"], .5); k = e["b4"] + .1
     while k < c[5] - .15: s_thud(k, .3); s_pop(k + .17, 210, .15); k += .35
     s_whoosh(c[5] - .06, .35, .35); s_tick(c[5] + .2, .2); s_tick(c[5] + .5, .2); s_tick(c[5] + .8, .2); s_whoosh(e["fr"] - .05, .6, .35); s_clang(e["fr"], .16); s_boom(e["fr"], .6); s_tada(e["fr"] + .08, .18)
