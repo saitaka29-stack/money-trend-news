@@ -9,7 +9,7 @@ def draw(im, t):
     t = fidx(t) / T["fps"]; c, e = EV["cut"], EV; q = lambda a, d=.2: pop(t, a, d); w = 1 + .06 * math.sin(t * 22)
     if t < c[1] or t >= e["loop"]:
         title(im, t)
-        if e["drop"] + .15 < t < c[1]: tag(im, (at("n", t)[0], 1285), "ナン", 58, q(e["drop"] + .15), "#C2261C")
+        if e["drop"] + .15 < t < c[1]: tag(im, (at("n", t)[0] + 135, 1290), "ナン", 58, q(e["drop"] + .15), "#C2261C")
         if e["q0"] <= t < c[1]: shout(im, (260, 1330), "ガラ〜ン", 120, q(e["q0"]) * w, 9, "#7FB2FF")
     elif t < c[2]:
         if t < e["flip"]: bubble(im, (540, 250), "閉店したラーメン屋…", 64, q(c[1] + .15))
