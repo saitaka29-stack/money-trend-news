@@ -35,7 +35,7 @@ def draw(im, t):
         else: shout(im, (540, 280), L("−900円!!", "−$9!!"), L(200, 330), q(e["lose"]) * w, 6, "#3A86FF")
     elif t < c[5]:
         k = 0 if t < e["go"] else int((t - e["go"]) * 9); a, b = at("a", t), at("b", t); na, nb = (11, 12) if t < e["go"] else (13 + k * 2, 14 + k * 2)
-        y = lambda p: max(420, p[1] - 60)
+        y = lambda p: p[1] - 60 if p[1] > 480 else p[1] + 640      # 上に出る時は柱の上に置く
         tag(im, (a[0], y(a)), yen(na), 78, q(c[4] + .08), "#3A86FF")
         if t > e["b2"]: tag(im, (b[0], y(b)), yen(nb), 78, q(e["b2"]), "#FF3B3B")
         if t > e["go"]: shout(im, (540, 210), L("止まらない!!", "CAN'T STOP!!"), L(170, 200), q(e["go"]) * w, 5)
