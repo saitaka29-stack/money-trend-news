@@ -68,7 +68,7 @@ def update(t):
     if t < CUT[4]:
         g = back(t, TURN, .4) if t > TURN else 0; g = max(0, g); CG.location = (A3 - 1.6 - .1 * g, .3, 1.1 - .2 * g); CG.scale = (1 - .4 * g,) * 3; CG.rotation_euler = (0, -.18 * g, 0); CR.location = (A3 + 1.6 - .5 * g, .3, 1.1 - .1 * g); CR.scale = (1 + .42 * g,) * 3; CR.rotation_euler = (0, .03 * math.sin(t * 9) * g, 0)
         for i, p in enumerate(PW): m = ease(t, TURN + .25 + .12 * i, .5); p.put((A3 + (-2.6, -1.6, -.6)[i] * (1 - m) + (.0, 1.1, 2.2)[i] * m, -2.0 - .3 * (i % 2), .9 * math.sin(math.pi * m) + .25 * abs(math.sin(t * 8 + i))), t, .8, ph=i)
-        return [dict(cam=((A3, 0, 2.2 + shake(t, TURN, .1)), (A3, -14.0, 3.6)), poly=FULL, bg=("dots", "BDF5D3", "6FDD9C") if t < TURN else ("burst", "FF9B8A", "FF6B5E"), anc=dict(g=CG.location + Vector((0, -.2, 1.6 * CG.scale.x)), r=CR.location + Vector((0, -.2, 1.6 * CR.scale.x))))]
+        return [dict(cam=((A3, 0, 2.2 + shake(t, TURN, .1)), (A3, -14.0, 3.6)), poly=FULL, bg=("dots", "BDF5D3", "6FDD9C") if t < TURN else ("burst", "FF9B8A", "FF6B5E"), anc=dict(g=CG.location + Vector((1.6 * CG.scale.x * math.sin(CG.rotation_euler.y), -.2, 1.6 * CG.scale.x)), r=CR.location + Vector((0, -.2, 1.6 * CR.scale.x))))]
     if t < CUT[5]:
         e = ease(t, HIT - .05, .22); u, d = split(e, 830); g = ease(t, CUT[4] + .7, .5); MN.put((A4 - 1.6, 0, 0), t, 3, k=1.2, hands=[(-.2, -.7, .95), (.75, -.6, .95)]); STF.put((A4 + 1.6, 0, 0), t, 1, k=1.2, arm=1 if g > .95 else 0); GB.location = (A4 - .9 + 1.6 * g, -1.1, 1.05 + .6 * math.sin(math.pi * g)); GB.rotation_euler = (.3, 0, 0); GB.scale = (1.0,) * 3
         r = [dict(cam=((A4, 0, 1.75), (A4, -12.0 + .4 * e, 3.2)), poly=u, bg=("dots", "BFE0FF", "7FBCF5"), anc=dict(m=(A4 - 1.6, 0, 3.0)))]
