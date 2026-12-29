@@ -51,7 +51,7 @@ PL, PS = empty(HIDE), empty(HIDE); hide(PL, PS)
 for p, c, c2 in ((PL, "2FA36B", "FFFFFF"), (PS, "4FA3FF", "FFFFFF")): cyl(.62, 3.6, (0, 0, 1.8), M(c), p, .03); cyl(.8, .28, (0, 0, .14), M(c2), p, .05); cyl(.8, .28, (0, 0, 3.6), M(c2), p, .05)
 FP, FS = Face(PL, 0, -.6, 2.3, 1.35), Face(PS, 0, -.6, 2.3, 1.35); CAN = empty(HIDE); cyl(.34, .55, (0, 0, 0), M("FF5A5F"), CAN); line([(-.3, 0, -.1), (-.8, 0, .28)], .07, M("FF5A5F"), CAN); ring(.25, .05, (.38, 0, .02), M("C23A44"), CAN); hide(CAN)
 
-DROP = .62; B1 = at(1, 1, .5) - .05; DONE = at(1, 2, .75); SHOT = CUT[2] + .3; B2 = at(2, 1, 1.0) - .05; IN = at(3, 1, .35); SLAM = at(3, 2, .75); RICH = at(4, 1, .45); WAVE = CUT[5] + .25; FALL = at(5, 2, 1.55); CR1 = at(5, 1, 1.0); GROW = at(6, 1, .1); H6 = at(6, 2, .6); BREAK = END - .34
+DROP = .62; B1 = at(1, 1, .5) - .05; DONE = at(1, 2, .75); SHOT = CUT[2] + .3; B2 = at(2, 1, 1.0) - .05; IN = at(3, .75, .35); SLAM = at(3, 2, .75); RICH = at(4, 1, .45); WAVE = CUT[5] + .25; FALL = at(5, 2, 1.55); CR1 = at(5, 1, 1.0); GROW = at(6, 1, .1); H6 = at(6, 2, .6); BREAK = END - .34
 events(drop=DROP, done=DONE, shot=SHOT, b2=B2, inn=IN, slam=SLAM, rich=RICH, wave=WAVE, fall=FALL, cr1=CR1, grow=GROW, h6=H6, brk=BREAK)
 def spark(c, q, k=1):
     for i, s in enumerate(SPK):
