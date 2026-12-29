@@ -41,7 +41,7 @@ def draw(im, t):
     else: title(im, t)
 
 MUSIC = ([(62, 66, 69, 74), (59, 62, 66, 71), (55, 59, 62, 67), (57, 61, 64, 69)], [0, 3, None, 2, 0, 3, 2, None], 0)
-def s_click(t, g=.4): add(sfx, t, noise(.05, .008) + .6 * tone(1500, .08, .02), g); add(sfx, t + .03, tone(2200, .1, .03), g * .5)
+def s_click(t, g=.4): add(sfx, t, noise(.08, .008) + .6 * tone(1500, .08, .02), g); add(sfx, t + .03, tone(2200, .1, .03), g * .5)
 def s_crunch(t, g=.25): [add(sfx, t + k * .035, noise(.05, .012, 2), g) for k in range(4)]
 def sound():
     c, e = EV["cut"], EV
