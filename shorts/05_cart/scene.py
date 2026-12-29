@@ -67,10 +67,10 @@ box((3.6, 2.6, .24), (DX, .3, .12), RED, bevel=.08); box((3.2, 2.6, .24), (BX, .
 # ---------- 時間割り ----------
 HIT = .3; J = lambda a, b: a if not EN else b
 STORE = S[1] - .12; JAN = S[1] + .12
-MAN = S[2] - .12; LADY = S[2] + D[2] * J(.42, .47); HOODT = LADY + D[2] * J(.18, .22)
-IDEA = S[3] - .12; ACT = S[3] + D[3] * J(.23, .4)
+MAN = S[2] - .12; LADY = S[2] + D[2] * J(.39, .48); HOODT = LADY + D[2] * J(.18, .22)
+IDEA = S[3] - .12; ACT = S[3] + D[3] * J(.29, .33)
 WATCH = S[4] - .12; JOIN = [S[4] + D[4] * u for u in (.3, .42, .54, .66, .78)]
-SAME = S[5] - .12; SHOW = S[5] + D[5] * J(.52, .46)
+SAME = S[5] - .12; SHOW = S[5] + D[5] * J(.62, .5)
 MARCH = S[6] - .12; LOOP = END - .5
 json.dump(dict(hit=HIT, store=STORE, jan=JAN, man=MAN, lady=LADY, hood=HOODT, idea=IDEA, act=ACT, watch=WATCH, join=JOIN, same=SAME, show=SHOW, march=MARCH, loop=LOOP), open(f"{W}/events.json", "w"))
 

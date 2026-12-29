@@ -1,20 +1,20 @@
 # 買い物カートの発明：字幕・描き文字・吹き出し・効果音（common/overlay.py から読み込まれる）
 exec(compile(open(f"{V}/../common/comic.py").read(), "comic.py", "exec"), globals())
 C = 1600; CSIZE = L(84, 78); SFX = .6
-CAP = [(0, .02, .42, 1660, ["[買い物カート]。"]), (0, .42, 1.05, 1660, ["実は、最初は", "[嫌がられた]んです"]),
-    (1, 0, .52, C, ["登場したのは[1937年]"]), (1, .52, 1.06, C, ["アメリカの", "[スーパー]"]),
-    (2, 0, .4, C, ["男性は", "[かっこ悪い]と言い"]), (2, .42, 1.05, C, ["女性は、[ベビーカー]", "みたいだと嫌がりました"]),
-    (3, 0, .22, C, ["そこで店主は"]), (3, .22, .72, C, ["カートを[押す役の人]を", "雇った"]), (3, .72, 1.06, C, ["…と言われています"]),
+CAP = [(0, .02, .36, 1725, ["[買い物カート]。"]), (0, .36, 1.05, 1725, ["実は、最初は", "[嫌がられた]んです"]),
+    (1, 0, .68, C, ["登場したのは[1937年]"]), (1, .68, 1.07, C, ["アメリカの", "[スーパー]"]),
+    (2, 0, .38, C, ["男性は", "[かっこ悪い]と言い"]), (2, .39, 1.05, C, ["女性は、[ベビーカー]", "みたいだと嫌がりました"]),
+    (3, 0, .29, C, ["そこで店主は"]), (3, .29, .8, C, ["カートを[押す役の人]を", "雇った"]), (3, .8, 1.08, C, ["…と言われています"]),
     (4, 0, .5, C, ["[楽しそうに使う姿]を見て"]), (4, .5, 1.06, C, ["お客さんも", "[まね]し始めました"]),
-    (5, 0, .5, C, ["変えたのは、", "[商品]ではなく"]), (5, .5, 1.08, C, ["[見せ方]だったんです"]),
+    (5, 0, .61, C, ["変えたのは、", "[商品]ではなく"]), (5, .61, 1.1, C, ["[見せ方]だったんです"]),
     (6, 0, .46, C, ["人は、[使っている人]を", "見て動く"]), (6, .46, 1.05, C, ["だから今日も、カートは", "[店を走っています]"])]
-if EN: CAP = [(0, .02, 1.1, 1660, ["Nobody wanted the", "[first shopping cart]"]),
+if EN: CAP = [(0, .02, 1.1, 1725, ["Nobody wanted the", "[first shopping cart]"]),
     (1, 0, .5, C, ["It showed up in [1937]"]), (1, .5, 1.06, C, ["in an American", "[supermarket]"]),
-    (2, 0, .46, C, ["Men said", "it looked [weak]"]), (2, .47, 1.05, C, ["Women said it looked", "like a [baby carriage]"]),
-    (3, 0, .4, C, ["So, [the story goes],"]), (3, .4, 1.06, C, ["the owner [hired people]", "to push carts around"]),
+    (2, 0, .47, C, ["Men said", "it looked [weak]"]), (2, .48, 1.05, C, ["Women said it looked", "like a [baby carriage]"]),
+    (3, 0, .33, C, ["So, [the story goes],"]), (3, .33, 1.06, C, ["the owner [hired people]", "to push carts around"]),
     (4, 0, .5, C, ["Shoppers saw them", "[having fun]"]), (4, .5, 1.06, C, ["and started to", "[copy them]"]),
-    (5, 0, .45, C, ["He didn't change", "[the product]"]), (5, .45, 1.08, C, ["He changed", "[how people saw it]"]),
-    (6, 0, .4, C, ["[People follow people]"]), (6, .4, 1.08, C, ["That's why carts are", "[still rolling] today"])]
+    (5, 0, .5, C, ["He didn't change", "[the product]"]), (5, .5, 1.08, C, ["He changed", "[how people saw it]"]),
+    (6, 0, .46, C, ["[People follow people]"]), (6, .46, 1.08, C, ["That's why carts are", "[still rolling] today"])]
 CUTS = [EV["store"], EV["man"], EV["lady"], EV["idea"], EV["act"], EV["watch"], EV["same"], EV["show"], EV["march"], EV["loop"]]
 def title(im, t):
     u = t if t < 5 else t - END; k = 1 if u < EV["hit"] else 1 + .15 * math.exp(-(u - EV["hit"]) * 7)
@@ -29,7 +29,7 @@ def draw(im, t):
     h = EV["hit"]
     if t < EV["store"] or t >= EV["loop"]:
         shake(im, t, h, 18); focus(im, t, 540, 1000, 640 if h < t < 1.3 else 780)
-        art(im, t, h, 1.6, (540, 1420), "プイッ!!", "HMPH!", 220, 6, "#8338EC"); title(im, t)
+        art(im, t, h, 1.6, (540, 1385), "プイッ!!", "HMPH!", 220, 6, "#8338EC"); title(im, t)
     elif t < EV["man"]:
         art(im, t, EV["jan"] + .3, EV["man"], (540, 420), "ジャーン!", "TA-DA!", 190, 5); k = pop(t, EV["store"] + .1)
         tag(im, (540, 170), L("1937年 アメリカ", "1937, USA"), 72, k, "#2F7BF6")
