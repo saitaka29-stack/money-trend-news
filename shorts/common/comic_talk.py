@@ -58,3 +58,12 @@ def gates(tt, *r):
     for a, b, v in r: g = np.where((tt >= a) & (tt < b), v, g)
     k = int(.02 * R); return np.convolve(g, np.ones(k) / k, "same")
 def note(im, s): text(im, (540, 1838), s, 40)
+def stamp(im, xy, s, size, k=1, rot=-12, col="#E0102E"):
+    """判子：赤い二重枠。k が大きいほど手前（1に近づいて押される）"""
+    if k <= .02: return
+    f = font(max(8, int(size * k))); w = int(f.getlength(s) + size * k * .7); h = int(size * k * 1.55); l = Image.new("RGBA", (w + 40, h + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(l); e = max(4, int(size * k * .09))
+    d.rounded_rectangle((20, 20, 20 + w, 20 + h), h * .2, fill=WH, outline=BLK, width=e // 2 + 3); d.rounded_rectangle((28, 28, 12 + w, 12 + h), h * .17, fill=WH, outline=col, width=e); d.text((20 + w / 2, 20 + h / 2), s, font=f, fill=col, anchor="mm")
+    l = l.rotate(-rot, Image.BICUBIC, True); im.paste(l, (int(xy[0] - l.width / 2), int(xy[1] - l.height / 2)), l)
+def slam(t, a, d=.13):
+    """判子を押す大きさ：2.4 → 1"""
+    return 0 if t < a else 1 + 1.4 * max(0, 1 - (t - a) / d) ** 2
