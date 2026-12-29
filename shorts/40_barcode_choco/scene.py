@@ -48,7 +48,7 @@ shelf(1400, (.9, 4.4)); GD = []
 for x, c in ((-2.35, "FF8A5B"), (2.35, "5CC8E8")): box((1.9, 1.1, 2.6), (1400 + x, .2, 2.3), M(c), None, .12); box((1.3, .1, .9), (1400 + x, -.38, 2.6), M("FFFFFF"), None, .05); Face(None, 1400 + x, -.46, 2.65, 1.3)
 [box((1.5, 1.0, 1.5), (1397.6 + i * 1.6, .3, 5.25), M(("FFB400", "C38BFF", "FF6B6B", "7BC96F")[i]), None, .1) for i in range(4)]
 
-BIG = .5; CUL = tm(0, 2.0, .85); REV = tm(0, 3.0, 1.0); YEN = tm(1, 2.0, 2.0); BZ = tm(2, 2.0, 1.15); OVR = tm(3, 1.0, 1.0); GRO = tm(4, 1.0, 1.0); P20 = tm(4, 2.0, 2.0); UP = tm(5, 1.0, 1.0); FIT = tm(6, 1.0, 1.0); PIT = tm(6, 1.7, 1.7); DROP = END - .3
+BIG = .5; CUL = tm(0, 2.0, .85); REV = tm(0, 3.0, 1.0); YEN = tm(1, 2.0, 2.0); BZ = tm(2, 2.0, 1.15); OVR = tm(3, 1.0, 1.0); GRO = tm(4, 1.0, 1.0); P20 = tm(4, 2.0, 2.0); UP = tm(5, 1.0, .5); FIT = tm(6, 1.0, .6); PIT = tm(6, 1.7, 1.15); DROP = END - .3
 events(big=BIG, cul=CUL, rev=REV, yen=YEN, bz=BZ, ovr=OVR, gro=GRO, p20=P20, up=UP, fit=FIT, pit=PIT, drop=DROP)
 ALL = [C1, C2, C3, CB, CB2, BS, BR, RG, RG2, KID, ST, PP, CO, LZ, LZ2, SK] + [s[0] for s in SH]
 def hook(t):
