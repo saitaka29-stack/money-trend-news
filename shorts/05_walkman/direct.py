@@ -8,7 +8,7 @@ J = [cap(0, 0, .52, ["1979年の", "[初代ウォークマン]"]), cap(0, .52, 1
     cap(4, 0, .46, ["だから穴を", "[2つ]にして"], 1700), cap(4, .46, 1.04, ["つけたまま[話せる]", "[ボタン]まで付けました"], 1740),
     cap(5, 0, .4, ["その後、", "穴は[1つ]に"], 1700), cap(5, .4, 1.04, ["[外で音楽を聴く]文化は", "残りました"], 1720),
     cap(6, 0, .2, ["[自分で使う]と、"]), cap(6, .2, .52, ["[足りない物]が見える"]), (c["day"], c["loop"], b1, ["ヒントは、", "[使う人の毎日]にある"])]
-E_ = [cap(0, 0, .42, ["The [first Walkman],", "in 1979,"]), cap(0, .42, .84, ["had [two]", "headphone jacks"], 1740), cap(0, .84, 1.05, ["[Why?]"], 1740),
+E_ = [cap(0, 0, .42, ["The [first Walkman],", "in 1979,"]), cap(0, .42, .84, ["had [two]", "headphone jacks"], 1740), cap(0, .84, 1.05, ["[But why?]"], 1740),
     cap(1, 0, .55, ["Back then, you listened", "to music [at home]"]), cap(1, .55, 1.05, ["on a [big stereo]"]),
     cap(2, 0, .32, ["One of [Sony's founders]"], 1700), cap(2, .32, .62, ["took the prototype", "[home]"], 1700), cap(2, .62, 1.04, ["and [tried it]", "himself"], 1720),
     cap(3, 0, .36, ["And he had", "an [idea]"], 1700), cap(3, .36, 1.04, ["What if [two people]", "could listen?"], 1720),
