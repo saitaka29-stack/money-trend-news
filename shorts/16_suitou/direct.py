@@ -43,7 +43,7 @@ def s_ice(t, g=.2): [add(sfx, t + k, tone(f, .5, .12, BELL), g) for k, f in ((0,
 def s_fire(t, d, g=.3):
     n = int(d * R); z = np.convolve(rng.standard_normal(n), np.ones(60) / 60, "same") * 3; z *= .7 + .3 * np.interp(np.arange(n), np.arange(0, n + 2000, 2000), rng.random(len(np.arange(0, n + 2000, 2000)))); z *= np.minimum(1, (n - np.arange(n)) / 3000); add(sfx, t, z, g)
 def sound():
-    c, e = EV["cut"], EV; s_boom(0, .9); s_fire(0, e["icein"], .45); s_whoosh(e["icein"] - .05, .35, .3); s_pop(e["icein"], 420, .25); s_ice(e["ding"], .26); s_ice(e["ding"] + .5, .13)
+    c, e = EV["cut"], EV; s_boom(0, .9); s_fire(0, e["icein"], .22); s_whoosh(e["icein"] - .05, .35, .3); s_pop(e["icein"], 420, .25); s_ice(e["ding"], .26); s_ice(e["ding"] + .5, .13)
     s_pop(c[1] + .08, 400, .3); s_ng(c[1] + .15, .15); s_boom(e["real"], .7); s_tada(e["real"] + .05, .13); s_whoosh(c[2] - .05, .3, .3); n = 24; [s_pop(e["c0"] + (e["c1"] - e["c0"]) * (k / n) ** .7, 360 + 26 * k, .13) for k in range(n)]; s_boom(e["c1"], .8); s_tada(e["c1"] + .05, .16)
     s_ok(c[3] + .1, .3); s_riser(e["popo"] - .3, .3, .3); s_boom(e["popo"], .8); s_tada(e["popo"] + .05, .14); s_pop(c[4] + .1, 520, .3); s_whoosh(e["b4"] - .05, .3, .3); s_whoosh(e["gift"] - .3, .5, .3); s_boom(e["gift"], 1); s_glint(e["gift"] + .15)
     s_boom(c[5] + .1, .5); [s_pop(c[5] + .2 + k * .12, 420 + 60 * k, .16) for k in range(6)]; s_whoosh(e["b5"] - .05, .3, .3); k = 0
