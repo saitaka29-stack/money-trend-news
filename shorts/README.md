@@ -9,7 +9,10 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
-| 04 | 食べられないラーメンが9,800円（漫画風・日英2本） | 説明するより見せる |
+| 04 | 食べられないラーメンが9,800円（漫画風・日英2本。別ブランチ claude/friendly-bohr-aen95y の 04_sample） | 説明するより見せる |
+| 04_invader | 敵が減ると速くなるゲーム（漫画＋昭和レトロ・日英） | 弱点は見方で武器になる |
+| 05_walkman | 初代ウォークマンの穴はなぜ2つ（同上。日本版は声の生成待ち） | 自分で使うと足りない物が見える |
+| 06_katori | 蚊取り線香はなぜぐるぐる（同上。日本版は声の生成待ち） | 行き詰まったら形を変える |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -32,13 +35,16 @@
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
 
-## 漫画風の作り方（04が見本。日本語版と英語版を同じ絵から作る）
-- `04_sample/board.py` コマ割りと時刻 → `scene.py` 3D（`common/manga.py`、光源なしのセル塗り＋網点＋輪郭線、背景透明）→ `direct.py` 背景・描き文字・字幕・効果音（`common/page.py`）
+## 漫画風の作り方（04_invader・05_walkman・06_katori が見本。日本語版と英語版を同じ絵から作る）
+- `04_invader/board.py` コマ割りと時刻 → `scene.py` 3D（`common/manga.py`、光源なしのセル塗り＋網点＋輪郭線、背景透明）→ `direct.py` 背景・描き文字・字幕・効果音（`common/page.py`）
 - 作業フォルダは言語ごとに `W/ja` `W/en`。フォントは `W/fonts/` に DelaGothicOne と Bangers（google/fonts）を置く
-- `python3 common/timeline.py W/ja .9 24` → `python3 04_sample/scene.py W/ja 0 0 1`（字幕の位置だけ計算。全コマ分なので `--only` を付けない）
-- 本番：`python3 04_sample/scene.py W/ja 0 9999 2 80 --skip --only コマ名,コマ名`。コマごとに分けて3つ同時に動かす。英語版は `--en` を付ける
-- 仕上げ：`python3 common/page.py 04_sample W/ja 出力.mp4`（英語版は `--en`）
+- `python3 common/timeline.py W/ja .9 24` → `python3 04_invader/scene.py W/ja 0 0 1`（字幕の位置だけ計算。全コマ分なので `--only` を付けない）
+- 本番：`python3 04_invader/scene.py W/ja 0 9999 2 80 --skip --only コマ名,コマ名`。コマごとに分けて3つ同時に動かす。英語版は `--en` を付ける
+- 仕上げ：`python3 common/page.py 04_invader W/ja 出力.mp4`（英語版は `--en`）
 - 英語の声は、日本語の指示文を付けると発音が崩れる。台本だけを `gemini-3.8-flash-lite-tts` に渡す
+- 英語の声の予備：`python3 common/tts_cf.py NN/lines_en.json W/en apollo 1.08`（Cloudflare。Geminiの枠が切れたとき。日本語は不可）
+- 人物・歩き・登場の動きは `common/people.py`。レトロ加工は `page.py` の `retro()`（色あせ）と `mono()`（白黒）。`direct.py` に `LAY`（重ね絵）`POST`（仕上げ加工）`BGM`（曲）を書くと差し替わる
+- 声が効果音に埋もれるときは `direct.py` の `SFXG`（効果音、初期値 .62）を下げる。音だけの作り直しは `page.py … --sound`
 - 音の型：0.4秒で衝撃音、オチの直前に音楽を一瞬止める、コマが出るたびに「バンッ」
 
 ## 注意
