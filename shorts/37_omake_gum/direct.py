@@ -33,7 +33,7 @@ def draw(im, t):
         else: a = at("c", t); shout(im, (540, 230), L("答えはお客さん!!", "ASK THE CROWD!!"), L(116, 160), q(EV["tell"]) * w, 5, "#FF3D7F"); bubble(im, (320, 560), L("これがいい!", "We want this!"), 64, q(EV["tell"] + .25), (a[0], a[1] - 5), True)
 MUSIC = ([(60, 64, 67, 72), (65, 69, 72, 77), (62, 65, 69, 74), (67, 71, 74, 79)], [0, 2, None, 3, 1, None, 2, 3], 0)     # 市場のにぎわい
 def sound():
-    c, e = EV["cut"], EV; s_pop(0, 420, .3); s_glint(.04, .08); s_whoosh(e["kick"] - .28, .5, .3); s_boom(e["kick"], 1); s_thud(e["kick"], .8); s_boing(e["kick"] + .12, 300, .3); s_tada(e["kick"] + .35, .09)
+    c, e = EV["cut"], EV; s_pop(0, 420, .3); s_glint(.04, .08); s_whoosh(e["kick"] - .28, .5, .3); s_boom(e["kick"], L(.6, 1)); s_thud(e["kick"], L(.5, .8)); s_boing(e["kick"] + .12, 300, .3); s_tada(e["kick"] + .35, .09)
     s_whoosh(c[1], .35, .35); [s_pop(c[1] + .25 + k * .33, 620 + 70 * (k % 4), .13) for k in range(int((c[2] - c[1] - .3) / .33))]; s_coin(c[1] + .9, .12)
     s_boing(c[2] + .1, 420, .2); s_whoosh(e["new"] - .25, .4, .25); s_thud(e["new"], 1); s_boom(e["new"], .6); s_ok(e["new"] + .2, .16)
     s_tada(c[3] + .05, .07); s_whoosh(e["swap"] - .28, .5, .3); s_boom(e["swap"], 1); s_thud(e["swap"], .8); s_boing(e["swap"] + .12, 280, .3)
