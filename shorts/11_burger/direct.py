@@ -47,7 +47,7 @@ def s_bell(t, g=.13): [add(sfx, t + .13 * k, tone(1480, 1.0, .3, BELL), g) for k
 def s_munch(t, g=.22): add(sfx, t, noise(.09, .025, 2), g); add(sfx, t + .1, noise(.08, .02, 4), g * .8)
 def sound():
     c, e = EV["cut"], EV
-    s_bell(0, .12); s_riser(.05, e["hit"] - .07, .25); s_boom(e["hit"], .95); s_boing(e["hit"] + .1, 180, .2); s_riser(e["ko"] - .1, .4, .2); s_boom(e["ko"] + .38, .8); s_bell(e["ko"] + .6, .1); s_sad(e["ko"] + .9, .14)
+    s_bell(0, .06); s_riser(.05, e["hit"] - .07, .1); s_boom(e["hit"], .42); s_boing(e["hit"] + .1, 180, .08); s_riser(e["ko"] - .1, .4, .2); s_boom(e["ko"] + .38, .8); s_bell(e["ko"] + .6, .1); s_sad(e["ko"] + .9, .14)
     s_tada(c[1] + .08, .14); s_pop(c[1] + .7, 480, .3); s_whoosh(e["b1"], .45, .35); s_thud(e["b1"] + .3, .7); s_pop(e["b1"] + .4, 380, .3)
     k = c[2] + .1
     while k < e["yum"] - .15: s_munch(k); k += .26
