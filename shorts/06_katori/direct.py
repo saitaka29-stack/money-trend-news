@@ -117,5 +117,5 @@ def sound():
     s_paper(P_[4]["start"], .4); n = 9; [s_pop(c["curl"] + (c["done"] - c["curl"]) * (i / n) ** .8, 300 * 2 ** (i / 6), .3, (-1) ** i * .6) for i in range(n)]; s_boom(c["done"], .9); s_ban(c["done"], .6); s_kira(c["done"] + .06); s_whoosh(c["push"], .35, .25, -.5); s_boing(c["push"] + .25, .35)
     s_paper(P_[5]["start"], .4); s_ban(s[5] + D[5] * .22, .5); furin(s[5] + .15, .1); s_ban(c["clock"], .5); [s_bell(c["clock"] + i * .11, 1175 + 60 * i, .08, .04) for i in range(12)]
     buzz(c["flee"] - .1, .45, .16, 600, .6); [(s_pop(c["flee"] + .5 + i * .22, 300 - 40 * i, .35, -.2 + .25 * i)) for i in range(4)]
-    s_paper(P_[6]["start"], .4); s_wah(s[6] + .02, .12); s_whoosh(c["change"] - .24, .5, .24); s_boom(c["change"], 1.); s_tada(c["change"] + .05, .2); s_kira(c["change"] + .12)
+    s_paper(P_[6]["start"], .4); s_wah(s[6] + .02, .05); s_whoosh(c["change"] - .24, .3, .24); s_boom(c["change"], .75); s_tada(c["change"] + .05, .2); s_kira(c["change"] + .12)
     cricket(c["sleep"], c["morn"] - c["sleep"], .05); furin(c["sleep"] + .15, .2); furin(c["sleep"] + .95, .13, -.4); s_ban(c["morn"], .5); s_tada(c["morn"] + .05, .16); furin(c["morn"] + .3, .14)
