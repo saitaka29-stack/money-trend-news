@@ -38,3 +38,33 @@ def sweat(ds, t, c, k=1, sp=1.6):
     """汗・涙が左右に飛ぶ"""
     for i, d in enumerate(ds):
         u = (t * sp + i / len(ds)) % 1; q = -1 if i % 2 else 1; d.location = (c[0] + q * (.45 + .75 * u) * k, c[1] - .2, c[2] + (.9 * u - 1.5 * u * u) * k)
+class Coins:
+    """金貨の群れ。rain=降る、burst=はじける、arc=AからBへ次々に飛ぶ"""
+    def __init__(s, n=12, r=.26):
+        s.c = []
+        for _ in range(n): e = empty(HIDE); cyl(r, .1, (0, 0, 0), M("FFC21F"), e, rot=(math.pi / 2, 0, 0), v=20); cyl(r * .66, .12, (0, 0, 0), M("FFE98A"), e, rot=(math.pi / 2, 0, 0), v=20); s.c.append(e)
+        hide(*s.c)
+    def _r(s, i, t): s.c[i].rotation_euler = (0, 0, t * 6 + i)
+    def rain(s, t, t0, c, w=3, h=6, v=.8):
+        for i in range(len(s.c)):
+            u = (t - t0) * v - i / len(s.c)
+            if u > 0: s.c[i].location = (c[0] + ((i * 7 % len(s.c)) / (len(s.c) - 1) - .5) * 2 * w, c[1] - .5 * (i % 3), c[2] + h * (1 - u % 1)); s._r(i, t)
+    def burst(s, t, t0, c, k=1, g=9):
+        q = t - t0
+        for i in range(len(s.c)):
+            a = 6.28 * i / len(s.c) + .2
+            if 0 <= q < 1.5: s.c[i].location = (c[0] + math.cos(a) * 3.4 * q * k, c[1] - .6 * q, c[2] + (4.6 + 1.8 * math.sin(a * 3)) * q * k - g / 2 * q * q); s._r(i, t)
+    def arc(s, t, t0, a, b, h=1.5, v=1.3, n=None):
+        n = n or len(s.c)
+        for i in range(n):
+            u = (t - t0) * v - i / n
+            if u > 0: u %= 1; p = mix(a, b, u); s.c[i].location = (p[0], p[1], p[2] + h * math.sin(math.pi * u)); s._r(i, t)
+def heart(r, d, loc, m, par=None):
+    pts = [(r * math.sin(q) ** 3, r / 16 * (13 * math.cos(q) - 5 * math.cos(2 * q) - 2 * math.cos(3 * q) - math.cos(4 * q))) for q in (2 * math.pi * i / 36 for i in range(36))]
+    return prism(pts[::-1], d, loc, m, par, .06)
+class Hearts:
+    def __init__(s, n=8): s.h = [heart(.3, .16, HIDE, M("FF4D6D")) for _ in range(n)]; hide(*s.h)
+    def put(s, t, t0, c, r=2.2, up=2.6):
+        for i, h in enumerate(s.h):
+            v = (t - t0) * .7 - i / len(s.h)
+            if v > 0: u = v % 1; h.location = (c[0] + (i * 3 % 8 / 3.5 - 1) * r * .75 + .2 * math.sin(t * 4 + i), c[1] - .3 * (i % 2), c[2] + up * u); h.scale = (max(.01, math.sin(math.pi * u) * 1.25),) * 3; h.rotation_euler = (0, .3 * math.sin(t * 5 + i), 0)
