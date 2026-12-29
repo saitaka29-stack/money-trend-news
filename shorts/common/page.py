@@ -175,7 +175,7 @@ def mix():
     for i, s in enumerate(S):
         w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
         x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x); k = int(s * R); x = x[:N - k]; voice[k:k + len(x)] += x * .14 / np.sqrt(np.mean(x[np.abs(x) > .01] ** 2))
-    dk = 1 - .55 * np.clip(lp(np.abs(voice), int(.12 * R)) * 25, 0, 1); m = voice[:, None] * 1.15 + sfx * G.get("SFXG", .62) * (.55 + .45 * dk[:, None]) + (G["BGM"]() if "BGM" in G else music(*G["MUSIC"])) * .55 * dk[:, None]
+    dk = 1 - .55 * np.clip(lp(np.abs(voice), int(.12 * R)) * 25, 0, 1); m = voice[:, None] * G.get("VOICEG", 1.35) + sfx * G.get("SFXG", .62) * (.2 + .8 * dk[:, None]) + (G["BGM"]() if "BGM" in G else music(*G["MUSIC"])) * .55 * dk[:, None]
     with wave.open(f"{W}/mix.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.tanh(m * 1.05) * 32000).astype("<i2").tobytes())
 if __name__ == "__main__":
     if "--still" in sys.argv:
@@ -185,7 +185,7 @@ if __name__ == "__main__":
     if "--sound" in sys.argv: sys.exit()
     from multiprocessing import Pool
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix.wav", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
-        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(END), OUT], stdin=subprocess.PIPE)
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", "-af", "loudnorm=I=-14:TP=-2:LRA=11,aresample=192000,alimiter=limit=0.8:level=false:attack=2:release=40", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(END), OUT], stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for im in pool.imap(frame, range(round(END * FPS)), 4): p.stdin.write(im.tobytes())
     p.stdin.close(); sys.exit(p.wait())

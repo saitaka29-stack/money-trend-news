@@ -69,7 +69,7 @@ def steps():
         if not c["zero"] - .02 < t < c["zero"] + .2 and not c["flip"] - .22 < t < c["flip"] + .1: r.append((t, g))
         t += g
     return r
-STEPS = steps()
+STEPS = steps(); SFXG = .5
 def draw(im, t, k):
     w = 3 * (k - 1); n = next(i for i in reversed(range(len(P_))) if t >= P_[i]["start"] - 1e-6)
     if n in (0, 9):
@@ -130,7 +130,7 @@ def BGM():
     for a, z in ((0, c["hit"] + .3), (c["zero"] - .9, c["zero"] + .2), (c["flip"] - .24, c["flip"]), (c["last"] - .02, END)): m *= 1 - np.clip((t - a) / .02, 0, 1) * np.clip((z - t) / .02, 0, 1)
     return b * m[:, None]
 def sound():
-    for i, (t, g) in enumerate(STEPS): s_step(t, i, .85 if t > c["last"] or P_[4]["start"] < t < c["zero"] else .55)
+    for i, (t, g) in enumerate(STEPS): s_step(t, i, .62 * min(1, g / .3) ** .6)
     h = c["hit"]; s_whoosh(.05, .5, .36); s_boom(h, 1.); s_bit(h, .5); s_ban(c["q"] - .0, .5); s_whoosh(c["boy"] - .12, .3, .2); s_ban(c["boy"] + .1, .6)
     s_paper(P_[1]["start"], .4); s_coin(s[1] + .05, .16); s_boom(c["limit"], .8); [s_bit(c["limit"] + .05 + i * .17, .28 - .05 * i, (-.4, .4)[i % 2]) for i in range(4)]
     s_paper(P_[2]["start"], .4); s_ban(c["one"], .6); a = P_[2]["start"] + .15
