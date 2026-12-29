@@ -34,7 +34,7 @@ def draw(im, t):
         if t > E["sw2"] + .15: shout(im, (300, 1230), L("1円!?", "¥1 EACH?!"), L(180, 125), q(E["sw2"] + .15) * w, -4, "#3A6FD8")
     elif t < c[5]:
         shout(im, (540, 200 - (75 if t > E["b4"] else 0)), L("警告!!", "WARNING!!"), L(230, 210) * (1 if t < E["b4"] else .62), q(c[4] + .05) * w, 5)
-        if E["b4"] + .15 < t < E["go"]: bubble(im, (400, 1060), L("いつものやつね", "Not this again."), 56, q(E["b4"] + .15), (at("tr", t) or (300, 1200)))
+        if E["b4"] + .15 < t < E["go"]: bubble(im, (800, 1040), L("いつものやつね", "Not this again."), 56, q(E["b4"] + .15), (470, 1150))
         elif t >= E["go"]: shout(im, (780, 1080), L("ポチッ", "CLICK"), 170, q(E["go"], .12), 8, "#FFE03A")
     elif t < c[6]:
         n = int((t - c[5]) * 6); u = (t - c[5]) * 6 % 1; x = (-40, 60)[n % 2]
