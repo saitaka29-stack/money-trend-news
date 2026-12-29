@@ -49,3 +49,8 @@ def s_sad(t, g=.22): [add(sfx, t + k * .24, tone(f, .5, .16, ((1, 1), (2, .5), (
 def s_glint(t, g=.13): [add(sfx, t + k * .035, tone(f, .8, .22, BELL), g) for k, f in enumerate((1568, 2093, 2637, 3136, 4186))]
 def s_coin(t, g=.2): add(sfx, t, tone(1976, .1, .06), g); add(sfx, t + .07, tone(2637, .5, .16, ((1, 1), (2, .3))), g)
 def s_riser(t, d, g=.3): n = int(d * R); q = np.arange(n) / n; add(sfx, t, (np.sin(2 * np.pi * np.cumsum(np.geomspace(200, 1100, n)) / R) * .5 + .5 * rng.standard_normal(n) * .4) * q ** 2, g)
+def duck_sfx(v=.6):
+    """声の間だけ効果音を下げる。各 direct.py の sound() の最後で呼ぶ"""
+    g = np.ones(N)
+    for s, d in zip(S, D): g[int((s + .08) * R):int((s + d) * R)] = v
+    k = int(.06 * R); sfx[:] = sfx * np.convolve(g, np.ones(k) / k, "same")

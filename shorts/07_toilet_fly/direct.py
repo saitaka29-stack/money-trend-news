@@ -71,6 +71,7 @@ def sound():
     s_whoosh(e["aft"] - .08, .4, .3); s_glint(e["aft"] + .15, .14); s_tada(e["aft"] + .4, .13)
     for k in range(int((e["low"] - c[6]) / .3)): s_thud(c[6] + .1 + k * .3, .14)
     s_ng(c[6] + .6, .16); s_thud(e["low"], .5); s_tada(e["low"] + .15, .16); s_buzz(e["low"] + .1, e["back"] - e["low"], .1); s_whoosh(e["back"] - .1, .5, .3)
+    duck_sfx()
 def gate(tt):
     e, c = EV, EV["cut"]; g = np.ones_like(tt)
     for a, b, v in ((0, e["why"] + .1, 0), (c[2], c[3], .45), (e["pet"] - .4, e["pet"], 0), (e["hit"] - .45, e["hit"], 0), (e["low"] - .3, e["low"], 0)): g = np.where((tt >= a) & (tt < b), v, g)

@@ -68,6 +68,7 @@ def sound():
     s_boom(c[4] + .2, .95); s_growl(c[4] + .25, 1.0, .2); s_growl(e["grb"], .9, .2); s_boing(e["grb"] + .05, 180, .2)
     s_pop(c[5] + .15, 420, .28); s_pop(c[5] + .6, 560, .28); s_thud(e["only"], .7); s_growl(e["only"] + .1, .8, .16); s_sad(e["only"] + .5, .13)
     s_coin(c[6] + .1, .2); s_coin(c[6] + .3, .14); s_boom(e["loss"], .7); s_growl(e["loss"] + .05, .6, .12); s_ok(e["key"], .24); s_tada(e["key"] + .1, .15); s_whoosh(e["back"] - .1, .5, .3)
+    duck_sfx()
 def gate(tt):
     e, c = EV, EV["cut"]; g = np.ones_like(tt)
     for a, b, v in ((0, e["big"], .25), (e["big"], e["max"], 0), (c[3], e["run"], .3), (c[4], c[4] + .35, 0), (e["only"] - .3, e["only"], 0), (e["loss"] - .3, e["loss"], 0)): g = np.where((tt >= a) & (tt < b), v, g)
