@@ -7,7 +7,7 @@ CAP = caps([(0, 0, 1, ["同じコーヒーなのに"]), (0, 1, 2, ["[頼み方]�
 def title(im, t): k = 1 + .025 * math.sin(t * 7); text(im, (540, 165), L("同じコーヒーが", "SAME COFFEE"), L(120, 124), k); text(im, (540, 335), L("[5倍の値段!?]", "[5X THE PRICE?!]"), L(152, 112), k)
 def board(im, t):
     """黒板の値段表"""
-    if not at("l0", t): return
+    if not at("l0", t) or t < EV["cut"][1] + .22: return
     d = ImageDraw.Draw(im); w = at("r0", t)[0] - at("l0", t)[0]; f = font(max(8, int(w * .088)))
     for i, (a, b) in enumerate(zip(L(("「コーヒー」", "＋お願いします", "＋こんにちは"), ('"Coffee."', "+ please", "+ hello")), ("7€", "4.25€", "1.40€"))): d.text(at(f"l{i}", t), a, font=f, fill=WH, anchor="lm"); d.text(at(f"r{i}", t), b, font=f, fill=YE, anchor="rm")
 def draw(im, t):
@@ -33,7 +33,7 @@ def draw(im, t):
         if t < EV["nice"]: shout(im, (540, 240), L("冗談でした!", "JUST A JOKE!"), L(170, 185), q(c[6] + .05) * w, 6, "#FF7A00")
         elif t > EV["nice"] + .15: bubble(im, (540, 1060), L("こんにちは! お願いします!", "Hello! Coffee, please!"), 60, q(EV["nice"] + .15))
     else:
-        b = at("tg", t); shout(im, (540, 200), L("値段=メッセージ!!", "PRICE = MESSAGE!!"), L(122, 146), q(EV["msg"]) * w, 4)
+        b = at("tg", t); shout(im, (540, 200), L("値段=メッセージ!!", "PRICE = MESSAGE!!"), L(108, 146), q(EV["msg"]) * w, 4)
         if t > EV["msg"] + .3: bubble(im, (540, 480), L("やさしく頼んでね", "Be nice!"), L(74, 96), q(EV["msg"] + .3), (b[0], b[1] + 5))
 MUSIC = ([(60, 64, 67, 71), (69, 72, 76, 79), (62, 65, 69, 72), (67, 71, 74, 77)], [0, None, 2, 1, 3, None, 1, 2], 0)     # カフェ風
 def s_bell(t, g=.12): [add(sfx, t + k * .09, tone(f, .7, .18, BELL), g) for k, f in enumerate((1760, 2217))]
