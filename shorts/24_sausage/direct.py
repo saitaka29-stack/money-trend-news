@@ -3,7 +3,7 @@ exec(open(f"{V}/../common/comic_talk.py").read(), globals())
 CAP = caps([(0, 0, 1, ["この自動車会社"]), (0, 1, 1.45, ["車より"]), (0, 1.45, 2, ["[ソーセージ]のほうが", "売れています"]), (1, 0, 1, ["ドイツの"]), (1, 1, 2, ["[フォルクスワーゲン]の", "実話です"]), (2, 0, 1, ["2024年"]), (2, 1, 2, ["車は"]), (2, 2, 3, ["およそ[520万台]"]), (3, 0, 1, ["対するソーセージは"]), (3, 1, 2, ["およそ[850万本]"]),
     (4, 0, 1, ["しかも"]), (4, 1, 2, ["車と同じように"]), (4, 2, 3, ["[部品番号]まで", "ついています"]), (5, 0, 1, ["始まりは"]), (5, 1, 2, ["[1973年]"]), (5, 2, 3, ["社員が食べる"]), (5, 3, 4, ["工場の[食堂]でした"]), (6, 0, 1, ["[社内の人気者]が"]), (6, 1, 2, ["[外でも]売れた"]), (6, 2, 3, ["ヒットの種は"]), (6, 3, 4, ["[足元]にあるんです。"])],
    [(0, 0, 1, ["This car company sells", "more [sausages]"]), (0, 1, 2, ["than cars"]), (1, 0, 1, ["It's a [true story]", "about Volkswagen"]), (1, 1, 2, ["in Germany"]), (2, 0, 1, ["In 2024"]), (2, 1, 2, ["the brand sold about", "[5.2 million] cars"]), (3, 0, 1, ["And the [sausages?]"]), (3, 1, 2, ["About [8.5 million]"]),
-    (4, 0, 1, ["They even have an", "[official part number]"]), (4, 1, 2, ["just like a car part"]), (5, 0, 1, ["It all started", "in [1973]"]), (5, 1, 2, ["in the factory", "[lunch room]"]), (6, 0, 1, ["The [staff favorite]", "became a hit outside"]), (6, 1, 2, ["Your [next big idea]"]), (6, 2, 3, ["may already be", "[in the building.]"])])
+    (4, 0, 1, ["They even have an", "[official part number]"]), (4, 1, 2, ["just like a car part"]), (5, 0, 1, ["It all started", "in [1973]"]), (5, 1, 2, ["in the factory", "[lunch room]"]), (6, 0, 1, ["And the [sausages]", "became a hit outside"]), (6, 1, 2, ["Your [next big idea]"]), (6, 2, 3, ["may already be", "[in the building.]"])])
 def title(im, t): k = 1 + .025 * math.sin(t * 7); text(im, (540, 165), L("車より売れるのは", "MORE SAUSAGES"), L(112, 118), k); text(im, (540, 330), L("[ソーセージ!?]", "[THAN CARS?!]"), L(146, 142), k)
 def draw(im, t):
     t = fidx(t) / T["fps"]; c = EV["cut"]; q = lambda a, d=.2: pop(t, a, d); w = 1 + .06 * math.sin(t * 22); vs = L("※フォルクスワーゲンブランドの車と比較（2024年）", "*vs. Volkswagen-brand vehicles, 2024")
@@ -27,7 +27,7 @@ def draw(im, t):
         if t < EV["eat"]: bubble(im, (540, 390), L("今日も焼きたて!", "Fresh today!"), 72, q(c[5] + .15), (at("ck", t)[0], at("ck", t)[1] + 5))
         else: shout(im, (540, 1060), L("うまい!!", "YUM!!"), 150, q(EV["eat"] + .15) * w, 6, "#FF7A00")
     elif t < EV["seed"] - .1:
-        if t > EV["hit"]: shout(im, (540, 220), L("大ヒット!!", "SMASH HIT!!"), L(210, 200), q(EV["hit"]) * w, 6)
+        if t > EV["hit"]: shout(im, (540, 220), L("大ヒット!!", "SMASH HIT!!"), L(180, 200), q(EV["hit"]) * w, 6)
     elif t < EV["pop"]:
         b = at("boss", t); bubble(im, (430, 420), L("ヒットの種はどこだ…?", "Where's my big idea?"), 62, q(EV["seed"]), (b[0], b[1])); s = at("sp", t); shout(im, (s[0], s[1] - 60), L("ピョコ", "PSST!"), 100, q(EV["seed"] + .25) * w, 8, "#1FBF5B")
     else: shout(im, (540, 230), L("足元にあった!!", "RIGHT HERE!!"), L(146, 190), q(EV["pop"]) * w, 5)
