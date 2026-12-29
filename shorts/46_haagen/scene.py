@@ -61,7 +61,7 @@ def update(t):
         for i in range(4): AR[i].put((600 + (-2.1, 2.1, -1.7, 1.8)[i], -.3, (1.1, 1.7, 3.1, 3.4)[i] + .2 * math.sin(t * 4 + i)), t, "", .7, arm=1, ph=i)
         o = [shot(600, 13.4 + 2.8 * e, 2.3 + .1 * e, 3.4, poly=u if e > 0 else FULL, bg=("dots",), c=(600, -1, 4.2))]
         if e > 0:
-            f = cl((t - DON + .22) / .22) ** 2; R_.ice(.95).put((800, 0, 6.5 * (1 - f)), t, "grin" if t > DON else "", 1.12, sq=bounce(t, DON, .2)); ME.go((797.6, .2, 0), t, "shock" if t > DON else "", k=1.05, up=hop(t, DON, .4, .8), arm=1 if t > DON else 0); ME2.go((802.4, .2, 0), t, "shock" if t > DON else "", k=1.05, up=hop(t, DON, .45, .9), arm=1 if t > DON else 0)
+            f = cl((t - DON + .22) / .22) ** 2; R_.ice(.95).put((800, 0, 6.5 * (1 - f)), t, "grin" if t > DON else "", 1.12, sq=bounce(t, DON, .2)); ME.go((797.6, .2, hop(t, DON, .4, .8)), t, "shock" if t > DON else "", k=1.05, arm=1 if t > DON else 0); ME2.go((802.4, .2, hop(t, DON, .45, .9)), t, "shock" if t > DON else "", k=1.05, arm=1 if t > DON else 0)
             o.append(shot(800, 14.5, .95 + shake(t, DON, .3), 2.4, poly=d, bg=("gloom", "B9A8E0", "6C5AA8") if t < DON else ("burst",), dd=(800, -1, 3.4)))
         return o
     if t < CUT[5]:
