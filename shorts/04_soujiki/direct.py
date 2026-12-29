@@ -55,7 +55,7 @@ def sound():
     s_whoosh(c[3] - .1, .5, .3); s_thud(e["f3"] + .1, .5); [s_tick(e["f3"] + .12 + k * .045, .32) for k in range(16)]; s_thud(e["f3"] + .8, .5); s_sad(e["g3"] + .45)
     n = int((e["b4"] - c[4]) / .11); [s_thud(c[4] + k * .11, .2 + .3 * k / n) for k in range(n)]
     s_boom(e["b4"], .9); [s_whoosh(e["b4"] + k * .16, .28, .25) for k in range(int((c[5] - e["b4"]) / .16))]; s_ng(e["b4"] + .45, .25)
-    s_jet(c[5], c[6] - c[5], .4); [s_coin(c[5] + .15 + k * .17, .08) for k in range(int((e["b5"] - c[5]) / .17))]; s_boom(e["n5"] + .7, .9); s_thud(e["b5"], .6); s_sad(e["b5"] + .25)
+    s_jet(c[5], e["b5"] - c[5], .35); [s_coin(c[5] + .15 + k * .17, .08) for k in range(int((e["b5"] - c[5]) / .17))]; s_boom(e["n5"] + .7, .9); s_thud(e["b5"] - .1, .35); s_sad(c[6] - .95, .12)
     s_whoosh(c[6] - .1, .5, .3); [s_pop(e["a6"] + k * .06, 420 + 45 * k, .2) for k in range(10)]; [s_tick(e["c6"] - .35 + k * .07, .35) for k in range(5)]; s_boom(e["c6"], .8); s_tada(e["c6"] + .05, .16); s_whoosh(e["drop"] - .1, .5, .4)
 def gate(tt):
     e = EV; g = np.ones_like(tt)
