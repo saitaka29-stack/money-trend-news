@@ -3,7 +3,85 @@
 ■タイトル
 嫌われ者のジャガイモを、わざと盗ませた男【人が欲しがる心理】
 
+■説明文
+昔のフランスで、ジャガイモは嫌われ者でした。
+そこである男が、畑に見張りを立てたと言われています。
+「あんなに守っているなら、よほど貴重な物に違いない」。そう思った人たちは、見張りのいない夜に、こっそり持ち帰りました。
+実はそれこそが、男のねらいだったという伝説です。
+
+今日のビジネス用語：希少性の原理
+手に入りにくい物ほど、価値が高く見える心理のこと。
+数量限定、会員限定、予約制などは、この心理と関係があります。
+ただし、うその「残りわずか」は信用をなくします。本当に限りがあるときだけ使うのが鉄則です。
+
+「限定」という言葉につられて買った物はありますか？コメントで教えてください。
+
+※農学者パルマンティエの逸話として知られますが、後の時代に作られた話とも言われ、諸説あります。
+参考：Wikipedia「Antoine-Augustin Parmentier」、National Geographic
+
+#ビジネス #お金の勉強 #マーケティング #心理学 #雑学
+
+
+【6本目 わざと盗ませたジャガイモ・海外版】
+
+■タイトル
+He Wanted People to Steal His Potatoes
+
+■説明文
+In 1700s France, many people wanted nothing to do with potatoes.
+So, legend says, one man put guards around his potato field.
+People figured whatever was in there had to be valuable. And at night, when the guards went home, they helped themselves.
+That was the plan all along.
+
+Today's business lesson: scarcity. When something looks protected or hard to get, we want it more.
+Just keep it honest. Fake "only 2 left!" signs cost you trust.
+
+What's something you bought only because it was "limited"? Tell me in the comments.
+
+*This story is told about Antoine-Augustin Parmentier. It may have been invented later, so treat it as a legend.
+
+#business #psychology #marketing #history #shorts
+
+
 【7本目 株の誤発注・日本版】
 
 ■タイトル
 「1円」と「61万円」を打ち間違えた日。損失は400億円超【仕事のミス対策】
+
+■説明文
+2005年、ある証券会社が株の売り注文を出しました。
+正しくは「1株を61万円で売る」。ところが入力したのは「61万株を1円で売る」。
+警告は出たのに、そのまま注文が進み、取り消しも取引所のシステムの不具合で受けつけられませんでした。
+損失は400億円を超えたとされています。
+
+今日のビジネス用語：フールプルーフ
+人はミスをするものと考えて、間違えても大事故にならないように作っておくこと。
+「気をつけよう」で終わらせず、金額が大きいときは別の人が確認する、ありえない数字は入力できないようにする、といった仕組みに変えるのがコツです。
+
+あなたの職場にある「ミスを止める仕組み」は何ですか？コメントで教えてください。
+
+※実際のできごとをもとに、場面はイメージで描いています。
+参考：金融庁の発表（2005年12月）、東京証券取引所の資料、裁判の解説
+
+#ビジネス #お金の勉強 #仕事術 #株 #経済
+
+
+【7本目 株の誤発注・海外版】
+
+■タイトル
+One Typo Cost This Company Over $300 Million
+
+■説明文
+In 2005, a brokerage in Japan meant to sell 1 share for 610,000 yen.
+Someone typed it the other way around: 610,000 shares for 1 yen each.
+A warning popped up, but the order went through. And when they tried to cancel, a bug in the exchange's system wouldn't accept it.
+The loss: more than 40 billion yen.
+
+Today's business lesson: don't count on people being perfect. Build systems that catch mistakes before they get expensive.
+
+What's the worst typo you've ever made at work? Tell me in the comments.
+
+*Based on a real event. Scenes are illustrated. The dollar amount is approximate, at 2005 exchange rates.
+Source: Japan's Financial Services Agency and court case summaries
+
+#business #finance #stocks #productivity #shorts
