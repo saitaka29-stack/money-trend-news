@@ -22,7 +22,7 @@ def draw(im, t):
     elif t < c[2]:
         tag(im, (540, 130), L("1975年 アメリカ", "USA, 1975"), 76, q(c[1] + .05), "#3A6FD8")
         if t < e["b1"]: bubble(im, (L(400, 380), 420), L("え、石だよね？", "Is that... a rock?"), 62, q(c[1] + .35), at("l", t))
-        else: shout(im, (540, 330), L("石が!?", "FOR A ROCK?!"), L(170, 150), q(e["b1"] + .25) * w, -6)
+        else: shout(im, (540, 258), L("石が!?", "FOR A ROCK?!"), L(135, 135), q(e["b1"] + .25) * w, -6)
         if t > e["b1"]: text(im, (540, 1845), L("※当時のレートで計算した目安", "*$3.95 to $4 depending on the source"), 40)
     elif t < c[3]:
         if t < e["b2"]: text(im, (at("f", t)[0] - 10, at("f", t)[1] - 90), "[？]" if JA else "[?]", 190, q(c[2] + .1))

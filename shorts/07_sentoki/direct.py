@@ -52,11 +52,11 @@ def s_gavel(t, g=.8): add(sfx, t, tone(310, .3, .05, ((1, 1), (2.3, .6), (4.4, .
 def s_can(t, g=.2): add(sfx, t, tone(1250, .14, .03, ((1, 1), (1.6, .7), (2.9, .5))), g)
 def sound():
     c, e = EV["cut"], EV
-    s_jet(0, e["land"] + .25, .8); s_boom(e["land"], 1.0); s_can(e["land"] + .15, .2); s_boing(e["land"] + .2, 420, .2); s_pop(e["b0"] + .15, 520, .35); s_tada(e["b0"] + .2, .12)
+    s_jet(0, e["land"] + .1, .3); s_boom(e["land"], .5); s_can(e["land"] + .15, .1); s_pop(e["b0"] + .15, 520, .35); s_tada(e["b0"] + .2, .12)
     s_whoosh(c[1] - .08, .4, .3); s_ok(c[1] + .05, .1); s_jet(c[1] + .1, 1.6, .4); s_boing(e["b1"] - .5, 380, .22); s_tada(e["b1"] + .3, .1)
     s_whoosh(c[2] - .05, .4, .3); [s_can(c[2] + .3 + i * .045, .1 + .003 * i) for i in range(int((e["b2"] - c[2]) / .045) + 4)]; s_riser(c[2] + .1, e["b2"] - c[2], .3); s_boom(e["b2"] + .12, .9); s_sad(e["n2"], .22)
-    s_whoosh(c[3] - .05, .4, .3); s_pop(c[3] + .05, 330, .25); s_glint(e["idea"], .16); s_boom(e["idea"], .4); s_whoosh(e["b3"], .4, .3); s_coin(e["b3"] + .15, .24); s_coin(e["b3"] + .4, .16)
-    s_whoosh(e["fly"] - .1, .4, .3); s_tada(e["fly"], .16); s_coin(e["fly"] + .35, .2); s_whoosh(e["b4"] - .5, .6, .5); s_boom(e["b4"], .8); s_ng(e["b4"] + .05, .3); s_thud(e["b4"] + .8, .5)
+    s_whoosh(c[3] - .05, .4, .3); s_pop(c[3] + .05, 330, .25); s_glint(e["idea"], .16); s_boom(e["idea"], .4); s_whoosh(e["b3"] - .3, .12, .3); s_coin(e["b3"] - .1, .07)
+    s_whoosh(e["fly"] - .1, .4, .3); s_tada(e["fly"], .16); s_coin(e["fly"] + .35, .2); s_whoosh(e["b4"] - .5, .3, .4); s_boom(e["b4"], .4); s_ng(e["b4"] + .05, .13); s_thud(e["b4"] + .8, .5)
     s_whoosh(c[5] - .05, .4, .25); s_gavel(e["gav"]); s_boom(e["gav"], .5); s_gavel(e["gav2"], .7); s_sad(e["lose"] + .1, .24); s_jet(e["lose"], 1.0, .3)
     s_pop(c[6] + .1, 300, .3); s_whoosh(e["b6"] - .1, .4, .4); s_thud(e["b6"] + .2, .9); s_tada(e["b6"] + .3, .16); s_glint(e["b6"] + .5, .07); s_jet(e["brk"] - .15, .5, .5)
 def gate(tt):
