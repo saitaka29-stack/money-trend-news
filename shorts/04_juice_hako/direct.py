@@ -3,7 +3,7 @@ exec(open(f"{V}/../common/comic_talk.py").read(), globals())
 if JA: _c = [(0, 0, 1, ["[箱]を変えただけで"]), (0, 1, 1.52, ["ジュースの売上が"]), (0, 1.52, 2, ["[2割も]減りました"]), (1, 0, 1, ["[2009年]、"]), (1, 1, 1.62, ["アメリカの", "[有名ブランド]の"]), (1, 1.62, 2, ["[実話]です"]),
     (2, 0, 1, ["[中身は同じ]"]), (2, 1, 2, ["箱だけを、", "[おしゃれ]に変えました"]), (3, 0, 1, ["ところが、"]), (3, 1, 2, ["[前の絵]が消えて"]), (3, 2, 3, ["お客さんから", "[苦情が続出]"]),
     (4, 0, 1, ["[2か月足らず]で"]), (4, 1, 2, ["売上はおよそ", "[3300万ドル]も減少"]), (5, 0, 1, ["会社は、"]), (5, 1, 2, ["[元の箱]に戻すと", "決めました"]), (6, 0, 1, ["[見慣れたデザイン]は"]), (6, 1, 2, ["お客さんを呼ぶ", "[目印]なのです。"])]
-else: _c = [(0, 0, .45, ["They changed", "[the carton,]"]), (0, .45, 1, ["and juice sales", "dropped [20%]"]), (1, 0, .62, ["It happened to a", "[famous US brand]"]), (1, .62, 1, ["in [2009]"]), (2, 0, .36, ["[Same juice] inside"]), (2, .36, 1, ["Only the carton got", "a [stylish new look]"]),
+else: _c = [(0, 0, .45, ["They changed", "[the carton,]"]), (0, .45, 1, ["and juice sales", "dropped [20%]"]), (1, 0, .62, ["It happened to a", "[famous US brand]"]), (1, .62, 1, ["in [2009]"]), (2, 0, 1, ["[Same juice] inside"]), (2, 1, 2, ["Only the carton got", "a [stylish new look]"]),
     (3, 0, .55, ["But the [old picture]", "was gone,"]), (3, .55, 1, ["and [complaints]", "poured in"]), (4, 0, .35, ["In under [two months,]"]), (4, .35, 1, ["sales fell by about", "[$33 million]"]), (5, 0, .5, ["So the company", "decided to"]), (5, .5, 1, ["bring the", "[old carton back]"]), (6, 0, .45, ["A [familiar look]"]), (6, .45, 1, ["is how customers", "[find you]"])]
 CAP = [(i, _t(i, a) / D[i], _t(i, b) / D[i], C, l) for i, a, b, l in _c]
 def title(im, t):

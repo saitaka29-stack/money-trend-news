@@ -36,7 +36,7 @@ def draw(im, t):
         text(im, (540, 1838), L("※店舗数は公式サイトより（2026年12月時点）", "*Shop count from the official site, Dec 2026"), 38)
     elif t < EV["brk"]:
         if t < EV["win"]: shout(im, (540, 300), L("ない…", "WE LACK..."), L(230, 210), q(c[6] + .08), 5, "#8FA2FF")
-        else: shout(im, (540, 250), L("笑いは武器!!", "LAUGH = POWER!!"), L(182, 180), q(EV["win"]) * w, 5)
+        else: shout(im, (540, 250), L("笑いは武器!!", "LAUGH = POWER!!"), L(182, 158), q(EV["win"]) * w, 5)
     else: title(im, t)
 
 # ---------- 音 ----------
