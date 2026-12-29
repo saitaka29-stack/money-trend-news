@@ -52,7 +52,7 @@ def draw(im, t):
 MUSIC = ([(60, 64, 67, 72), (57, 60, 64, 69), (53, 57, 60, 65), (55, 59, 62, 67)], [0, 2, 3, None, 1, 3, None, 2], 0)
 def s_wind(t, d, g=.4): n = int(d * R); z = np.convolve(rng.standard_normal(n), np.ones(12) / 12, "same") * 1.6; add(sfx, t, z * (.6 + .4 * np.sin(2 * np.pi * 2.2 * np.arange(n) / R)) * np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / 5000), g)
 def sound():
-    c = EV["cut"]; e = EV; s_boom(0, .55); s_boing(.25, 420, .35); s_boing(.9, 300, .3); s_whoosh(1.4, .3, .5)
+    c = EV["cut"]; e = EV; s_boom(0, .2); s_boing(.45, 420, .12); s_boing(.9, 300, .3); s_whoosh(1.4, .3, .5)
     s_whoosh(c[1] - .1, .4, .3); s_ok(c[1] + .08); s_boom(e["no"], .9); s_ng(e["no"] + .1, .25); s_sad(e["no"] + .5, .18)
     s_whoosh(c[2] - .1, .4, .3); s_pop(c[2] + .3); s_wind(e["go"], c[3] - e["go"], .42); s_glint(e["go"] + .05, .14); s_ok(e["go"] + .4, .13)
     s_thud(c[3], .5); s_boom(e["sad"], .6); s_sad(e["sad"] + .3, .2); s_whoosh(c[4] - .1, .4, .3)

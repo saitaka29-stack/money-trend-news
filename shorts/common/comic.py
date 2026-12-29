@@ -83,7 +83,7 @@ def run(update):
                 for n, q in p.get("anc", {}).items(): v = world_to_camera_view(sc, cam, Vector(q)); o[n] = (round(x0 + v.x * (x1 - x0)), round(y0 + (1 - v.y) * (y1 - y0)))
             out.append(o)
         json.dump(out, open(f"{W}/anchors.json", "w"))
-    for f in range(A): update(f / FPS)     # 途中のコマから始めても、物の位置を最初から通した時とそろえる
+    if A: [update(f / FPS) for f in range(T["frames"])]     # 途中のコマから始めても、物の位置を最初から通した時とそろえる
     tmp = f"{W}/tmp_{os.getpid()}.exr"
     for f in range(A, min(B, T["frames"]), STEP):
         dst = f"{W}/f/{f:04d}.png"
