@@ -37,7 +37,7 @@ def draw(im, t):
     elif t < c[6]:
         if t < EV["b5"]: shout(im, (540, 260), L("もうムリ〜!!", "NO MORE!!"), L(180, 210), q(c[5] + .35) * w, -5)
         elif t > EV["b5"] + .2: shout(im, (540, 260), L("ルール変更!!", "RULE CHANGE!!"), L(155, 168), q(EV["b5"] + .2) * w, 5)
-        if at("sg", t) and t > EV["b5"] + .12: _text(im, at("sg", t), L("新ルール!", "NEW RULE!"), 100, 1, "#E8322E", 0)
+        if at("sg", t) and t > EV["b5"] + .12: _text(im, at("sg", t), L("新ルール!", "NEW RULE!"), L(100, 82), 1, "#E8322E", 0)
     elif t < EV["brk"]:
         if t < EV["h6"]: text(im, (540, 230), L("レンガを[積んで]いくと…", "[BRICK BY BRICK...]"), L(86, 100), q(c[6] + .1))
         else: shout(im, (540, 240), L("本当に建った!!", "IT WORKED!!"), L(150, 190), q(EV["h6"]) * w, 5)
@@ -48,8 +48,8 @@ MUSIC = ([(60, 64, 67, 72), (65, 69, 72, 77), (67, 71, 74, 79), (60, 64, 67, 72)
 def s_step(t, g=.12): add(sfx, t, tone(210, .09, .025) + .4 * noise(.09, .01, 3), g)
 def sound():
     c, e = EV["cut"], EV
-    s_whoosh(.05, .5, .45); s_boom(e["asm"], .9); s_boing(e["asm"] + .08, 240, .25); s_pop(e["asm"] + 1.1, 500, .3)
-    for k in range(6): s_step(e["asm"] + .35 + k * .11, .10)
+    s_whoosh(.0, .22, .4); s_boom(e["asm"], .38); s_boing(e["asm"] + .7, 240, .16); s_pop(e["asm"] + 1.1, 500, .3)
+    for k in range(6): s_step(e["asm"] + .8 + k * .11, .06)
     s_whoosh(c[1] - .06, .35, .35); s_pop(c[1] + .12, 380, .25); s_pop(c[1] + 1.4, 520, .3); s_boing(c[1] + 1.45, 330, .15); s_thud(e["w1"], .5); s_tada(e["w1"] + .15, .11)
     s_whoosh(c[2] - .06, .35, .35); s_pop(c[2] + .25, 440, .3); s_boom(e["g2"], .8); [s_coin(e["g2"] + .1 + k * .13, .13) for k in range(4)]; s_sad(e["g2"] + .5, .12)
     s_whoosh(c[3] - .06, .35, .35); s_riser(c[3] + .3, .5, .28); s_thud(c[3] + .8, .5); s_pop(e["b3"] + .1, 620, .3); s_boom(e["r3"], .85); s_ok(e["r3"] + .12); s_tada(e["r3"] + .3, .12)
