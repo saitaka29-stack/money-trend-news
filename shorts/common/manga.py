@@ -48,7 +48,7 @@ def run(update, anchors, sun=(-.45, .55, -1)):
         for k, v in (("Metallic", 0), ("Coat Weight", 0), ("Specular IOR Level", 0), ("Emission Strength", 0), ("Roughness", 1)): b[k].default_value = v
     l = bpy.data.lights.new("sun", "SUN"); l.energy = 3.2; l.angle = 0; o = bpy.data.objects.new("sun", l); sc.collection.objects.link(o)
     o.rotation_euler = Vector(sun).to_track_quat("-Z", "Y").to_euler(); bg.inputs[1].default_value = 0
-    for i, o in enumerate(sc.objects): o.pass_index = i % 30000 + 1
+    for i, o in enumerate(sc.objects): o.pass_index = o.get("idx", i % 30000 + 1)     # 同じ idx の物どうしの境目には線を引かない
     vl = sc.view_layers[0]
     for a in ("use_pass_z", "use_pass_normal", "use_pass_object_index", "use_pass_diffuse_color", "use_pass_diffuse_direct"): setattr(vl, a, True)
     im = r.image_settings
