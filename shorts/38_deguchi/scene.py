@@ -78,11 +78,11 @@ def update(t):
         n = t > NEXT; OW.go((1000, -.6, .28), t, "laugh" if n else "", k=.9, hands=[(-.85, -.3, 1.3 + .25 * math.sin(t * 14)), (.85, -.3, 1.3 + .25 * math.sin(t * 14 + 1))])
         for i, g in enumerate(GS + [G2[0]]):                       # 左から入り、右へ出ていく
             u = ((t - CUT[5]) * (.42 if n else .3) + i / 6) % 1; x = -4.6 + 9.2 * u; inside = abs(x) < .55; g.go((1000 + x, -1.9 - .4 * (i % 2), .25 * abs(math.sin(t * 11 + i))), t, "flat" if x > .55 else "", k=.98, turn=.7, ph=i)
-        for i, o in enumerate(CO[:5]): u = (t - NEXT) * 1.2 - i * .2; u = u % 1 if u > 0 else 0; o.location = (998.2 + .5 * i * .6, -1.4, 3.0 + 2.6 * u) if u > 0 else HIDE; o.scale = (max(.01, 1.2 * math.sin(math.pi * u)),) * 3
+        for i, o in enumerate(CO[:5]): u = (t - NEXT) * 1.2 - i * .2; u = u % 1 if u > 0 else 0; o.location = (998.2 + .5 * i * .6, -1.4, 3.0 + 2.6 * u) if u > 0 else HIDE; o.scale = (vis(1.2 * math.sin(math.pi * u)),) * 3
         return [shot(1000, 13.6 - .6 * ease(t, NEXT, .3), 2.9, 3.7, bg=("speed",), l=(998.2, -2, 3.4), r=(1001.9, -2, 3.4))]
     r_ = t > ROT; TB.rotation_euler = (0, 0, t * 1.0 + (max(0, t - ROT) * 2.6)); k = .5 + (.12 * ease(t, CUT[6] + .15, .3) if not r_ else 0); MU.scale = (k * 1.05 if not r_ else .55, k, .55); MU.location = (1200, 0, .4)
     for i, g in enumerate(GS + G2[:1]): a = t * 1.0 + max(0, t - ROT) * 2.6 + math.pi * i / 3; g.go((1200 + 2.45 * math.cos(a), 2.2 * math.sin(a), .42 + (.15 * abs(math.sin(t * 11 + i)) if r_ else 0)), t, "laugh" if r_ and i % 2 else "", k=.78, arm=1 if r_ else 0, ph=i)
     if r_:
-        for i, o in enumerate(CO): u = ((t - ROT) * 1.1 + i / 9) % 1; o.location = (1200 + (i * 4 % 9 / 4 - 1) * 2.2, -.5, 3.0 + 3.4 * u); o.scale = (max(.01, 1.3 * math.sin(math.pi * u)),) * 3; o.rotation_euler = (0, 0, t * 5 + i)
+        for i, o in enumerate(CO): u = ((t - ROT) * 1.1 + i / 9) % 1; o.location = (1200 + (i * 4 % 9 / 4 - 1) * 2.2, -.5, 3.0 + 3.4 * u); o.scale = (vis(1.3 * math.sin(math.pi * u)),) * 3; o.rotation_euler = (0, 0, t * 5 + i)
     return [shot(1200, 13.0 - .5 * ease(t, ROT, .3), 2.5 + shake(t, ROT, .12), 4.6, bg=("dots", "FFE3A6", "FFC861") if not r_ else ("burst",), g=(1200, 0, 4))]
 run(update)

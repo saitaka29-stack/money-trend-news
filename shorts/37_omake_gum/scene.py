@@ -32,7 +32,7 @@ KICK = tm(0, 1.08, .52); NEW = tm(2, 2.0, 1.0); SWAP = tm(3, 1.05, .35); TWO = t
 events(kick=KICK, new=NEW, swap=SWAP, two=TWO, love=LOVE, main=MAIN, world=WORLD, tell=TELL, drop=DROP)
 def hearts(t, t0, c, r=2.2, up=2.6):
     for i, h in enumerate(HS):
-        v = (t - t0) * .8 - i / 8; u = v % 1; h.location = (c[0] + (i * 3 % 8 / 3.5 - 1) * r + .2 * math.sin(t * 4 + i), c[1] - .3 * (i % 2), c[2] + up * u) if v > 0 else HIDE; h.scale = (max(.01, math.sin(math.pi * u) * 1.25),) * 3; h.rotation_euler = (0, .3 * math.sin(t * 5 + i), 0)
+        v = (t - t0) * .8 - i / 8; u = v % 1; h.location = (c[0] + (i * 3 % 8 / 3.5 - 1) * r + .2 * math.sin(t * 4 + i), c[1] - .3 * (i % 2), c[2] + up * u) if v > 0 else HIDE; h.scale = (vis(math.sin(math.pi * u) * 1.25),) * 3; h.rotation_euler = (0, .3 * math.sin(t * 5 + i), 0)
 def oust(loser, winner, t, t0, x, k, z=1.2, side=-1):
     """winner が右上から飛び込み、loser が左へ吹っ飛ぶ"""
     f = ease(t, t0 - .22, .22); a = cl((t - t0) / .75); hit = t >= t0
@@ -48,7 +48,7 @@ def update(t):
         return [shot(0, 13.6 - .5 * ease(tt, 0, 1), 2.85 + shake(tt, KICK, .2) if tt > 0 else 2.85, 3.6, bg=("burst",) if t < KICK or t >= DROP else ("burst", "B5F2C8", "7FE0A0"), g=(0, -1, 4.6))]
     if t < CUT[2]:
         MN.go((198.2, -.7, 0), t, "", k=1.3, turn=.15, hands=[(-.75, -.2, 1.7 + .15 * math.sin(t * 13)), (.7, -.35, 1.1)]); SO.put((200.95, -.1, 1.17 + .25 * abs(math.sin(t * 6))), t, 1.05, up=.6)
-        for i, b in enumerate(BB): u = (t * .35 + i / 9) % 1; b.location = (200 + (i * 4 % 9 / 4 - 1) * 2.8 + .25 * math.sin(t * 3 + i), 1.6, 1.2 + 7 * u); b.scale = (max(.01, math.sin(math.pi * u) * 1.2),) * 3
+        for i, b in enumerate(BB): u = (t * .35 + i / 9) % 1; b.location = (200 + (i * 4 % 9 / 4 - 1) * 2.8 + .25 * math.sin(t * 3 + i), 1.6, 1.2 + 7 * u); b.scale = (vis(math.sin(math.pi * u) * 1.2),) * 3
         return [shot(200, 14.2 - 1.2 * ease(t, CUT[1], 2.2), 2.9, 3.7, bg=("dots", "BFE9FF", "6CC3F5"), m=(198.2, -1, 3.4))]
     if t < CUT[3]:
         f = ease(t, NEW - .2, .2); n = t > NEW; SO.put((398.6 if JA or n else 398.6, -.3, .2 * abs(math.sin(t * 6))), t, 1.05); CA.put((401.45, -.5, 12 * (1 - f) + (.25 * abs(math.sin((t - NEW) * 7)) if n else 0)), t, 1.15, False, bounce(t, NEW, .28), 0, 1 if n else 0); SM.put((401.45, -1.2, 1.0), t, NEW, 2.2)
