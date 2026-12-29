@@ -85,6 +85,7 @@ def rays(im, c, t, r=560, n=90, col=DK, seed=0):
         d.polygon([(c[0] + q * math.cos(a), c[1] + q * e * math.sin(a))] + [(c[0] + 2600 * math.cos(a + s), c[1] + 2600 * math.sin(a + s)) for s in (-w, w)], fill=255)
     im.paste(Image.new("RGB", im.size, col), (0, 0), M)
 def zoom(im, k, c=(540, 960), dx=0, dy=0):
+    k = max(1, k)
     if k == 1 and not dx and not dy: return im
     w, h = X / k, Y / k; x = max(0, min(X - w, c[0] - w / 2 + dx)); y = max(0, min(Y - h, c[1] - h / 2 + dy)); return im.resize((X, Y), Image.BICUBIC, (x, y, x + w, y + h))
 def quake(im, t, a, d=.45, amp=34):

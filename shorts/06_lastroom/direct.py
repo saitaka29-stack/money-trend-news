@@ -15,6 +15,7 @@ CAP = L([(0, 0, .3, C, ["「[残り1室]」"]), (0, .3, 1.1, C, ["本当に[最�
     (4, 0, .5, C, ["Then a UK", "[consumer group] checked"]), (4, .5, 1.1, 1690, ["In one case, [34 more]", "were available"]),
     (5, 0, .45, C, ["Sometimes it only means"]), (5, .45, 1.1, C, ["one left", "[on THIS site]"]),
     (6, 0, .55, C, ["When words rush you,", "[stop and check]"]), (6, .55, 1.25, C, ["The best way", "to [save money]"])])
+CAP = [(i, a, b, 1715 if i == 0 else y, l) for i, a, b, y, l in CAP]     # 札に重ならない高さ
 BGM = ([(57, 60, 64, 69), (57, 60, 65, 69), (56, 59, 64, 68), (57, 60, 64, 69)], [0, 0, 2, None, 1, 1, 3, 2], 2, E_["cut"], E_["home"], 16)
 hooky = lambda t: t < E_["cut"] or t >= E_["home"]
 BEATS = [.05, .45, .78, 1.04]                      # だんだん速くなる心音
@@ -40,7 +41,7 @@ def base(im, t):
     w = E_["want"]
     if w <= t < w + .9: im = quake(im, t, w, .3, 20); rays(im, (540, 900), t, 640, 70, RE)
     if GV <= t < GV + .8: im = quake(im, t, GV, .5, 50); im = mono(im) if t < GV + .3 else im; rays(im, (600, 760), t, 600, 80); return flash(im, t, GV)
-    if S[4] - .1 <= t < OP: im = mono(im); return zoom(im, 1 + .05 * (t - S[4]), (540, 1000))
+    if S[4] - .1 <= t < OP: im = mono(im); return zoom(im, 1 + .05 * max(0, t - S[4]), (540, 1000))
     if ALL <= t < ALL + .8: im = quake(im, t, ALL, .5, 44); rays(im, (540, 980), t, 700, 90, RE); return flash(im, t, ALL)
     if ST <= t < ST + .7: im = quake(im, t, ST, .35, 40); im = mono(im); rays(im, (420, 1000), t, 600, 80); return flash(im, t, ST)
     return im
@@ -51,8 +52,8 @@ def draw(im, t):
         u = t if t < BM else t - END + 1.4
         if t < BM or t >= END - 1.4:
             for i, a in enumerate(BEATS): onoma(im, ((850, 230, 850, 230)[i], (640, 760, 900, 620)[i]), L("ドクン", "BA-DUM"), 105 + 14 * i, u, a, .3, (-10, 12, -14, 10)[i], WH)
-        elif t < E_["cut"]: onoma(im, (240, 1330), L("ニヤリ", "HEH HEH"), 170, t, BM + .03, .9, 12); bubble(im, (770, 600), L(["早くしないと", "なくなるよ?"], ["Hurry up,", "or lose it!"]), (640, 860), 56, pop(t, BM + .12), True)
-    elif t < S[1] - .1: big(im, (540, 200), L("[早い者勝ち!?]", "[HURRY!!]"), 165, pop(t, E_["cut"] + .1), hi=RE, rot=-3); onoma(im, (240, 1240), L("ダダダッ", "DASH!"), 140, t, E_["cut"] + .12, .8, 10, WH); bubble(im, (770, 480), L(["取らなきゃ!"], ["Must book!"]), (620, 860), 58, pop(t, E_["cut"] + .75), True)
+        elif t < E_["cut"]: onoma(im, (230, 1010), L("ニヤリ", "HEH HEH"), 170, t, BM + .03, .9, 12); bubble(im, (770, 600), L(["早くしないと", "なくなるよ?"], ["Hurry up,", "or lose it!"]), (640, 860), 56, pop(t, BM + .12), True)
+    elif t < S[1] - .1: big(im, (540, 200), L("[早い者勝ち!?]", "[HURRY!!]"), 165, pop(t, E_["cut"] + .1), hi=RE, rot=-3); onoma(im, (240, 1240), L("ダダダッ", "DASH!"), 140, t, E_["cut"] + .12, .8, 10, WH); bubble(im, (280, 620), L(["取らなきゃ!"], ["Must book!"]), (210, 860), 58, pop(t, E_["cut"] + .75), True)
     elif t < S[2] - .1:
         w = E_["want"]
         if t < w: big(im, (540, 200), L("時間がない!", "No time!"), 150, pop(t, S[1])); onoma(im, (200, 960), L("チクタク", "TICK TOCK"), 100, t, S[1] + .35, 1.2, 12, WH); onoma(im, (870, 960), L("アセアセ", "PANIC"), 100, t, S[1] + .6, 1.0, -12, WH)
