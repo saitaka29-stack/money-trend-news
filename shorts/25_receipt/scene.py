@@ -70,7 +70,7 @@ def update(t):
     clear()
     if t < CUT[1]:
         q = t - HIT; hook(t, q)
-        if t > J1: CO.rain(t, J1 - .5, (0, .8, .2), 3, 7, 1.2)
+        if t > J1: CO.rain(t, J1 - .5, (0, 2.0, .2), 3, 7, 1.2)
         return [dict(cam=((0, 0, 3.05 + shake(q)), (0, -14.2 + 1.0 * ease(t, HIT, 2.6), 4.7)), poly=FULL, bg=("burst",), anc=dict(top=(0, -.3, 5.2), f=(.5, -.3, 3.8)))]
     if t < CUT[2]:
         e = ease(t, B1 - .05, .22); u, d = split(e, 980); q = t - CUT[1]
