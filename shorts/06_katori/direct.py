@@ -51,7 +51,7 @@ def draw(im, t, k):
     elif n == 1:
         e = cl((t - c["burn"]) / (c["swarm"] - c["burn"] + .5))
         if t < c["burn"]: x, y = anchor("burn.rul", t); lett(im, (max(260, x), y - 70), tx("20cm", "8 IN"), 120, stampk(t, s[1] + D[1] * .14), "#FFFFFF", -4, .3, RE)
-        else: lett(im, (350, 190), tx("たった40分", "40 MIN..."), 125, stampk(t, c["burn"]), YE, -4 + w * .4, .5, RE)
+        else: lett(im, (tx(375, 350), 190), tx("たった40分", "40 MIN..."), tx(108, 125), stampk(t, c["burn"]), YE, -4 + w * .4, .5, RE)
         clock(im, 860, 250, 150, .667 * e, pop(t, c["burn"] - .1))
         if t > c["swarm"] + .1: lett(im, (255, 1090), tx("プ〜〜ン", "BZZZZZ"), 115, pop(t, c["swarm"] + .12), "#FFFFFF", 8 + w * 1.5)
     elif n == 2:

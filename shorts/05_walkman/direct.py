@@ -55,7 +55,7 @@ def draw(im, t, k):
             for i in (0, 1):
                 x, y = anchor(f"holes.j{i}", t); q = stampk(t, a + .16 * i)
                 if t < c["why"]: lett(im, (x + (-150 if i == 0 else 150), y - 40), "12"[i], 150, q, "#FFFFFF", (-10, 10)[i] + w, 0, RE)
-        if n == 0 and t > c["why"] + .1: lett(im, (200, 1150), tx("なんで？", "WHY?"), 120, pop(t, c["why"] + .12), "#7FE3FF", 10 + w)
+        if n == 0 and t > c["why"] + .1: lett(im, (tx(265, 200), 1150), tx("なんで？", "WHY?"), 120, pop(t, c["why"] + .12), "#7FE3FF", 10 + w)
     elif n == 1: lett(im, (540, 180), tx("音楽＝家で聴く", "MUSIC = HOME"), 135, stampk(t, s[1]), YE, -3 + w * .3, .4, RE); lett(im, (tx(200, 220), 480), tx("ズンチャ♪", "BOOM CHA"), 84, pop(t, s[1] + .5), "#FFFFFF", 10 + w)
     elif n == 2:
         if t < c["tryon"]: lett(im, (540, 180), tx("家で試そう！", "LET'S TEST IT"), 135, stampk(t, s[2] + D[2] * .28), YE, -3, .5, RE)
