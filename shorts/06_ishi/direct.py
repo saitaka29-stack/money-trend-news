@@ -4,10 +4,10 @@ if JA: _c = [(0, 0, 1, ["[ただの石]が、"]), (0, 1, 2, ["[100万個以上]"
     (2, 0, 1, ["売った男は、"]), (2, 1, 2, ["石を[ペット]だと", "言い張りました"]), (3, 0, 1, ["[空気穴つきの箱]に入れ"]), (3, 1, 2, ["[飼い方の説明書]まで", "つけたのです"]),
     (4, 0, 1, ["[おすわり]は得意"]), (4, 1, 3, ["でも、[お手]は", "できません"]), (5, 0, 1, ["みんなが買ったのは", "[石ではなく]"]), (5, 1, 2, ["[友達と笑える時間]", "でした"]),
     (6, 0, 1, ["[物が同じ]でも、"]), (6, 1, 2, ["[楽しみ方]をつければ", "商品になります。"])]
-else: _c = [(0, 0, .45, ["One man sold"]), (0, .45, 1, ["[over a million]", "plain rocks"]), (1, 0, .48, ["It was [1975],"]), (1, .48, 1, ["and each one cost", "[about four dollars]"]),
-    (2, 0, .4, ["His [trick?]"]), (2, .4, 1, ["He called the rock", "[a pet]"]), (3, 0, .58, ["It came in a box", "with [air holes]"]), (3, .58, 1, ["and a", "[training manual]"]),
-    (4, 0, .47, ["It was great", "at [sit]"]), (4, .47, 1, ["Not so great", "at [shake]"]), (5, 0, .46, ["People weren't just", "buying [a rock]"]), (5, .46, 1, ["They were buying", "[a laugh with friends]"]),
-    (6, 0, .56, ["Same old thing,", "[new way to enjoy it]"]), (6, .56, 1, ["That's [a product.]"])]
+else: _c = [(0, 0, .33, ["One man sold"]), (0, .33, 1, ["[over a million]", "plain rocks"]), (1, 0, .43, ["It was [1975],"]), (1, .43, 1, ["and each one cost", "[about four dollars]"]),
+    (2, 0, .31, ["His [trick?]"]), (2, .31, 1, ["He called the rock", "[a pet]"]), (3, 0, .62, ["It came in a box", "with [air holes]"]), (3, .62, 1, ["and a", "[training manual]"]),
+    (4, 0, .49, ["It was great", "at [sit]"]), (4, .49, 1, ["Not so great", "at [shake]"]), (5, 0, .55, ["People weren't just", "buying [a rock]"]), (5, .55, 1, ["They were buying", "[a laugh with friends]"]),
+    (6, 0, .71, ["Same old thing,", "[new way to enjoy it]"]), (6, .71, 1, ["That's [a product.]"])]
 CAP = [(i, _t(i, a) / D[i] if JA else a, _t(i, b) / D[i] if JA else b, C, l) for i, a, b, l in _c]
 def title(im, t):
     k = 1 + .025 * math.sin(t * 7)

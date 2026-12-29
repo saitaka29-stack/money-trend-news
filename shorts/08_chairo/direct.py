@@ -3,8 +3,8 @@ exec(open(f"{V}/../common/comic_talk.py").read(), globals())     # 吹き出し�
 if JA: _c = [(0, 0, 1, ["[茶色のチョコ]だけ、"]), (0, 1, 2, ["[全部抜いて]ください"]), (1, 0, 1, ["1980年代、"]), (1, 1, 1.5, ["人気バンドの[契約書]に"]), (1, 1.5, 2, ["[本当にあった]一文です"]),
     (2, 0, 1, ["ただの[わがまま]に", "見えますよね"]), (3, 0, 1, ["でもボーカルは、"]), (3, 1, 2, ["[安全のため]だったと", "語っています"]), (4, 0, 1, ["楽屋に[茶色]があれば"]), (4, 1, 2, ["契約書を", "[読んでいない証拠]"]),
     (5, 0, 1.45, ["だから、重い[機材]や", "[舞台]を"]), (5, 1.45, 2, ["[全部点検]し直した", "そうです"]), (6, 0, 1, ["[小さな確認]が、"]), (6, 1, 2, ["[大きな事故]を", "防ぎます。"])]
-else: _c = [(0, 0, .42, ["[No brown candies]"]), (0, .42, 1, ["Take out", "[every single one]"]), (1, 0, .4, ["In the [1980s],"]), (1, .4, 1, ["that line was [really] in", "a rock band's [contract]"]),
-    (2, 0, 1, ["Sounds like", "a [diva move], right?"]), (3, 0, .5, ["But the singer said"]), (3, .5, 1, ["it was about [safety]"]), (4, 0, .52, ["If he saw", "[a brown one] backstage,"]), (4, .52, 1, ["[nobody had read]", "the contract"]),
+else: _c = [(0, 0, .47, ["[No brown candies]"]), (0, .47, 1, ["Take out", "[every single one]"]), (1, 0, .33, ["In the [1980s],"]), (1, .33, 1, ["that line was [really] in", "a rock band's [contract]"]),
+    (2, 0, 1, ["Sounds like", "a [diva move], right?"]), (3, 0, .45, ["But the singer said"]), (3, .45, 1, ["it was about [safety]"]), (4, 0, .51, ["If he saw", "[a brown one] backstage,"]), (4, .51, 1, ["[nobody had read]", "the contract"]),
     (5, 0, .5, ["So they would [recheck]"]), (5, .5, 1, ["the whole", "[giant stage]"]), (6, 0, .45, ["[One tiny check]"]), (6, .45, 1, ["can stop", "[one huge mistake.]"])]
 CAP = [(i, _t(i, a) / D[i] if JA else a, _t(i, b) / D[i] if JA else b, C, l) for i, a, b, l in _c]
 def title(im, t):
@@ -14,7 +14,7 @@ def title(im, t):
 def draw(im, t):
     t = fidx(t) / T["fps"]; c = EV["cut"]; e = EV; q = lambda a, d=.2: pop(t, a, d); w = 1 + .06 * math.sin(t * 22)
     if t < c[1]:
-        if t > e["b0"]: shout(im, (540, 1390), L("お前だけ!!", "NOT YOU!!"), L(170, 190), q(e["b0"]) * w, -5); bubble(im, (850, 830), L("なんで!?", "WHY ME?!"), L(80, 74), q(e["b0"] + .35), (at("hr", t)[0] + 90, at("hr", t)[1] + 110), True)
+        if t > e["b0"]: shout(im, (540, 1390), L("お前だけ!!", "YOU'RE OUT!!"), L(170, 165), q(e["b0"]) * w, -5); bubble(im, (850, 830), L("なんで!?", "WHY ME?!"), L(80, 74), q(e["b0"] + .35), (at("hr", t)[0] + 90, at("hr", t)[1] + 110), True)
         title(im, t)
     elif t < c[2]:
         tag(im, (540, 110), L("1980年代 アメリカ", "USA, 1980s"), 70, q(c[1] + .05), "#3A6FD8")

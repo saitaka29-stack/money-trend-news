@@ -69,7 +69,7 @@ A8 = 1600; floor(A8, "D9F5EC"); DOM = []
 for i in range(4): h = .9 + .42 * i; e = empty((A8 - 3.0 + i * .68, -.3, 0)); box((.3, 1.1, h), (-.15, 0, h / 2), M(COLS[i]), e, .05); DOM.append(e)
 BIG = empty((A8 + 2.1, .3, 0)); [box((1.9, 1.4, 1.7), (0, 0, .87 + i * 1.74), M("3B3646"), BIG, .08) for i in range(3)]; [cyl(.62, .08, (0, -.72, .87 + i * 1.74), M("8E99AB"), BIG, .02, (math.pi / 2, 0, 0)) for i in (0, 2)]; BF = Face(BIG, 0, -.76, 2.65, 2.0, M("FFFFFF"))
 
-GRAB = .16; B0 = m(0, 1, .42); B1 = m(1, 1, .40) + (.35 if JA else 0); B3 = m(3, 1, .55); B4 = m(4, 1, .52); FIND = CUT[4] + .45; B5 = m(5, 1, .3); B6 = m(6, 1, .45); HIT = B6 + .34
+GRAB = .16; B0 = m(0, 1, .47); B1 = m(1, 1, .36) + (.35 if JA else 0); B3 = m(3, 1, .6); B4 = m(4, 1, .52); FIND = CUT[4] + .45; B5 = m(5, 1, .3); B6 = m(6, 1, .45); HIT = B6 + .34
 CHK = [B5 + .25 + i * (S[5] + D[5] - B5 - .6) / 4 for i in range(5)]
 save(cut=CUT, grab=GRAB, b0=B0, b1=B1, b3=B3, find=FIND, b4=B4, chk=CHK, b6=B6, hit=HIT, brk=BREAK)
 def hook(t, t0):

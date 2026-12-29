@@ -54,8 +54,8 @@ A8 = 1600; floor(A8, "D6EDFF")
 A9 = 1800; floor(A9, "DDF3E4"); BD = empty((A9, .5, 0)); [cyl(.12, 1.6, (q * 1.9, .1, .6), M("7C879B"), BD) for q in (-1, 1)]; box((5.6, .2, 3.7), (0, 0, 3.0), M("FFFFFF"), BD, .05); box((5.2, .1, 3.3), (0, -.1, 3.0), M("9BE3FF"), BD, .02)
 NT = empty((A9, .22, 2.2)); box((4.9, .1, .95), (0, 0, 0), M("FFE03A"), NT, .03); text("※冗談です" if JA else "*JUST A JOKE", .74 if JA else .62, (0, -.08, 0), K0, NT)
 
-LAND = .3; B1 = m(1, 1, .5); B2 = m(2, 1, .28); N2 = m(2, 2, .62); IDEA = m(3, 1, .3); B3 = m(3, 2, .52); FLY = CUT[4] + .22; B4 = m(4, 2, .60)
-GAV = S[5] + (P[5][1][0] if JA else D[5] * .2); LOSE = m(5, 3, .78); B6 = m(6, 1, .42); B0 = m(0, 1, .55); GAV2 = m(5, 2, .5)
+LAND = .3; B1 = m(1, 1, .5); B2 = m(2, 1, .2); N2 = m(2, 2, .72); IDEA = m(3, 1, .2); B3 = m(3, 2, .42); FLY = CUT[4] + .22; B4 = m(4, 2, .64)
+GAV = S[5] + (P[5][1][0] if JA else D[5] * .3); LOSE = m(5, 3, .76); B6 = m(6, 1, .4); B0 = m(0, 1, .55); GAV2 = m(5, 2, .5)
 save(cut=CUT, land=LAND, b0=B0, b1=B1, b2=B2, n2=N2, idea=IDEA, b3=B3, fly=FLY, b4=B4, gav=GAV, gav2=GAV2, lose=LOSE, b6=B6, brk=BREAK)
 def gavel(t):
     a = 1.0

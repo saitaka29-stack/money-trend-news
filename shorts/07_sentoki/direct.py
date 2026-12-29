@@ -5,9 +5,9 @@ if JA: _c = [(0, 0, 1, ["[ジュースのポイント]で"]), (0, 1, 2, ["[戦�
     (4, 0, 2, ["彼は[約70万ドル]の", "小切手を送り"]), (4, 2, 3, ["断られて", "[裁判]になりました"]), (5, 0, 2, ["判決は、", "CMは[冗談]で"]), (5, 2, 3, ["[本気の約束ではない]"]), (5, 3, 4, ["学生の[負け]でした"]),
     (6, 0, 1, ["冗談のつもりでも、"]), (6, 1, 2, ["広告は[誤解されない]", "言葉で作りましょう。"])]
 else: _c = [(0, 0, .5, ["Could [soda points]"]), (0, .5, 1, ["get you", "a [fighter jet?]"]), (1, 0, .5, ["In 1996, [a TV ad]"]), (1, .5, 1, ["in America showed", "exactly that"]),
-    (2, 0, .28, ["The price?"]), (2, .28, .62, ["[7 million points]"]), (2, .62, 1, ["Most people", "would [give up]"]), (3, 0, .5, ["But one student", "[noticed something]"]), (3, .5, 1, ["You could buy points", "for [10 cents] each"]),
-    (4, 0, .58, ["He sent a check for", "[about $700,000]"]), (4, .58, 1, ["They said no, and", "it [went to court]"]), (5, 0, .45, ["The judge said", "the ad was [a joke]"]), (5, .45, .76, ["[not a real offer]"]), (5, .76, 1, ["The student [lost]"]),
-    (6, 0, .42, ["So even when", "you're [joking],"]), (6, .42, 1, ["make your ads", "[impossible to misread.]"])]
+    (2, 0, .2, ["The price?"]), (2, .2, .66, ["[7 million points]"]), (2, .66, 1, ["Most people", "would [give up]"]), (3, 0, .38, ["But one student", "[noticed something]"]), (3, .38, 1, ["You could buy points", "for [10 cents] each"]),
+    (4, 0, .64, ["He sent a check for", "[about $700,000]"]), (4, .64, 1, ["They said no, and", "it [went to court]"]), (5, 0, .5, ["The judge said", "the ad was [a joke]"]), (5, .5, .75, ["[not a real offer]"]), (5, .75, 1, ["The student [lost]"]),
+    (6, 0, .35, ["So even when", "you're [joking],"]), (6, .35, 1, ["make your ads", "[impossible to misread.]"])]
 CAP = [(i, _t(i, a) / D[i] if JA else a, _t(i, b) / D[i] if JA else b, C, l) for i, a, b, l in _c]
 def title(im, t):
     k = 1 + .025 * math.sin(t * 7)
@@ -32,7 +32,7 @@ def draw(im, t):
         if t > e["b3"] + .15 and at("pt", t):
             k = q(e["b3"] + .15); text(im, (540, (at("pt", t)[1] - 215)), "=", 150, k); tag(im, (at("pt", t)[0], at("pt", t)[1] + 25), L("1ポイント", "1 POINT"), 58, k, "#3A6FD8"); tag(im, (at("dm", t)[0], at("dm", t)[1] + 25), L("10セント", "10 CENTS"), 58, k, "#C4722A")
     elif t < c[5]:
-        if t < e["b4"]: shout(im, (540, 270), L("買えばいい!!", "I'LL JUST BUY!!"), L(155, 155), q(e["fly"]) * w, 5); tag(im, (540, 440), L("700万 × 10セント", "7,000,000 x 10 CENTS"), 62, q(e["fly"] + .35), "#1FBF5B") if t > e["fly"] + .35 else None
+        if t < e["b4"]: shout(im, (540, 270), L("買えばいい!!", "I'LL BUY THEM!!"), L(155, 155), q(e["fly"]) * w, 5); tag(im, (540, 440), L("700万 × 10セント", "7,000,000 x 10 CENTS"), 62, q(e["fly"] + .35), "#1FBF5B") if t > e["fly"] + .35 else None
         else: bubble(im, (540, 300), L("だめです!!", "NO WAY!!"), L(130, 140), q(e["b4"]) * w, (at("co", t)[0] - 10, at("co", t)[1]), True)
         if t > e["b4"] + .8: tag(im, (300, 560), L("→ 裁判へ", "SEE YOU IN COURT"), L(78, 56), q(e["b4"] + .8), "#FF3B3B")
     elif t < c[6]:
