@@ -16,7 +16,7 @@ def draw(im, t):
         title(im, t)
     elif t < c[2]:
         tag(im, (540, 170), L("1981年", "1981"), 96, q(c[1] + .08), "#3A86FF")
-        if t > EV["pay"]: shout(im, (540, 370), L("25万ドル!!", "$250,000!!"), L(205, 205), q(EV["pay"]) * w, 6)
+        if t > EV["pay"]: shout(im, (540, 370), L("25万ドル!!", "$250,000!!"), L(178, 205), q(EV["pay"]) * w, 6)
     elif t < c[3]:
         u = max(0, min(1, (t - EV["c0"]) / (EV["c1"] - EV["c0"]))); n = int(10000 * u ** 2 // 7 * 7) if u < 1 else 10000
         text(im, (540, 165), f"[{n:,}]" + L("回", " FLIGHTS"), L(170, 118), 1 if u < 1 else 1 + .25 * (1 - q(EV["c1"])))
