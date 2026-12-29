@@ -18,6 +18,7 @@ CAP = L([(0, 0, .3, C, ["「[残り1室]」"]), (0, .3, 1.1, C, ["本当に[最�
 CAP = [(i, a, b, 1715 if i == 0 else y, l) for i, a, b, y, l in CAP]     # 札に重ならない高さ
 BGM = ([(57, 60, 64, 69), (57, 60, 65, 69), (56, 59, 64, 68), (57, 60, 64, 69)], [0, 0, 2, None, 1, 1, 3, 2], 2, E_["cut"], E_["home"], 16)
 hooky = lambda t: t < E_["cut"] or t >= E_["home"]
+VOICE = L(1.6, 1.0)                               # 日本語の声は効果音に埋もれやすいので大きめに
 BEATS = [.05, .45, .78, 1.04]                      # だんだん速くなる心音
 def plate(im, t, a, b, s, rot=0):
     """3Dの札の上に文字をのせる"""
@@ -53,7 +54,7 @@ def draw(im, t):
         if t < BM or t >= END - 1.4:
             for i, a in enumerate(BEATS): onoma(im, ((850, 230, 850, 230)[i], (640, 760, 900, 620)[i]), L("ドクン", "BA-DUM"), 105 + 14 * i, u, a, .3, (-10, 12, -14, 10)[i], WH)
         elif t < E_["cut"]: onoma(im, (230, 1010), L("ニヤリ", "HEH HEH"), 170, t, BM + .03, .9, 12); bubble(im, (770, 600), L(["早くしないと", "なくなるよ?"], ["Hurry up,", "or lose it!"]), (640, 860), 56, pop(t, BM + .12), True)
-    elif t < S[1] - .1: big(im, (540, 200), L("[早い者勝ち!?]", "[HURRY!!]"), 165, pop(t, E_["cut"] + .1), hi=RE, rot=-3); onoma(im, (240, 1240), L("ダダダッ", "DASH!"), 140, t, E_["cut"] + .12, .8, 10, WH); bubble(im, (280, 620), L(["取らなきゃ!"], ["Must book!"]), (210, 860), 58, pop(t, E_["cut"] + .75), True)
+    elif t < S[1] - .1: big(im, (540, 200), L("[早い者勝ち!?]", "[HURRY!!]"), 165, pop(t, E_["cut"] + .1), hi=RE, rot=-3); onoma(im, (240, 1240), L("ダダダッ", "DASH!"), 140, t, E_["cut"] + .12, .8, 10, WH); bubble(im, (L(180, 270), 640), L(["取らなきゃ!"], ["Must book!"]), (210, 860), L(40, 54), pop(t, E_["cut"] + .75), True)
     elif t < S[2] - .1:
         w = E_["want"]
         if t < w: big(im, (540, 200), L("時間がない!", "No time!"), 150, pop(t, S[1])); onoma(im, (200, 960), L("チクタク", "TICK TOCK"), 100, t, S[1] + .35, 1.2, 12, WH); onoma(im, (870, 960), L("アセアセ", "PANIC"), 100, t, S[1] + .6, 1.0, -12, WH)
@@ -90,8 +91,8 @@ def sound():
     for i in range(6): s_pop(GV + .05 + i * .03, 300 + 40 * i, .15, (i % 3 - 1) * .6)
     s_whoosh(E_["bow"], .4, .35); s_pop(E_["bow"] + .25, 520, .3)
     hush(S[4] - .1, OP + .02); s_wind(S[4] - .1, OP - S[4] + .1, .2); s_heart(S[4] + .3, .6); s_heart(S[4] + 1.0, .75)
-    for i in range(1, 35): a = OP + .05 + i * .047; add(sfx, a, noise(.08, .015, 8), .42, math.sin(i * 2.1)); s_pop(a, 260 + i * 16, .16, math.sin(i * 2.1))
-    s_rise(ALL - .8, .75, .24); s_don(ALL, 1.05); s_tada(ALL + .05, .16)
+    for i in range(1, 35): a = OP + .05 + i * .047; add(sfx, a, noise(.08, .015, 8), L(.2, .42), math.sin(i * 2.1)); s_pop(a, 260 + i * 16, L(.08, .16), math.sin(i * 2.1))
+    s_rise(ALL - .8, .75, L(.1, .24)); s_don(ALL, L(.7, 1.05)); s_tada(ALL + .05, .16)
     s_page(S[5] + .1); [s_pop(S[5] + 1.2 + i * .13, 520 + 70 * i, .28, (-.6, .6)[i % 2]) for i in range(4)]
     hush(ST - .02, ST + .75); s_scratch(ST - .12, .5); s_don(ST, .8); s_wind(ST + .1, .7, .12); s_tada(ST + .75, .15); [s_coin(ST + 1.5 + i * .2, .17, .4, 1 + .07 * i) for i in range(5)]
     s_don(E_["home"], .35)

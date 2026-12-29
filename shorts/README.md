@@ -41,7 +41,7 @@
 2. 文の切れ目を `W/cuts.json` に書き、`python3 common/bilingual.py W`（日英の尺をそろえて timeline.json まで作る）→ `python3 common/check_voice.py W/ja` で確認
 3. `scene.py` の最後を `run(..., manga=True)` にして描く（EXR）→ `python3 common/manga.py W` で輪郭線と網点をつける
 4. `python3 common/manga_overlay.py NN W ja 出力.mp4`（海外版は en）。`--still 秒,秒` で下見、`--audio` で音だけ
-- 片方の声だけ先に作るとき：`cuts.json` に `"slots"`（1文ごとの秒数）を入れると、尺を固定できる（見本は `06_lastroom/cuts_en.json`）。もう片方の声は、あとから同じ尺に収める
+- 片方の声だけ先に作るとき：`cuts.json` に `"slots"`（1文ごとの秒数）を入れると、尺を固定できる（見本は `06_lastroom/cuts.json`）。もう片方の声は、あとから同じ尺に収める
 - 使い回す人のキャラは `common/cast.py`
 - ドキッとさせる型：冒頭は白黒＋心音 → 1秒前後で「ドン」と色がつく。オチの直前は `hush` でBGMを消す
 - 3Dの中に文字を入れない（言葉は direct.py で `L("日本語", "English")`）

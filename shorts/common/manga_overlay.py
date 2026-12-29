@@ -187,7 +187,7 @@ if __name__ == "__main__":
     gate = np.ones(N); tt = np.arange(N) / R
     for a, b, v in HUSH: gate[(tt >= a) & (tt < b)] = v
     k = np.ones(int(.02 * R)) / int(.02 * R); gate = np.convolve(gate, k, "same"); k = np.ones(int(.15 * R)) / int(.15 * R); duck = 1 - .5 * np.clip(np.convolve(np.abs(voice), k, "same") * 25, 0, 1)
-    mixd = np.tanh((voice[:, None] * 1.15 + sfx * .46 * (1 - .35 * (1 - duck))[:, None] + wet * .5 + bgm * (.4 * duck * gate)[:, None]) * 1.1)
+    mixd = np.tanh((voice[:, None] * 1.15 * globals().get("VOICE", 1.0) + sfx * .46 * (1 - .35 * (1 - duck))[:, None] + wet * .5 + bgm * (.4 * duck * gate)[:, None]) * 1.1)
     mp = f"{W}/{LANG}/mix.wav"
     with wave.open(mp, "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd * 32000).astype(np.int16).tobytes())
     if "--audio" in sys.argv: sys.exit()
