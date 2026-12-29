@@ -20,6 +20,8 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 19 | オスのひよこの行き先（白黒＋赤の2D漫画） | 値札に載らないコスト |
+| 20 | タイタニックの楽団員と制服代の請求書（同上） | 責任の持ち主は事故の前に決める |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -41,6 +43,13 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 白黒＋赤の2D漫画の作り方（19・20が見本。Blender不要、書き出しは1本1分以内）
+- 作業フォルダ `W/題材/`、フォント2つ（MPLUSRounded1c-Black、DelaGothicOne-Regular）は1つ上の `W/` に置く
+- 声：`common/tts_all.py lines.json W/題材/all.wav gemini-3.8-flash-lite-tts Charon`（暗い話は低い声）→ silencedetect で切れ目を探し `common/cut.py` → `python3 common/timeline.py W/題材 1.0 24`
+- 絵：`NN/scene.js`。人物と小物は `manga/cast.js`、基本の部品は `manga/kit.js`。時刻は `ph(文, 句)` で声に合わせる
+- 下見：`node manga/render.js NN W/題材 --still 0,2,4` ／ 本番：`--still` を外す → `python3 manga/mix.py NN W/題材 出力.mp4`（効果音は `NN/sound.py`）
+- 残酷な話は、血や遺体を描かず、影・輪郭線だけ（`ghost()`）・減っていく数字で見せる
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
