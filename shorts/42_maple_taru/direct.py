@@ -10,7 +10,7 @@ def draw(im, t):
     if t < c[1] or t >= EV["drop"]:
         if t < EV["emp"] - .1 or t >= EV["drop"]:
             title(im, t)
-            if EV["gra"] < t < c[1]: shout(im, (215, 620), L("グラッ!!", "WOBBLE!"), L(120, 112), q(EV["gra"]) * w, 12)
+            if EV["gra"] < t < c[1]: shout(im, (185, 740), L("グラッ!", "WOBBLE!"), L(110, 100), q(EV["gra"]) * w, 12)
         else: shout(im, (540, 130), L("軽すぎる!?", "TOO LIGHT?!"), L(130, 140), q(EV["emp"]) * w, 5); shout(im, (540, 1430), L("空っぽ!!", "EMPTY!!"), 150, q(EV["emp"] + .15) * w, -5, "#FFE03A", "#2B1F4F")
         note(im, rate)
     elif t < c[2]:
