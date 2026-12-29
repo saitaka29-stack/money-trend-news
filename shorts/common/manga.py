@@ -152,6 +152,8 @@ def run(pages, poses):
         dg = bpy.context.evaluated_depsgraph_get()
         for o in list(sc.objects):
             if o.type == "MESH" and o.modifiers and not o.hide_render: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg); o.modifiers.clear(); o.data = me
+    if not only:      # 軽く位置だけ計算する
+        for o in sc.objects: o.modifiers.clear() if o.type == "MESH" else None
     anc = {}; t0 = time.time(); n = 0
     for render in (False, True):
         for pg in pages:

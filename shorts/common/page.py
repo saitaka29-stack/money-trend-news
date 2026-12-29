@@ -37,6 +37,21 @@ def rays(c, a, b, w=X, h=Y, n=18):
     for i in range(n): u = 2 * math.pi * i / n; v = u + math.pi / n; d.polygon([c, (c[0] + 3000 * math.cos(u), c[1] + 3000 * math.sin(u)), (c[0] + 3000 * math.cos(v), c[1] + 3000 * math.sin(v))], fill=b)
     return im
 
+def mono(im, k=1., ink=(38, 30, 34), pap=(250, 240, 214)):
+    """白黒漫画（少し茶色い紙）にする。k=0で元の色"""
+    if k <= 0: return im
+    a = np.asarray(im, np.float32); g = (a @ np.array([.3, .59, .11], np.float32) / 255)[..., None]; b = np.array(ink, np.float32) * (1 - g) + np.array(pap, np.float32) * g
+    return Image.fromarray((a * (1 - k) + b * k).astype(np.uint8))
+_gr = []
+def retro(im, t, shift=3):
+    """昭和の印刷物風：色あせ、赤い版のズレ、紙のざらつき"""
+    if not _gr:
+        g = np.random.default_rng(7); n = g.standard_normal((Y, X)).astype(np.float32); n = (n + np.roll(n, 1, 0) + np.roll(n, 1, 1)) * .010
+        yy, xx = np.mgrid[0:Y, 0:X].astype(np.float32); v = 1 - .10 * np.clip(((xx / X - .5) ** 2 + (yy / Y - .5) ** 2) * 2 - .35, 0, 1); _gr.append(((1 + n) * v)[..., None])
+    a = np.asarray(im, np.float32).copy(); a[:, shift:, 0] = a[:, :-shift, 0]
+    a = (a * np.array([.955, .925, .83], np.float32) + np.array([14, 10, 14], np.float32)) * np.roll(_gr[0], int(t * 8) % 3 * 211, 0)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
 # ---------- 文字 ----------
 @lru_cache(300)
 def _let(s, size, col, fp, wob, out):
@@ -145,7 +160,7 @@ def frame(n):
         if not os.path.exists(path): raise SystemExit(f"コマがない: {path}")
         lay = G["BG"](p["name"], boil, t).resize((X, Y)).crop((0, y0, X, y1)).convert("RGB"); r = Image.open(path).convert("RGBA")
         if r.size != lay.size: r = r.resize(lay.size, Image.LANCZOS)
-        lay.paste(r, (0, 0), r); m = Image.new("L", lay.size, 0); q = [(a, b - y0) for a, b in p["poly"]]; ImageDraw.Draw(m).polygon(q, fill=255); pos = (int(x0 + dx), int(y0 + dy))
+        lay.paste(r, (0, 0), r); lay = G["LAY"](lay, p["name"], t) if "LAY" in G else lay; m = Image.new("L", lay.size, 0); q = [(a, b - y0) for a, b in p["poly"]]; ImageDraw.Draw(m).polygon(q, fill=255); pos = (int(x0 + dx), int(y0 + dy))
         im.paste(lay, pos, m); d = ImageDraw.Draw(im); q = [(a + dx, b + dy) for a, b in p["poly"]]
         if p is not pg["panels"][0]: d.line(q[:2], fill=PAPER, width=52)      # コマの間の白い溝
         d.line(q + q[:2], fill=INK, width=12, joint="curve")
@@ -154,13 +169,13 @@ def frame(n):
     if abs(sx) + abs(sy) > .5: b = Image.new("RGB", (X, Y), PAPER); b.paste(im, (int(sx), int(sy))); im = b
     for a, z, y, lines in G["CAP"]:
         if a <= t < z: caption(im, y, lines, pop(t, a, .14))
-    return im
+    return G["POST"](im, t) if "POST" in G else im
 def mix():
     G["sound"](); voice = np.zeros(N)
     for i, s in enumerate(S):
         w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
         x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x); k = int(s * R); x = x[:N - k]; voice[k:k + len(x)] += x * .14 / np.sqrt(np.mean(x[np.abs(x) > .01] ** 2))
-    dk = 1 - .55 * np.clip(lp(np.abs(voice), int(.12 * R)) * 25, 0, 1); m = voice[:, None] * 1.15 + sfx * G.get("SFXG", .62) * (.55 + .45 * dk[:, None]) + music(*G["MUSIC"]) * .55 * dk[:, None]
+    dk = 1 - .55 * np.clip(lp(np.abs(voice), int(.12 * R)) * 25, 0, 1); m = voice[:, None] * 1.15 + sfx * G.get("SFXG", .62) * (.55 + .45 * dk[:, None]) + (G["BGM"]() if "BGM" in G else music(*G["MUSIC"])) * .55 * dk[:, None]
     with wave.open(f"{W}/mix.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.tanh(m * 1.05) * 32000).astype("<i2").tobytes())
 if __name__ == "__main__":
     if "--still" in sys.argv:
