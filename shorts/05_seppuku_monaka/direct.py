@@ -4,7 +4,7 @@ if JA: _c = [(0, 0, 1, ["119人中[118人]が"]), (0, 1, 2, ["この[名前]に"
     (3, 0, 1, ["でも、"]), (3, 1, 2, ["[縁起が悪い]と、"]), (3, 2, 3, ["周りは[大反対]"]), (4, 0, 1, ["ところが、"]), (4, 1, 1.5, ["会社員が[おわび]の"]), (4, 1.5, 2, ["[手土産]に使い始めます"]), (5, 0, 1, ["多い日には、"]), (5, 1, 2, ["1日に[7000個]も", "売れたそうです"]),
     (6, 0, 1, ["[忘れられない名前]は、"]), (6, 1, 2, ["[最強の宣伝]なのです。"])]
 else: _c = [(0, 0, .52, ["[118 out of 119]", "people"]), (0, .52, 1, ["said [no]", "to this name"]), (1, 0, 1, ["It's called", "[Seppuku Monaka,]"]), (1, 1, 2, ["the [harakiri cake,]"]), (1, 2, 3, ["a sweet from [Tokyo]"]), (2, 0, .4, ["The shop is near"]), (2, .4, 1, ["where a [samurai lord]", "met his end"]),
-    (3, 0, .5, ["But almost everyone", "said the name"]), (3, .5, 1, ["was [bad luck]"]), (4, 0, .5, ["Then [office workers]", "started bringing it"]), (4, .5, 1, ["to say [sorry]"]), (5, 0, 1, ["On busy days,"]), (5, 1, 2, ["the shop reportedly", "sold [7,000] of them"]), (6, 0, .5, ["A name", "[nobody forgets]"]), (6, .5, 1, ["is the", "[strongest ad]"])]
+    (3, 0, .5, ["But almost everyone", "said the name"]), (3, .5, 1, ["was [bad luck]"]), (4, 0, .66, ["Then [office workers]", "started bringing it"]), (4, .66, 1, ["to [apologize]"]), (5, 0, 1, ["On busy days,"]), (5, 1, 2, ["the shop reportedly", "sold [7,000] of them"]), (6, 0, .5, ["A name", "[nobody forgets]"]), (6, .5, 1, ["is the", "[strongest ad]"])]
 CAP = [(i, _t(i, a) / D[i], _t(i, b) / D[i], C, l) for i, a, b, l in _c]
 def title(im, t):
     k = 1 + .025 * math.sin(t * 7)
