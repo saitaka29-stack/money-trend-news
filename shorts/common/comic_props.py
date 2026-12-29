@@ -9,7 +9,7 @@ CUT = [s - .12 for s in S]
 def events(**k): json.dump(dict(cut=CUT, **k), open(f"{W}/events.json", "w"))
 def floor(x, c): box((18, 13, .3), (x, -2.5, -.15), M(c), bevel=0)
 def dome(r, h, loc, m, parent=None):
-    o = ball(r, loc, m, parent, seg=40)
+    o = ball(r, loc, m, parent, seg=40); o.data = o.data.copy()
     for v in o.data.vertices: v.co.z = max(0, v.co.z) * h / r
     return o
 def bounce(t, a, k=.2):

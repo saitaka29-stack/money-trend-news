@@ -42,9 +42,14 @@ def box(size, loc, m, parent=None, bevel=.04):
 def cyl(r, h, loc, m, parent=None, bevel=.02, rot=(0, 0, 0), v=40):
     bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=loc, rotation=rot, vertices=v)
     return fin(bpy.context.object, m, parent, bevel)
+_balls = {}
 def ball(r, loc, m, parent=None, scale=(1, 1, 1), seg=24):
+    """球。同じ大きさ・色の形は使い回す（形を直接変えるときは o.data = o.data.copy() してから）"""
+    k = (r, m.name, seg)
+    if k in _balls:
+        o = bpy.data.objects.new("ball", _balls[k]); sc.collection.objects.link(o); o.location = loc; o.scale = scale; o.parent = parent; return o
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=seg, ring_count=seg // 2)
-    o = bpy.context.object; o.scale = scale
+    o = bpy.context.object; o.scale = scale; _balls[k] = o.data
     return fin(o, m, parent)
 def empty(loc=(0, 0, 0), parent=None):
     o = bpy.data.objects.new("e", None); sc.collection.objects.link(o); o.location = loc; o.parent = parent
