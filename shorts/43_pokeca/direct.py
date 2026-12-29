@@ -25,7 +25,7 @@ def draw(im, t):
             for i, (e, s) in enumerate(zip(("k1", "k2", "k3"), L(("角 OK", "傷 OK", "ズレ OK"), ("CORNERS", "SURFACE", "PRINT")))): tag(im, ((200, 540, 880)[i], 340), s, L(74, 56), q(EV[e] + .1), "#1FBF5B")
         else: shout(im, (540, 240), L("10点満点!!", "PERFECT 10!!"), L(190, 180), q(EV["sco"]) * w, 5)
     elif t < c[5]:
-        k = at("k", t); tag(im, (540, 170), L("ちがい、分かる?", "SPOT THE DIFFERENCE?"), L(110, 82), q(c[4] + .05), "#1A1420", YE)
+        k = at("k", t); tag(im, (540, 170), L("ちがい、分かる?", "SPOT THE DIFFERENCE?"), L(110, 76), q(c[4] + .05), "#1A1420", YE)
         if t > EV["look"]: shout(im, (540, 420), L("分からん!!", "NO IDEA!!"), L(180, 190), q(EV["look"]) * w, -5, "#FF7A00")
         else: shout(im, (540, 420), "??", 170, q(c[4] + .3) * w, 8, "#3A86FF")
     elif t < c[6]:
@@ -37,7 +37,7 @@ def draw(im, t):
         else: shout(im, (540, 210), L("安心を買う!!", "TRUST = VALUE!!"), L(170, 150), q(EV["saf"]) * w, 5, "#1FBF5B")
 MUSIC = ([(60, 64, 67, 72), (57, 60, 64, 69), (65, 69, 72, 77), (67, 71, 74, 79)], [0, 2, 1, 3, None, 2, 3, 1], 0)
 def sound():
-    c, e = EV["cut"], EV; s_boom(.02, .6); s_pop(e["p1"], 480, .35); s_boom(e["p2"], .9); s_coin(e["p2"] + .05, .3); s_boing(e["p2"] + .25, 280, .25)
+    c, e = EV["cut"], EV; s_boom(.02, L(.6, .2)); s_pop(e["p1"], 480, .35); s_boom(e["p2"], L(.9, .3)); s_coin(e["p2"] + .05, L(.3, .12)); s_boing(e["p2"] + .25, 280, L(.25, .08))
     s_whoosh(c[1] - .05, .3, .3); [s_pop(c[1] + .25 + .35 * k, 500 + 60 * k, .2) for k in (0, 1)]; s_boom(e["x4"], .9); [(s_thud(e["x4"] + .09 * k, .5), s_coin(e["x4"] + .09 * k, .2)) for k in range(4)]
     s_whoosh(c[2] - .05, .3, .3); s_boom(e["kan"], 1); s_glint(e["kan"] + .1, .12); s_whoosh(c[3], .3, .3); [s_ok(e[k] + .1, .2) for k in ("k1", "k2", "k3")]; s_riser(e["k3"] + .25, max(.3, e["sco"] - e["k3"] - .3), .3); s_boom(e["sco"], 1); s_tada(e["sco"] + .08, .16)
     n = int((e["look"] - c[4] - .1) / .3); [s_tick(c[4] + .15 + .3 * k, .4) for k in range(n)]; s_ng(e["look"], .35); s_boing(e["look"] + .1, 240, .3); s_whoosh(c[5] - .05, .3, .3); s_glint(e["pro"], .16); s_thud(e["pro"], .5); [s_thud(e["fns"] + .13 * k, .4) for k in range(5)]; s_tada(e["fns"] + .1, .1)
