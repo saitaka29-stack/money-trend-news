@@ -35,11 +35,11 @@ def draw(im, t):
 # ---------- 音 ----------
 MUSIC = ([(57, 60, 64, 69), (58, 62, 65, 70), (57, 60, 64, 69), (55, 58, 62, 67)], [0, 2, 1, 3, None, 2, 1, None], 0)
 def sound():
-    c, e = EV["cut"], EV; s_boom(0, .8); s_coin(.35); s_coin(.75, .13); s_whoosh(e["oil"] - .15, .5, .35); s_boing(e["oil"] + .2, 280, .25); s_boom(e["no"], .85); s_ng(e["no"] + .25, .2)
+    c, e = EV["cut"], EV; s_boom(0, .25); s_coin(.5, .12); s_coin(.75, .13); s_whoosh(e["oil"] - .15, .5, .35); s_boing(e["oil"] + .2, 280, .25); s_boom(e["no"], .85); s_ng(e["no"] + .25, .2)
     s_whoosh(c[1], .4, .3); [s_pop(c[1] + .05 + k * .05, 420 + 25 * k, .13) for k in range(10)]; s_riser(e["one"] - .55, .4, .22); s_boom(e["one"] - .1, .8); s_sad(e["one"] + .25, .13)
     [s_thud(c[2] + .1 + k * .06, .16) for k in range(10)]; s_boing(c[2] + .75, 300, .22); s_whoosh(e["few"], .5, .3); s_sad(e["few"] + .15)
     s_coin(c[3] + .15); s_coin(c[3] + .5, .14); s_coin(c[3] + .85, .14); s_boom(e["port"], 1.0); s_whoosh(e["port"], .5, .5); [s_thud(e["port"] + .3 + k * .06, .3) for k in range(6)]; add(sfx, e["port"] + .75, tone(155, 1.0, .5, ((1, 1), (2, .6), (3, .4))), .22)
-    [(s_whoosh(c[4] + .3 + .42 * k, .25, .3), s_boing(c[4] + .8 + .42 * k, 260 + 50 * k, .22)) for k in range(4)]; s_tada(e["zone"] + .1, .12)
+    [(s_whoosh(c[4] + .3 + .42 * k, .25, .3), s_boing(c[4] + .8 + .42 * k, 260 + 50 * k, .09)) for k in range(4)]; s_tada(c[5] - .3, .08)
     s_jet(c[5] - .1, e["gath"] - c[5] + .5, .4); s_thud(e["gath"], .5); s_pop(e["gath"] + .3, 460); [s_coin(e["gath"] + .62 + k * .22, .15) for k in range(4)]
     s_pop(c[6] + .05, 380); s_boom(e["next"] - .05, .7); s_pop(e["next"] + .3, 560); s_ok(e["next"] + .35); s_boom(e["why"], .6); s_tada(e["why"] + .05, .15); s_coin(e["why"] + .35); s_coin(e["why"] + .6, .14); s_whoosh(e["loop"] - .05, .5, .35)
 def gate(tt): e = EV; return gates(tt, (e["no"] - .15, e["no"] + .3, 0), (e["one"] - .15, e["one"] + .1, 0), (e["port"] - .25, e["port"], 0), (e["next"] - .2, e["next"], 0), (e["why"] - .2, e["why"], 0))

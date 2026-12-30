@@ -37,11 +37,11 @@ def draw(im, t):
 MUSIC = ([(62, 65, 69, 74), (60, 64, 67, 72), (58, 62, 65, 70), (57, 61, 64, 69)], [0, None, 2, 1, 3, None, 2, 1], 0)
 def tk(a, b, d=.25): [s_tick(a + k * d, .28) for k in range(int((b - a) / d))]
 def sound():
-    c, e = EV["cut"], EV; s_boom(0, .75); s_pop(.7, 480); tk(.6, e["no"] - .2); s_boom(e["no"], .95); s_ng(e["no"] + .2, .22); [s_pop(e["no"] + .35 + k * .1, 300 - 40 * k, .15) for k in range(3)]
+    c, e = EV["cut"], EV; s_boom(0, .14); s_pop(.95, 480, .16); tk(.6, e["no"] - .2); s_boom(e["no"], .95); s_ng(e["no"] + .2, .22); [s_pop(e["no"] + .35 + k * .1, 300 - 40 * k, .15) for k in range(3)]
     s_whoosh(c[1], .4, .3); [s_thud(c[1] + .2 + k * .6, .2) for k in range(3)]; s_boom(e["mil"], .8); [s_pop(e["mil"] + k * .06, 440 + 40 * k, .16) for k in range(10)]; s_tada(e["mil"] + .6, .11)
     s_whoosh(e["want"] - .3, .6, .6); [s_thud(e["want"] + k * .09, .22) for k in range(12)]; s_boom(e["want"], .8); s_boing(e["want"] + .3, 260, .22)
     s_boing(e["more"], 330, .3); s_pop(e["more"] + .3, 520); s_pop(e["more"] + .5, 620); s_boing(e["more"] + .8, 390, .2)
     s_whoosh(c[4], .4, .3); s_glint(e["qual"], .13); s_glint(e["qual"] + .7, .07); s_thud(e["stop"], .8); s_ok(e["stop"] + .12)
     [s_pop(c[5] + .05 + k * .16, 520 - 40 * k, .15) for k in range(4)]; s_sad(e["less"], .12); add(sfx, e["less"], noise(.5, .15, 2), .2); s_pop(e["less"] + 1.3, 380, .2)
     tk(c[6] + .1, e["want6"] - .3); s_riser(e["want6"] - .5, .45, .25); s_boom(e["want6"], .9); s_glint(e["want6"] + .1, .12); s_tada(e["want6"] + .15, .12); s_whoosh(e["loop"] - .05, .5, .35)
-def gate(tt): e = EV; return gates(tt, (e["no"] - .2, e["no"] + .3, 0), (e["mil"] - .2, e["mil"], 0), (e["stop"] - .2, e["stop"], 0), (e["less"] - .15, e["less"] + .1, 0), (e["want6"] - .5, e["want6"], 0))
+def gate(tt): e = EV; return gates(tt, (0, 1.0, .1), (e["no"] - .2, e["no"] + .3, 0), (e["mil"] - .2, e["mil"], 0), (e["stop"] - .2, e["stop"], 0), (e["less"] - .15, e["less"] + .1, 0), (e["want6"] - .5, e["want6"], 0))
