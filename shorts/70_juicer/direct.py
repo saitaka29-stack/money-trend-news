@@ -44,7 +44,7 @@ def s_squirt(t, d=.5, g=.5): n = int(d * R); z = np.convolve(rng.standard_normal
 def s_motor(t, d, g=.12): n = int(d * R); q = np.arange(n) / R; f = np.minimum(1, q / .4) * 130 + 70; add(sfx, t, np.sign(np.sin(2 * np.pi * np.cumsum(f) / R)) * .5 * np.sin(np.pi * np.arange(n) / n) ** .4, g)
 def sound():
     c, e = EV["cut"], EV
-    s_whoosh(.02, .4, .28); s_boom(e["sq"], .9); s_squirt(e["sq"] + .02, .7, .6); s_boing(e["sq"] + .1, 300, .2); s_thud(e["lose"], .7); s_sad(e["lose"] + .15, .12)
+    s_whoosh(.02, .4, .28); s_boom(e["sq"], .9); s_squirt(e["sq"] + .02, .5, .4); s_boing(e["sq"] + .1, 300, .2); s_thud(e["lose"] + .5, .5); s_sad(e["lose"] + .6, .08)
     s_whoosh(c[1] - .05, .4, .3); s_pop(c[1] + .15, 520, .25); s_thud(e["drop"] + .2, .5); s_pop(e["drop"] + .12, 300, .3); s_motor(e["go"], c[2] - e["go"] - .1, .1); s_squirt(e["go"] + .15, 1.2, .12)
     for k in range(9): s_coin(c[2] + .15 + k * .19, .06 + .008 * k)
     s_riser(e["yen"] - .45, .42, .35); s_boom(e["yen"], .9); s_tada(e["yen"] + .06, .15); [s_coin(e["yen"] + .15 + k * .09, .1) for k in range(8)]
