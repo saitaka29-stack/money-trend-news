@@ -2,6 +2,7 @@
 場面側は update(t) で「コマ」の一覧を返す：dict(cam=(見る点, カメラ位置), poly=[画面の多角形 1080x1920], bg=背景, anc={名前: 3D座標})"""
 import cv2, numpy as np, OpenEXR
 import kit
+from mathutils import Matrix
 from kit import *
 
 _mm = {}
@@ -79,7 +80,7 @@ def run(update):
         for f in range(T["frames"]):
             o = {}
             for p in update(f / FPS):
-                x0, y0, x1, y1 = setup(p); bpy.context.view_layer.update()
+                x0, y0, x1, y1 = setup(p); cam.matrix_world = Matrix.Translation(cam.location) @ cam.rotation_euler.to_matrix().to_4x4()     # 全体の更新を省いて速くする
                 for n, q in p.get("anc", {}).items(): v = world_to_camera_view(sc, cam, Vector(q)); o[n] = (round(x0 + v.x * (x1 - x0)), round(y0 + (1 - v.y) * (y1 - y0)))
             out.append(o)
         json.dump(out, open(f"{W}/anchors.json", "w"))
