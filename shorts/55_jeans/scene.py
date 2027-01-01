@@ -21,7 +21,7 @@ A4B = 900; floor(A4B, "DCEBF5"); L4 = levi(); [cyl(.42, 2.2, (A4B + 2.0 + .35 * 
 A5 = 1000; floor(A5, "D8D2EA"); L5 = levi(); Q5 = Sign("?", 1.9, 2.3, 2.5, "1A1420", "FFE03A", "FFE03A"); J5 = [Jeans(c) for c in (DN, "2C4F8C")]; cyl(1.7, .5, (A5, 0, .25), M("8338EC"), bevel=.08)
 # 6
 A6 = 1200; floor(A6, "FFE9C7"); T6 = tailor(); L6 = levi(); BL = bulb(); MB = Bag_(); J6 = Jeans(); crown(J6.b, (0, 0, 3.05), 1.5)
-def off(): gone(R0, J0, TL, CU, J1, PK, PL, J3, T3, P3, PD, WA, T4, L4, ML, Q4, L5, Q5, J5, T6, L6, BL, MB, J6); CW.put([], 0)
+def off(): gone(R0, J0, TL, CU, J1, PK, PL, J3, T3, P3, PD, WA, T4, PN, L4, ML, Q4, L5, Q5, J5, T6, L6, BL, MB, J6); CW.put([], 0)
 NOT = tm(0, 1.0); ASK = tm(1, 2); RIP = tm(2, 1.1); PIN = tm(2, 2.05); PULL = tm(2, 3.1); HIT = CUT[3] + .05; BUT = tm(3, 2) - .02; POOR = tm(3, 3)
 WR = CUT[4] + .05; SEND = tm(4, 1); ASK2 = tm(4, 2); WHO = CUT[5] + .05; REV = tm(5, 1); LACK = CUT[6] + .05; TEAM = tm(6, 1.05); BEST = tm(6, 1.5); LOOP = END - .28
 events(not_=NOT, ask=ASK, rip=RIP, pin=PIN, pull=PULL, hit=HIT, but=BUT, poor=POOR, wr=WR, send=SEND, ask2=ASK2, who=WHO, rev=REV, lack=LACK, team=TEAM, best=BEST, loop=LOOP)
