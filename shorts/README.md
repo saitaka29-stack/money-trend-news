@@ -49,6 +49,7 @@
 - `common/comic.py`（3Dを漫画の絵にする）、`comic_cast.py`（人物）、`comic_props.py`（手・しぶき・お札）、`comic_talk.py`（吹き出し・描き文字・音）、`cut.py`（声の切り分け）を使う
 - 追加で `pip install OpenEXR opencv-python-headless`。作業フォルダの1つ上に `Reggae.ttf`（ReggaeOne）を置く
 - 下見は `scene.py W 0 999 9 360` → `overlay.py ... --still`。本番は幅1080、`TH=2` で3本同時に書き出して、3本で約35分
+- 「素手に」は「すでに」と聞こえるので「人の手に」と言い換えた
 - 声を切るとき、文の途中の短い音を捨てない（「2018年」が「2008年」に聞こえた）。切ったあとに文字起こしで確かめる
 
 ## 注意
