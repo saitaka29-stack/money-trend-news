@@ -46,7 +46,7 @@ def s_clang(t, g=.3): add(sfx, t, tone(620, .7, .16, BELL), g); s_thud(t, .6)
 def sound():
     c, e = EV["cut"], EV; N = e["not_"]; s_boom(0, .14); s_pop(.1, 480, .18); s_boing(.5, 300, .3); s_boom(N + .2, .85); s_clang(N + .2, .2)
     [s_tick(c[1] + .1 + k * .17, .3) for k in range(int((e["ask"] - c[1]) / .17))]; s_rip(e["ask"] - .05, .4, .4); s_boom(e["ask"] + .12, .6); s_boing(e["ask"] + .4, 260, .2)
-    s_rip(e["rip"], .4, .6); s_boom(e["rip"] + .05, .6); s_clang(e["pin"] + .14, .32); s_clang(e["pin"] + .36, .36); s_glint(e["pin"] + .55, .1); [s_boing(e["pull"] + k * .3, 220 + 30 * k, .15) for k in range(3)]
+    s_rip(e["rip"], .35, .3); s_boom(e["rip"] + .05, .28); s_clang(e["pin"] + .14, .32); s_clang(e["pin"] + .36, .36); s_glint(e["pin"] + .55, .1); [s_boing(e["pull"] + k * .3, 220 + 30 * k, .15) for k in range(3)]
     s_boom(e["hit"], .9); s_tada(e["hit"] + .1, .14); [s_pop(e["hit"] + .1 + k * .07, 420 + 40 * k, .15) for k in range(9)]; s_sad(e["poor"], .2); [s_coin(e["poor"] + .5 + k * .12, .1) for k in range(3)]
     [s_tick(e["wr"] + k * .08, .3) for k in range(int((e["send"] + .5 - e["wr"]) / .08))]; s_whoosh(e["send"] + .55, .6, .6); s_pop(e["send"] + 1.25, 620, .28); s_boom(e["ask2"], .5); s_ok(e["ask2"] + .1)
     s_riser(e["who"], e["rev"] - e["who"] - .15, .3); s_boom(e["rev"], .95); s_tada(e["rev"] + .1, .14); s_glint(e["rev"] + .3, .1)

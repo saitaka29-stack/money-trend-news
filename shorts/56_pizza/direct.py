@@ -45,6 +45,6 @@ def sound():
     s_fizz(e["hot"], 2.6, .13); s_goo(e["sag"], .9, .22); n = int(1.0 * R); add(sfx, e["sink"] - .05, np.convolve(rng.standard_normal(n), np.ones(160) / 160, "same") * 5 * np.sin(np.pi * np.arange(n) / n), .5)
     s_boom(e["fall"] + .1, .9); [s_goo(e["stick"] + .2 + k * .22, .35, .3) for k in range(3)]; s_thud(e["fall"] + .14, .5)
     s_pop(c[4] + .15, 420, .25); [s_tick(e["lady"] + .15 + k * .2, .3) for k in range(4)]; s_ok(e["idea"], .22); s_boom(e["idea"], .6); s_pop(e["idea"] + .5, 620, .3); s_thud(e["pat"] + .35, .8); s_tada(e["pat"] + .4, .14)
-    s_glint(e["yum"], .14); s_fizz(e["yum"], 1.0, .09); s_coin(S[5] + _t(5, 1), .18); s_whoosh(e["open"], .5, .3); s_sad(e["open"] + .2, .16); s_boom(e["bad"], .95); s_ng(e["bad"] + .15, .2)
+    s_glint(e["yum"], .14); s_fizz(e["yum"], 1.0, .09); s_coin(S[5] + _t(5, 1), .18); s_whoosh(e["open"], .5, .3); s_sad(e["open"] + .2, .16); s_boom(e["bad"] - .12, .5); s_ng(e["bad"] + .62, .2)
     s_pop(e["goods"], 500, .25); s_riser(e["arr"] - .4, .38, .22); s_boom(e["arr"], .85); s_tada(e["arr"] + .1, .14); s_glint(e["done"], .12); s_whoosh(e["loop"] - .05, .5, .35)
 def gate(tt): e = EV; return gates(tt, (e["whom"] - .15, e["whom"] + .1, 0), (e["hold"] - .25, e["hold"], 0), (e["sink"], e["stick"] + .2, .2), (e["open"] + .1, e["bad"] + .35, 0), (e["arr"] - .15, e["arr"], 0))
