@@ -31,7 +31,7 @@ def pyramid(L, x, z0, k=1.15, y=1.35):
             if i < len(L): at3(L[i], (x + (j - (n - 1) / 2) * 1.08 * k, y - .1 * (r == 0), z0 + r * .92 * k), k); i += 1
 def hook(t):
     a = back(t, OPEN, .4) if t > OPEN else 0; V0.put(t, a, "grin" if t < OPEN else "", 5 * ease(t, -.1, .4))
-    if t > OPEN - .05: pyramid(IN0, 0, 1.0)
+    if t > OPEN + .02: pyramid(IN0, 0, 1.0)
     for i, o in enumerate(FL0):
         u = t - OPEN - .12 - .09 * i
         if u > 0: q, r = fly(t, OPEN + .12 + .09 * i, (.3 * math.sin(i * 2.1), .9, 3.2), (3.1 * math.sin(i * 2.4), -3.6, 4.6 + 1.5 * math.cos(i * 1.7)), 10, 7); at3(o, q, 1.25, r)
