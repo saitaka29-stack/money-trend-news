@@ -4,7 +4,7 @@ def shot(x, d=13.4, z=2.0, h=3.4, poly=FULL, bg=("dots",), **anc):
     """正面のカメラ1コマ。x=場面の中心、d=距離、z=見る高さ、h=カメラの高さ"""
     return dict(cam=((x, 0, z), (x, -d, h)), poly=poly, bg=bg, anc=anc)
 def cone(r1, r2, h, loc, m, parent=None, v=40, bevel=.03):
-    bpy.ops.mesh.primitive_cone_add(radius1=r1, radius2=r2, depth=h, location=loc, vertices=v); return fin(bpy.context.object, m, parent, bevel)
+    return fin(raw(lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=v, radius1=r1, radius2=r2, depth=h), loc), m, parent, bevel)
 def rot2(x, y, a): return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
 class Flame:
     def __init__(s):

@@ -2,7 +2,9 @@
 from comic_shop import *
 INKW = "F4F0FA"
 def torus(R_, r, loc, m, parent=None, rot=(math.pi / 2, 0, 0), sc_=(1, 1, 1)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R_, minor_radius=r, location=loc, rotation=rot); o = fin(bpy.context.object, m, parent); o.scale = sc_; return o
+    vs = [((R_ + r * math.cos(b)) * math.cos(a), (R_ + r * math.cos(b)) * math.sin(a), r * math.sin(b)) for a in [math.pi * i / 24 for i in range(48)] for b in [math.pi * j / 6 for j in range(12)]]
+    fs = [(12 * i + j, 12 * ((i + 1) % 48) + j, 12 * ((i + 1) % 48) + (j + 1) % 12, 12 * i + (j + 1) % 12) for i in range(48) for j in range(12)]
+    me = bpy.data.meshes.new("t"); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new("t", me); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; fin(o, m, parent); o.scale = sc_; return o
 class Barrel(Thing):
     def __init__(s, c="E0483C", label="石油"):
         m = M(c); d = M("7A1F2B"); s.base(.95, m, hz=.95, r=.18, fx=.4); b = s.b; cyl(.88, 2.2, (0, 0, 1.2), m, b, .06); [cyl(.94, .13, (0, 0, z), d, b, .04) for z in (.16, .86, 2.24)]; cyl(.2, .1, (.4, -.2, 2.36), M("FFD23F"), b)
