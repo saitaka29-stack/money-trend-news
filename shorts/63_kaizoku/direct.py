@@ -54,6 +54,6 @@ def sound():
     s_thud(c[3] + .25, .9); tk(c[3] + .4, e["open"] - .1, .12); s_boom(e["open"], .8); s_glint(e["open"] + .05, .15); jara(e["open"] + .1, 14)
     [s_pop(c[4] + .1 + k * .14, 380 + 50 * k, .18) for k in range(3)]; s_whoosh(e["wait"] - .25, .5, .3); s_boom(e["wait"], 1.0); s_ng(e["wait"] + .1, .2); s_whoosh(e["give"], .4, .3); s_thud(e["give"] + .35, .6); s_coin(e["give"] + .4, .18); s_ok(e["give"] + .5)
     for k in (0, .55, 1.0): s_boom(c[5] + .05 + k, .7 - .2 * k); add(sfx, c[5] + .05 + k, noise(.6, .18, 8), .5)
-    s_jet(c[5], 1.5, .4); s_whoosh(e["join"] - .2, .5, .35); [s_thud(e["join"] + .1 + k * .16, .25) for k in range(4)]; s_tada(e["join"] + .1, .12); s_pop(e["join"] + .45, 520); s_pop(e["join"] + .85, 420)
+    s_jet(c[5], 1.3, .3); s_whoosh(e["join"] - .35, .4, .3); [s_thud(e["join"] + .1 + k * .16, .1) for k in range(4)]; s_tada(e["join"] + .1, .04); s_pop(e["join"] + .45, 520, .12); s_pop(e["join"] + .85, 420, .12)
     tk(c[6] + .1, e["prom"] - .3); s_riser(e["prom"] - .5, .45, .25); s_boom(e["prom"], .9); s_tada(e["prom"] + .1, .14); jara(e["prom"] + .3, 8, .07); s_whoosh(e["loop"] - .05, .5, .35)
 def gate(tt): e = EV; return gates(tt, (0, e["drop"] + .35, .1), (e["six"] - .15, e["six"] + .05, 0), (e["open"] - .15, e["open"], 0), (e["wait"] - .15, e["wait"] + .5, 0), (e["prom"] - .5, e["prom"], 0))
