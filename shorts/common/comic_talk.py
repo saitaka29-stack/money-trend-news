@@ -19,6 +19,7 @@ def shout(im, xy, s, size, k=1, rot=0, col="#FF3B3B", edge="#FFFFFF"):
     l = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(l); c = (w // 2, h // 2)
     d.text((c[0] + st, c[1] + st * 1.5), s, font=f, fill=BLK, stroke_width=st * 2, stroke_fill=BLK, anchor="mm"); d.text(c, s, font=f, fill=BLK, stroke_width=st * 2, stroke_fill=BLK, anchor="mm")
     d.text(c, s, font=f, fill=col, stroke_width=st, stroke_fill=edge, anchor="mm"); l = l.rotate(rot, Image.BICUBIC, True)
+    if l.width > X + 40 + st * 4: q = (X + 40) / l.width; l = l.resize((int(l.width * q), int(l.height * q)), Image.LANCZOS)     # 画面からはみ出さない
     x = max(8 - st, min(X - l.width + st - 8, int(xy[0] - l.width / 2))) if l.width < X else (X - l.width) // 2; im.paste(l, (x, int(xy[1] - l.height / 2)), l)
 def bubble(im, xy, s, size, k=1, tail=None, spiky=False):
     """吹き出し"""
