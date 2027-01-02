@@ -17,6 +17,7 @@ def pop(t, a, d=.22):
 def fidx(t): return min(int(t * T["fps"] + 1e-6), T["frames"] - 1)
 def anchor(k, t): return ANC[k][fidx(t)]
 def text(im, xy, line, size, k=1, col=WH, stroke=None):
+    if k < .05: return
     size = max(8, int(size * k)); f = font(size); st = int(size * .16) if stroke is None else stroke
     parts, cur, c = [], "", col
     for ch in line + "]":
@@ -32,6 +33,7 @@ def text(im, xy, line, size, k=1, col=WH, stroke=None):
             else: d.text((x, xy[1] + off), p, font=f, fill=DK, stroke_width=st, stroke_fill=DK, anchor="lm")
             x += f.getlength(p)
 def tag(im, xy, s, size, k, bg, fg=WH):
+    if k < .05: return
     size = max(8, int(size * k)); f = font(size); w = f.getlength(s) / 2 + size * .45; h = size * .78; x, y = xy
     x = max(w + 20, min(X - w - 20, x)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((x - w, y - h + 8, x + w, y + h + 8), h * .5, fill=DK)
@@ -70,6 +72,7 @@ def music(chords, pat, root):
         for k in (2, 6): add(b_, t0 + k * e, noise(.1, .025, 3), .1, True)
     return b_
 
+sys.path.insert(0, __file__.rsplit("/", 1)[0] if "/" in __file__ else ".")
 G = {k: v for k, v in globals().items() if not k.startswith("__")}
 src = open(f"{V}/direct.py").read(); exec(compile(src, f"{V}/direct.py", "exec"), G)     # CAP, draw, sound, MUSIC
 
@@ -85,13 +88,13 @@ def frame(n):
 if "--still" in sys.argv:
     for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
-G["sound"](); voice = np.zeros(N); bgm = music(*G["MUSIC"])
+G["sound"](); voice = np.zeros(N); bgm = G["BGM"]() if "BGM" in G else music(*G["MUSIC"])      # BGM() があれば曲も自作（common/beat.py）
 for i, s in enumerate(S):
     w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)
     add(voice, s, x * .13 / np.sqrt(np.mean(x[np.abs(x) > .01] ** 2)))
 k = np.ones(int(.15 * R)) / int(.15 * R); duck = 1 - .5 * np.clip(np.convolve(np.abs(voice), k, "same") * 25, 0, 1)
-mixd = np.tanh((voice * 1.15 + sfx * .5 + bgm * .42 * duck) * 1.1)
+mixd = np.tanh((voice * 1.15 + sfx * .5 + bgm * G.get("BGM_G", .42) * duck) * 1.1)
 with wave.open(f"{W}/mix.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((mixd * 32000).astype(np.int16).tobytes())
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{X}x{Y}", "-r", str(FPS), "-i", "-", "-i", f"{W}/mix.wav",
     "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
