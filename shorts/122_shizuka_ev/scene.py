@@ -77,7 +77,7 @@ def update(t):
     EV_.location = (x, y, 0); q = .035 * abs(math.sin(math.pi * t / BT)) if sing else .0; EB.location.z = q + hop(t, ATT + .3, .35, .25); EB.rotation_euler = (0, .02 * math.sin(math.pi * t / BT) if sing else 0, 0)
     EF.set(t, sad=S[3] + .8 < t < STAMP, ph=1); DR.set(t, "sleep" if SAFE2 > t > S[2] - .1 or t < S[1] else "smile", 2, [(-.3, -.5, .9), (.3, -.5, .9)], .04 * abs(math.sin(t * 5)), .09 * math.sin(t * 5) if S[2] - .2 < t < SAFE2 + .3 else 0)
     for e in EW + GW: e.rotation_euler = (d / .44, 0, 0)
-    gx = keyed(t, [(GAS - .1, (3.0, 11, 0)), (GAS + .8, (3.0, 3.2, 0)), (S[2] - .35, (3.0, 2.4, 0)), (S[2] + .25, (3.0, -9, 0))]); gon = GAS - .2 < t < S[2] + .2
+    gx = keyed(t, [(GAS - .1, (3.0, 11, 0)), (GAS + .8, (3.0, 3.2, 0)), (S[2] - .35, (3.0, 2.4, 0)), (S[2] + .25, (3.0, 12, 0))]); gon = GAS - .2 < t < S[2] + .2
     GC.location = gx if gon else HIDE; GB.location.z = .07 * abs(math.sin(t * 34)); GB.rotation_euler = (0, .03 * math.sin(t * 40), 0); GF.set(t, ph=3); DR2.set(t, "flat", 1, [(-.3, -.5, .9), (.3, -.5, .9)])
     for k, o in enumerate(SMK):
         u = (t * 1.5 + k / 5) % 1; o.location = (gx[0] + .8 + .3 * math.sin(k * 2), gx[1] + 2.5 + 1.8 * u, .5 + 1.1 * u) if gon else HIDE; o.scale = (.4 + 1.1 * u,) * 3
