@@ -20,6 +20,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 130 漫画 | ポテチの筒に発明者が眠る | 不満は新商品の設計図 |
+| 131 漫画 | サルの自撮りは誰のもの | 権利は先に確かめる |
+| 132 漫画 | 20万個の弁当が迷わない理由 | 短い目印でミスを減らす |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -41,6 +44,14 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（130〜132が見本。白黒＋差し色1色。1本数分で書き出せる）
+W にフォント4つ（MPLUSRounded1c-Black、DelaGothicOne-Regular、ReggaeOne-Regular、Bangers-Regular。google/fonts の ofl）と `W/NN/ja` を用意する。
+1. 声：`common/tts_all.py NN/lines.json W/NN/ja/all.wav gemini-3.8-flash-lite-tts`
+2. `python3 common/cut_tight.py 全文.wav W/NN/ja 1.08 開始-終了 ×7` → `python3 common/timeline.py W/NN/ja`
+3. `NN/manga.js` に7場面。部品は `common/manga/` の engine.js・props.js・people.js
+4. 下見：`node common/manga/render.js $PWD/NN W/NN/ja ja W --still 0,2,4 出力の頭`（NODE_PATH に `npm root -g`）
+5. 本番：`--still` なし → `python3 common/manga/mix.py W/NN/ja 出力.mp4 0`（0〜2は明るい曲、3〜5は怖い曲）
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
