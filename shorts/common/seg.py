@@ -5,7 +5,7 @@ subprocess.run(["ffmpeg","-y","-loglevel","error","-i",f"{W}/all.wav","-af",f"at
 w=wave.open(f"{W}/fast.wav");x=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(float)
 h=R//100;v=np.array([np.sqrt(np.mean((x[k:k+h]/32768)**2)) for k in range(0,len(x)-h,h)]);q=v<max(.008,.06*np.percentile(v,90))
 L=json.load(open(f"{W}/lines.json"));JA=any("ぁ"<=c<="ん" for c in L[0])
-SP={"1万円":"いちまんえん","200円":"にひゃくえん","9800円":"きゅうせんはっぴゃくえん","4000円":"よんせんえん","Temu":"てむ","12年":"じゅうにねん","2%":"にぱーせんと","1万2000トン":"いちまんにせんとん","1941年":"せんきゅうひゃくよんじゅういちねん","2024年":"にせんにじゅうよねん","45トン":"よんじゅうごとん","250倍":"にひゃくごじゅうばい"}
+SP={"1980年":"せんきゅうひゃくはちじゅうねん","3200万ドル":"さんぜんにひゃくまんどる","1908年":"せんきゅうひゃくはちねん","1万円":"いちまんえん","200円":"にひゃくえん","9800円":"きゅうせんはっぴゃくえん","4000円":"よんせんえん","Temu":"てむ","12年":"じゅうにねん","2%":"にぱーせんと","1万2000トン":"いちまんにせんとん","1941年":"せんきゅうひゃくよんじゅういちねん","2024年":"にせんにじゅうよねん","45トン":"よんじゅうごとん","250倍":"にひゃくごじゅうばい"}
 SE={"1941":"nineteen fortyone","12,000":"twelve thousand","2024":"twenty twentyfour","45":"fortyfive","250":"two hundred and fifty"}
 def wt(s):
     for a,b in sorted((SP if JA else SE).items(),key=lambda z:-len(z[0])):s=s.replace(a,b)
