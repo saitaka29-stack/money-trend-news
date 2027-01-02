@@ -19,7 +19,7 @@ def draw(im, t):
         else:
             tag(im, (790, 120), "1万枚", 76, 1, "#FF7A00")
             if pz and t < e["now"]: shout(im, (540, 1010), "ピザ2枚!!", 150, q(e["b1"] + .2) * w, 5)
-        if t > e["now"]: shout(im, (540, 1000), "今なら約800億円!?", 118, q(e["now"]) * w, 4, "#FF3D7F")
+        if t > e["now"]: shout(im, (540, 1000), "今なら約800億円!?", 98, q(e["now"]) * w, 4, "#FF3D7F")
         if t > e["now"] - .8: text(im, (540, 1838), "※1枚 約800万円で計算（2027年1月2日ごろ）", 42)
     elif t < c[3]:
         shout(im, (540, 250), "シーン…", 210, q(c[2] + .1), 4, "#C9D2F5", BLK); p = at("sg", t); im_t = Image.new("RGBA", (300, 130), (0, 0, 0, 0)); ImageDraw.Draw(im_t).text((150, 65), "だれか…", font=font(64), fill=BLK, anchor="mm")
