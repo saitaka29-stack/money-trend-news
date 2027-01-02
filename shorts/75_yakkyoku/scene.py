@@ -101,8 +101,8 @@ def update(t):
             if t > b0: p.put((A4 + x, -1, z + .15 + .07 * math.sin(t * 6 + i) + .5 * math.sin(math.pi * f)), t, k=.98 * max(.01, back(t, b0, .25)), turn=math.pi * f)
         h = t > EIGHT; return [dict(cam=((A4, 0, 2.3), (A4, -13.9 + .5 * ease(t, EIGHT, 1), 3.3)), poly=FULL, bg=("dots", "FFF0B8", "FFDB70") if not h else ("burst",), anc=dict(top=(A4, -1, 4.2)))]
     if t < CUT[6]:
-        q = t - BLOCK; h = q > 0; a = cl((t - CUT[5]) / (BLOCK - CUT[5])); sh = .12 * math.exp(-q * 6) * math.sin(q * 60) if h else 0
-        x = A5 - 3.6 + 1.7 * a ** 1.3 if not h else A5 - 1.9 - 3.3 * ease(t, BLOCK, .5)
+        q = t - BLOCK; h = q > 0; sh = .12 * math.exp(-q * 6) * math.sin(q * 60) if h else 0
+        x = A5 - 4.2 + 2.3 * ease(t, CUT[5], .4) if not h else A5 - 1.9 - 3.3 * ease(t, BLOCK, .5)
         BAD.put((x, -1.2, .35 * abs(math.sin(t * 11)) if not h else 2.2 * math.sin(math.pi * cl(q / .5))), t, k=1.35, rot=.15 if not h else -5 * cl(q / .6), sad=True)
         CLK.put((A5 - .25, -1.0, 1.55 + 11 * (1 - cl((q + .22) / .22) ** 2)), t, t * 3, k=1.1, sq=.2 * wob(t, BLOCK)); PT.put((A5 + 2.15, 0, .35 * abs(math.sin(q * 8)) if q > .3 else 0), t, 5, k=1.3, sad=not h, arm=1 if q > .3 else None, rot=.06 * math.sin(t * 40) if not h else 0)
         return [dict(cam=((A5, 0, 2.3 + sh), (A5, -13.0, 3.7)), poly=FULL, bg=("gloom",) if not h else ("burst",), anc=dict(bad=(x, -1.2, 2.9), pt=(A5 + 2.15, 0, 3.3)))]
