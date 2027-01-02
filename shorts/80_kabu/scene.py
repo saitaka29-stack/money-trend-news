@@ -65,7 +65,7 @@ def update(t):
         return [shot(A4, 13.8, 2.55 + shake(t, GAS, .15), 3.6, FULL, ("dots",) if not g else ("gloom",) if not w else ("burst", "A9C4FF", "7FA4FA"))]
     if t < CUT[6]:
         q = cl((t - DROP + .12) / .75) ** 1.4; n = t > DROP - .12
-        x, z = along(SL[1:], length(SL[1:]) * .8 * q); C5.put((A5 + x + .05, -.1, z + .1), t, "shock" if n else "", .78, arm=1, rot=.5 + .1 * math.sin(t * 25) if n else .05 * math.sin(t * 9))
+        x, z = along(SL[1:], length(SL[1:]) * .6 * q); C5.put((A5 + x + .05, -.1, z + .1), t, "shock" if n else "", .78, arm=1, rot=.5 + .1 * math.sin(t * 25) if n else .05 * math.sin(t * 9))
         return [shot(A5 - .35 + .45 * q, 14.2, 3.1 - .6 * q, 3.9, FULL, ("speed",) if n else ("dots", "FFF2C2", "FFD36B"))]
     g = t > GAP - .1; a, b = ease(t, CUT[6] + .1, .35), ease(t, ONLY - .1, .35); bar(E6, 3.35 * a); bar(R6, 2.35 * b); k = back(t, GAP - .1, .25) if g else 0
     P6.go((A6 - 1.6, -.1, 3.35 * a), t, "flat" if g else "", k=.72); C6.put((A6 + 1.6, 0, 2.35 * b + k), t, "shock" if g else "", .6, arm=.8)
