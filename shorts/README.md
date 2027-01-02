@@ -20,6 +20,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 150 | 社長の冗談で1000億円（平面の漫画） | 自分の商品を下げると客まで傷つく |
+| 151 | 旗振り通信（平面の漫画） | 情報は早いほど価値が高い |
+| 152 | 本物の会社が刷ったニセ札（平面の漫画） | 確認先は自分で調べる |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -41,6 +44,15 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 平面の漫画の作り方（150〜152が見本。Blender不要、1本の書き出しは1〜2分）
+作業フォルダ W は動画ごとに作り、1つ上に `Round.ttf`（M PLUS Rounded 1c Black）、`Reggae.ttf`（Reggae One）、`Dela.ttf`（Dela Gothic One）を置く。`lines.json` も W にコピーする
+1. 声：`tts_all.py`（3.8 の枠が切れていたら `gemini-3.1-flash-tts-preview`、`gemini-2.5-flash-preview-tts`）→ `seg.py W 1.12`（要 pykakasi）→ `timeline.py W` → `transcribe.py` で聞き取り確認。句の時刻が短すぎる所は `phrases.json` を手で直す
+2. 絵：`NN/page.js` に `draw(t)` と `CAPS`（字幕）を書く。部品は `common/mangadraw.js`（コマ panel、吹き出し bubble、集中線 focus、描き文字 sfx、人物 chara、まだのコマ teaser）。`at_(文, 句)` で声の時刻が取れる
+3. 音：`NN/sound.py` → `python3 common/manga_sound.py NN W`
+4. 下見：`NODE_PATH=$(npm root -g) node common/manga_render.js NN W W/sheet.jpg --still 0.3,3,5`（一覧画像）
+5. 本番：`node common/manga_render.js NN W 出力.mp4`
+- 字幕は y=1440 付近。顔は y=1300 より上に置く。描き文字は回転ぶんも考えて端から離す
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
