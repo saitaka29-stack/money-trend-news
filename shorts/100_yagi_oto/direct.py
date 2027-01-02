@@ -26,7 +26,7 @@ def draw(im, t):
 def BGM():
     s = Z.Song(END, T["bars"], 62, [(0, 4, 7), (-3, 0, 4), (5, 9, 12), (-5, -1, 2)], HOOK, Z.goat)
     lg = int(S[5] / BAR); s.groove(lambda i: 2 if i == 0 or i >= lg else 1 if i % 2 == 0 or i >= 4 else 0)
-    s.sing(0, .95); s.sing(EV["goat"], .8, [(0, .55, 9)], 1); s.sing(EV["pick"] + .1, .35, [(0, .4, -3)], 1); s.sing(EV["fin"], .95, [(0, 2.8, 7)])
+    s.sing(0, .8); s.sing(EV["goat"], .8, [(0, .55, 9)], 1); s.sing(EV["pick"] + .1, .35, [(0, .4, -3)], 1); s.sing(EV["fin"], .8, [(0, 2.8, 7)])
     for i in range(1, T["bars"] - 1):                      # 声の裏で、小さく「メッ」と合いの手
         for p, m in ((3, 7), (7, 4)): s.sing(i * BAR, .13, [(p, .7, m)])
     return s.mix()

@@ -1,5 +1,7 @@
 """「音のフック」つきの曲を作る部品。direct.py の BGM() から使う（すべて自作の合成音）。
 Song(長さ, 小節数) に hook=8分音符8個の音の高さ、voice=歌う楽器 を渡す。"""
+import wave
+from pathlib import Path
 import numpy as np
 from scipy.signal import butter, sosfilt
 R = 48000; rng = np.random.default_rng(7)
@@ -7,18 +9,25 @@ hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 def filt(x, f, kind): return sosfilt(butter(2, f, kind, fs=R, output="sos"), x)
 def fade(x, a=.005, b=.03):
     n, i, j = len(x), int(a * R), int(b * R); x = x.copy(); x[:i] *= np.linspace(0, 1, i); x[n - j:] *= np.linspace(1, 0, j); return x
-def sing(m, d, formants, trem=0, trate=8, vib=.0, vrate=5.5, nasal=.06, slide=0, breath=.02):
-    """のどの音（のこぎり波）を、口の形（フォルマント）に通した歌声"""
-    n = int(d * R); t = np.arange(n) / R
-    f = hz(m) * (1 + vib * np.sin(2 * np.pi * vrate * t) * np.minimum(1, t / .15)) * 2 ** (slide * np.exp(-t / .05) / 12 - .8 * (t / d) ** 6 / 12)
-    f = f * (1 + .035 * trem * np.sin(2 * np.pi * trate * t))
-    ph = np.cumsum(f) / R; src = 2 * (ph % 1) - 1 + breath * 8 * rng.standard_normal(n)
-    out = sum(g * filt(src, (c * .86, c * 1.16), "band") for c, g in formants)
-    hum = filt(src, 420, "low"); k = np.clip((t - nasal * .4) / max(nasal, .001), 0, 1)      # 「ム」→「エ」
-    x = (hum * .7 * (1 - k) + out * k) * (1 - trem * (.5 + .5 * np.sin(2 * np.pi * trate * t)) * np.minimum(1, t / .06))
-    x = fade(x, .012, min(.07, d * .3)); return x / (np.abs(x).max() + 1e-9)
-def goat(m, d): return sing(m, d, ((720, 1), (1750, .9), (2700, .55), (3600, .25)), trem=.62, trate=9.5, nasal=.07, slide=-3)
-def hime(m, d): return sing(m, d, ((850, 1), (1250, .7), (2900, .3)), vib=.014, nasal=.03, slide=-1, breath=.006)
+_g = {}
+def _load(name, lo_, hi_):
+    """AI音声に演じさせた声の素材（goat.wav, hime.wav）を読み、音の高さの動きを調べておく"""
+    w = wave.open(str(Path(__file__).with_name(name))); r = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; p = []
+    for i in range(0, len(x) - 1200, 120):
+        y = x[i:i + 1200] - x[i:i + 1200].mean(); c = np.correlate(y, y, "full")[1199:]; lo, hi = r // hi_, r // lo_; f = r / (lo + np.argmax(c[lo:hi])); p.append(f * 2 if f < lo_ * 1.95 else f)
+    p = np.array([np.median(p[max(0, i - 4):i + 5]) for i in range(len(p))]); return x, r, np.interp(np.arange(len(x)), np.arange(len(p)) * 120 + 600, p)
+def tune(src, m, d, lo=110, hi=520, wob=.025, rate=8.5, trem=.38, scoop=-1.6):
+    """音程をそろえて歌わせる（再生の速さを細かく変えて、音の高さを合わせる）"""
+    if src not in _g: _g[src] = _load(src, lo, hi)
+    x, r, p = _g[src]; n = int(d * R); t = np.arange(n) / R; y = np.zeros(n); pos = .03 * r; b = 48
+    tgt = hz(m) * (1 + wob * np.sin(2 * np.pi * rate * t) * np.minimum(1, t / .12)) * 2 ** (scoop * np.exp(-t / .03) / 12)
+    for i in range(0, n, b):
+        if pos > len(x) - .28 * r: pos -= .5 * r                # 長くのばすときは真ん中をくり返す
+        v = tgt[i] / p[int(pos)] * r / R; q = pos + np.arange(min(b, n - i)) * v; y[i:i + b] = np.interp(q, np.arange(len(x)), x); pos = q[-1] + v
+    y *= 1 - trem * (.5 + .5 * np.sin(2 * np.pi * rate * t)) * np.clip((t - .1) / .1, 0, 1)
+    y = fade(y, .01, min(.07, d * .3)); return y / (np.abs(y).max() + 1e-9)
+def goat(m, d): x = filt(tune("goat.wav", m, d), 5200, "low"); return x / np.abs(x).max()
+def hime(m, d): return tune("hime.wav", m, d, 250, 640, .01, 5.6, .08, -.5)
 def keitai(m, d):
     """昔のケータイの着信音風（2つの音をすばやく交互に）"""
     n = int(d * R); t = np.arange(n) / R; f = np.where((t * 26).astype(int) % 2, hz(m), hz(m + 12)); ph = np.cumsum(f) / R
@@ -33,13 +42,15 @@ def clap():
     t = np.arange(int(.18 * R)) / R; e = sum(np.where(t >= o, np.exp(-(t - o) / s), 0) for o, s in ((0, .008), (.011, .008), (.022, .05)))
     return filt(rng.standard_normal(len(t)), (900, 4200), "band") * e
 def hat(d=.025): t = np.arange(int(.09 * R)) / R; return filt(rng.standard_normal(len(t)), 7000, "high") * np.exp(-t / d)
-def flush(d, swirl=1.0):
-    """水が流れる音"""
-    n = int(d * R); t = np.arange(n) / R; x = rng.standard_normal(n); u = t / d
-    lo, mi, hi = filt(x, (180, 700), "band"), filt(x, (700, 2200), "band"), filt(x, (2200, 7500), "band")
-    w = 1 + .35 * swirl * np.sin(2 * np.pi * (5 * t + 4 * t * u))
-    y = (lo * 1.3 * w + mi * (1 - .5 * u) * w + hi * .7 * (1 - u) ** 1.5) * np.minimum(1, t / .08) * np.clip((1 - u) / .35, 0, 1) ** 1.2
-    return y / np.abs(y).max()
+def flush(d):
+    """トイレの水が流れる音：ザーッという水と、吸いこまれるときのゴボゴボ"""
+    n = int(d * R); t = np.arange(n) / R; u = t / d; x = rng.standard_normal(n); y = np.zeros(n)
+    rush = filt(x, (350, 1500), "band") * 1.5 + filt(x, (1500, 3600), "band") * .35 * (1 - .6 * u)
+    y += rush * np.minimum(1, t / (.16 * min(1, d))) * (1 - .25 * np.sin(2 * np.pi * (3 * t + 3 * t * u))) * np.clip((1 - u) / .5, 0, 1)
+    for _ in range(int(64 * d)):                            # 泡のひとつひとつ（音が上がる「ポコッ」）
+        s = rng.beta(2.2, 1.4) * (d - .09); m = int(rng.uniform(.035, .085) * R); q = np.arange(m) / m; f = rng.uniform(260, 820)
+        k = int(s * R); y[k:k + m] += .9 * (s / d) * np.sin(2 * np.pi * np.cumsum(f * (1 + .7 * q)) / R) * np.sin(np.pi * q) ** 1.5
+    return fade(y / np.abs(y).max(), .02, .05)
 
 class Song:
     def __init__(s, end, bars, key, chords, hook, voice, soft=True):

@@ -30,13 +30,13 @@ def BGM():
     a, b = int(EV["catch"] / BAR), T["bars"]; s.groove(lambda i: 2 if i >= a else 0)
     c = math.ceil((EV["catch"]) / (BAR / 4)) * BAR / 4; s.sing(c, .5)
     for i in range(b):
-        if i * BAR > c + BAR * .9 and i < b - 1: s.sing(i * BAR, .17)
+        if i * BAR > c + BAR * .9 and i < b - 1: s.sing(i * BAR, .09)
     s.sing(END - 4 * e8, .5, [(0, .5, 7), (.5, .5, 9), (1, .5, 12), (1.5, .5, 9), (2, 1.5, 14)])
     return s.mix()
-BGM_G = .5
+BGM_G = .4
 def sound():
-    hi(0, S[0] + D[0] * .3, .085); hi(S[1] + D[1] * .3, D[1] * .5, .05); hi(S[2] + .2, D[2] * .6, .05); hi(END - .85, .84, .07)
-    s_whoosh(S[1] - .2, .5, .7); s_ng(S[1] + D[1] * .3, .25)
+    hi(0, S[0] + D[0] * .3, .085); hi(S[1] + D[1] * .3, D[1] * .5, .03); hi(S[2] + .2, D[2] * .6, .03); hi(END - .85, .84, .07)
+    s_whoosh(S[1] - .2, .5, .7); s_ng(S[1] + D[1] * .3, .2)
     for k in range(4): s_whoosh(EV["run"] + k * .12, .25, .5)
-    s_pop(S[2] + .5, 420); s_pop(S[2] + D[2] * .4, 560); s_whoosh(S[3] - .2, .4); s_whoosh(EV["catch"] - .5, .45, .6); s_tada(EV["catch"] + .1, .18); s_whoosh(S[4] - .2, .4)
-    s_pop(S[4] + D[4] * .5, 330); s_whoosh(S[5] - .2, .4); s_ng(S[5] + .15, .18); s_whoosh(EV["morph"] - .2, .5, .5); s_tada(EV["morph"] + .2, .2); s_whoosh(S[6] - .2, .4); s_ok(S[6] + .1, .2); s_whoosh(EV["home"], .5, .9)
+    s_pop(S[2] + .5, 420); s_pop(S[2] + D[2] * .4, 560); s_whoosh(S[3] - .2, .4); s_whoosh(EV["catch"] - .5, .45, .6); s_tada(EV["catch"] + .1, .1); s_whoosh(S[4] - .2, .4)
+    s_pop(S[4] + D[4] * .5, 330); s_whoosh(S[5] - .2, .4); s_ng(S[5] + .15, .18); s_whoosh(EV["morph"] - .2, .5, .5); s_tada(EV["morph"] + .2, .12); s_whoosh(S[6] - .2, .4); s_ok(S[6] + .1, .2); s_whoosh(EV["home"], .5, .9)
