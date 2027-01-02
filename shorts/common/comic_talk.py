@@ -49,3 +49,12 @@ def s_sad(t, g=.22): [add(sfx, t + k * .24, tone(f, .5, .16, ((1, 1), (2, .5), (
 def s_glint(t, g=.13): [add(sfx, t + k * .035, tone(f, .8, .22, BELL), g) for k, f in enumerate((1568, 2093, 2637, 3136, 4186))]
 def s_coin(t, g=.2): add(sfx, t, tone(1976, .1, .06), g); add(sfx, t + .07, tone(2637, .5, .16, ((1, 1), (2, .3))), g)
 def s_riser(t, d, g=.3): n = int(d * R); q = np.arange(n) / n; add(sfx, t, (np.sin(2 * np.pi * np.cumsum(np.geomspace(200, 1100, n)) / R) * .5 + .5 * rng.standard_normal(n) * .4) * q ** 2, g)
+
+# ---------- まとめの部品 ----------
+def caps(ja, en): return [(i, _t(i, a) / D[i], _t(i, b) / D[i], C, l) for i, a, b, l in (ja if JA else en)]
+def gates(tt, *r):
+    """BGMを下げる場所 (開始, 終了, 音量)"""
+    g = np.ones_like(tt)
+    for a, b, v in r: g = np.where((tt >= a) & (tt < b), v, g)
+    k = int(.02 * R); return np.convolve(g, np.ones(k) / k, "same")
+def note(im, s): text(im, (540, 1838), s, 40)
