@@ -4,7 +4,9 @@ SKIN = ["FFD2A6", "F3B98A", "C98A5B", "FFDFBF", "8D5A3B"]; CL = ["FF5A5F", "3A86
 
 class Person:
     def __init__(s, i, staff=False):
-        s.o = empty(); s.b = empty((0, 0, 0), s.o); sk, c, h = M(SKIN[i % 5]), M("26356B" if staff else CL[i % 6]), M(HR[i % 6])
+        """staff: True か制服の色（"2FA36B" など）で、帽子と眼鏡つきになる"""
+        uni = staff if isinstance(staff, str) else "26356B"
+        s.o = empty(); s.b = empty((0, 0, 0), s.o); sk, c, h = M(SKIN[i % 5]), M(uni if staff else CL[i % 6]), M(HR[i % 6])
         ball(.5, (0, 0, .62), c, s.b, (1, .85, 1.1), 32); ball(.52, (0, 0, 1.45), sk, s.b, (1, .95, .95), 32)
         ball(.55, (0, .1, 1.57), h, s.b, (1, .97, .9), 32)
         if i % 3 == 1: [ball(.2, (q * .52, .1, 1.7), h, s.b) for q in (-1, 1)]
@@ -12,7 +14,7 @@ class Person:
         s.f = Face(s.b, 0, -.47, 1.42, 1.1); s.h = [ball(.14, (q * .56, -.1, .75), sk, s.b) for q in (-1, 1)]
         s.ft = [ball(.17, (q * .22, -.05, .1), M("2A2438"), s.o, (1, 1.4, .8)) for q in (-1, 1)]
         if staff:
-            cyl(.5, .22, (0, .02, 2.0), M("26356B"), s.b); cyl(.53, .07, (0, -.06, 1.89), M("FFD23F"), s.b); box((.16, .1, .16), (0, -.42, .95), M("FF4D4D"), s.b)
+            cyl(.5, .22, (0, .02, 2.0), M(uni), s.b); cyl(.53, .07, (0, -.06, 1.89), M("FFD23F"), s.b); box((.16, .1, .16), (0, -.42, .95), M("FF4D4D"), s.b)
             s.g = empty((0, -.6, 1.42), s.b)
             for q in (-1, 1):
                 bpy.ops.mesh.primitive_torus_add(major_radius=.2, minor_radius=.035, location=(q * .235, 0, 0), rotation=(math.pi / 2, 0, 0)); fin(bpy.context.object, M("FF3D3D"), s.g)
