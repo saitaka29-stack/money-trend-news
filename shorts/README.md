@@ -20,6 +20,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 180 | 宇宙ステーションが的に当たったらタコス無料（2D漫画） | リスク移転 |
+| 181 | ライバル店に近づくと約1円バーガー（2D漫画） | 相手の強みを入口に |
+| 182 | 当たりくじを盗んだ責任者（2D漫画） | 内部統制 |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -41,6 +44,14 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 2D漫画の作り方（180〜182が見本。Blender不要、1本40秒ほどで書き出せる）
+- 準備：`pip install skia-python pykakasi`、`apt-get update && apt-get install -y libegl1 libgl1`。フォントのフォルダに google/fonts から `M.ttf`（M PLUS Rounded 1c Black）、`R.ttf`（Reggae One）、`D.ttf`（Dela Gothic One）を置き、`INKFONT` で指定する
+- `common/inkmanga.py`：絵の部品（人物 `person` は表情・手足・髪・服を引数で変える。集中線、網点、描き文字、ふきだし、コマ、小物）
+- `common/inksound.py`：BGM（phonk / house / trap）と効果音。すべて自作の合成音。`stop` で音を止めてからオチを鳴らす
+- 声を `common/seg.py W 1.12` で切り、`timeline.py W` のあと、`NN/scene.py` に SHOTS・CAPS・MUSIC・SFX を書く（`p(文, 句)` がその言葉の始まる秒）
+- 下見：`python3 common/inkrender.py NN W --sheet 秒,秒,…`／本番：出力に `.mp4` を指定
+- 声は必ず文字起こしで確かめる。「盗んで」「FBI」は読み違えたので、W の lines.json だけ、ひらがな・カタカナにして録り直した
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
