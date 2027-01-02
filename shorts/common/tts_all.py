@@ -1,9 +1,9 @@
-"""台本全体を1回の呼び出しで読ませる（回数制限の節約）。 使い方: python3 tts_all.py lines.json 出力.wav モデル名"""
-import base64, json, sys, urllib.request, wave
+"""台本全体を1回の呼び出しで読ませる（回数制限の節約）。 使い方: python3 tts_all.py lines.json 出力.wav モデル名 [声の名前]"""
+import base64, json, os, sys, urllib.request, wave
 L, OUT, M = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
 text = "\n\n".join(L)
-if "3.8" not in M: text = "明るくテンポのよい解説ナレーションで、段落の間は1秒あけて読んでください:\n\n" + text
-body = {"contents": [{"parts": [{"text": text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}}}}
+if "3.8" not in M: text = os.environ.get("STYLE", "明るくテンポのよい解説ナレーションで") + "、段落の間は1秒あけて読んでください:\n\n" + text
+body = {"contents": [{"parts": [{"text": text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": sys.argv[4] if len(sys.argv) > 4 else "Puck"}}}}}
 try:
     r = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{M}:generateContent", json.dumps(body).encode(), {"Content-Type": "application/json"})
     raw = base64.b64decode(json.load(urllib.request.urlopen(r, timeout=100))["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])

@@ -20,6 +20,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 33 | 遺体を買い続けた医師（2D漫画・差し色は赤） | 仕入れ先を確かめる責任 |
+| 34 | 4人に1人が死んだ囚人船（2D漫画・差し色は金） | 成果報酬 |
+| 35 | 燃えている家を買う男（2D漫画・差し色はオレンジ） | 急いでいる側は交渉で弱い |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -41,6 +44,14 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 2D漫画の作り方（33〜35が見本。Blender不要、書き出しは1本1〜2分）
+元は claude/serene-archimedes-5qfmzg の仕組み。差し色の変更と歴史ものの小物を足した。
+- 作業フォルダ `W/番号/`。フォント2つ（MPLUSRounded1c-Black、DelaGothicOne-Regular）は1つ上の `W/` に置く
+- 声：`common/tts_all.py lines.json W/番号/all.wav モデル名 Charon`。3.8系の枠が切れたら 2.5・3.1系を使う（読み方は環境変数 STYLE）→ silencedetect で句の時刻を拾い `common/cut.py` → `common/timeline.py W/番号 .9 24`
+- 絵：`NN/scene.js`。部品は `manga/kit.js`（基本）、`manga/cast.js`（人物）、`manga/props.js`（影の人・木箱・帆船・炎・ローマの家など）。差し色は `差し色:#rrggbb` と書く。時刻は `ph(文, 句)` で声に合わせる
+- 下見：`node manga/render.js NN W/番号 --still 0,2,4` ／ 本番：`--still` を外す → `python3 manga/mix.py NN W/番号 出力.mp4`（効果音は `NN/sound.py`）
+- 残酷な話は、血や遺体を描かず、影・点線の輪郭・減っていく数字で見せる
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
