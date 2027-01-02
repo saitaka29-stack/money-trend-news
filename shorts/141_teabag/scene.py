@@ -1,4 +1,4 @@
-"""ティーバッグ：袋くんがカップへ落ちる → 商人が見本を送る → 葉っぱを出すつもり → 2コマで袋ごとドボン → シルクからガーゼへ → 似た道具は前から → 予想外の使い方がヒント → 冒頭へ"""
+"""ティーバッグ：袋くんがカップへ落ちる → 商人が見本を送る → 葉っぱを出すつもり → 2コマで袋ごとドボン → 絹からガーゼへ → 似た道具は前から → 予想外の使い方がヒント → 冒頭へ"""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../common"))
 from comic_drain import *
@@ -48,7 +48,7 @@ def update(t):
         g = t > CHG; P4.go((A4 + 2.15, -.4, .25 * abs(math.sin(t * 9)) * g), t, "laugh" if g else "hold", k=1.2, arm=1 if g else .2); s = back(t, CHG, .25) if g else 1
         if g: G4.put((A4 - .9, -1.3, 0), t, "", 1.55 * (.6 + .4 * s), arm=1, sq=bounce(t, CHG, .15))
         else: B4.put((A4 - .9, -1.3, 0), t, "sad", 1.55, arm=.1, rot=.05 * math.sin(t * 30) * (t > GAU))
-        for i, d in enumerate(D4):                                  # シルクでははじかれ、ガーゼでは通り抜ける
+        for i, d in enumerate(D4):                                  # 絹でははじかれ、ガーゼでは通り抜ける
             u = (t * 1.1 + i * .37) % 1; x = A4 - .9 + (-1.25, -.85, 0, .85, 1.25)[i % 5]
             if g: d.location = (x, -2.3, 6.4 - 6.4 * u) if i % 5 != 2 else HIDE
             else: d.location = (x, -1.6, 7.2 - 2.9 * u / .5) if u < .5 else (x + (i % 5 - 2) * 1.1 * (u - .5) * 2, -2.0, 4.3 + 2.2 * (u - .5) - 7 * (u - .5) ** 2)

@@ -42,7 +42,7 @@ def drill(t, d, g=.16):
 def sound():
     c, e = EV["cut"], EV; s_boom(0, .6); roar(0, e["gone"], .6); s_boom(e["gone"], .9); s_sad(e["gone"] + .25, .13)
     s_pop(c[1] + .05, 420); drill(e["oil"], c[2] - e["oil"]); drill(c[2], e["under"] - c[2]); s_boom(e["oil"], .5); s_whoosh(e["under"], .6, .4); s_thud(e["under"] + .3, .5); drill(e["salt"] - .1, c[3] - e["salt"] + .1, .1); s_boing(e["salt"] + .05, 300, .25); s_pop(e["salt"], 500)
-    s_riser(c[3], max(.2, e["hit"] - c[3]), .35); s_boom(e["hit"], 1.1); [s_thud(e["hit"] + .25 + .13 * k, .3) for k in range(3)]; roar(e["water"] - .25, c[4] - e["water"] + .25, .75); s_boom(e["ship"] - .1, .8); s_whoosh(e["ship"] + .3, .5, .7)
+    s_riser(c[3], max(.2, e["hit"] - c[3]), .35); s_boom(e["hit"], 1.1); [s_thud(e["hit"] + .25 + .13 * k, .3) for k in range(3)]; roar(e["water"] - .35, .38, .7); roar(e["water"], c[4] - e["water"], .06); roar(c[4] - .22, .3, .5)
     s_tada(c[4] + .1, .2); s_boom(c[4] + .1, .5); s_whoosh(e["but"] - .1, .5, .35); [s_coin(e["pay"] + .22 * k, .09) for k in range(5)]; s_boom(e["yen"] + .1, 1.0); s_coin(e["yen"] + .2, .2)
     s_pop(c[5] + .05, 380); s_pop(e["mapq"], 480); s_ng(e["unk"], .2); s_boing(e["unk"] + .1, 180, .25); s_pop(c[6] + .05, 520); s_pop(e["allp"], 620); s_glint(e["allp"] + .05, .1); s_ok(e["chk"], .2); s_boom(e["chk"], .6); s_tada(e["chk"] + .1, .14); s_whoosh(e["loop"] - .1, .5, .4)
-def gate(tt): e = EV; return gates(tt, (e["gone"] - .08, e["gone"] + .5, .1), (e["hit"] - .25, e["hit"] + .1, 0), (e["water"] - .25, EV["cut"][4], .35), (e["yen"] - .2, e["yen"] + .1, 0), (e["unk"] - .1, e["unk"] + .6, .2), (e["chk"] - .15, e["chk"], 0))
+def gate(tt): e = EV; return gates(tt, (e["gone"] - .08, e["gone"] + .5, .1), (e["hit"] - .25, e["hit"] + .1, 0), (e["water"] - .25, EV["cut"][4], .2), (e["yen"] - .2, e["yen"] + .1, 0), (e["unk"] - .1, e["unk"] + .6, .2), (e["chk"] - .15, e["chk"], 0))
