@@ -38,5 +38,5 @@ def sound():
     [s_pop(a, 380 + 60 * k, .32) for k, a in enumerate((c[3] + .05, c[3] + .5, e["ad"] - .05))]; s_thud(e["co"], .55); [s_coin(c[3] + .5 + .42 * k, .07) for k in range(7)]
     s_pop(c[4] + .05, 360); [s_coin(e["shop"] + .1 + .07 * k, .09) for k in range(12)]; s_riser(e["yen"] - .4, .38, .3); s_boom(e["yen"], 1.0); s_coin(e["yen"] + .15, .25); s_tada(e["yen"] + .2, .1)
     [s_whoosh(c[5] + .1 + .22 * k, .16, .18) for k in range(2)]; s_sad(e["cant"], .24); s_whoosh(e["show"] - .1, .5, .3); s_glint(e["show"] + .15, .12); s_tada(e["show"] + .3, .1)
-    s_pop(c[6] + .05, 420); s_riser(e["want"] - .35, .33, .3); s_boom(e["want"], .9); s_tada(e["want"] + .05, .18); [s_pop(e["want"] + .2 + .12 * k, 500 + 50 * k, .18) for k in range(7)]; s_whoosh(e["loop"] - .05, .5, .35)
+    s_pop(c[6] + .05, 420); s_riser(e["want"] - .35, .33, .3); s_boom(e["want"] - .12, .45); s_tada(e["want"] + .9, .14); [s_pop(e["want"] + 1.0 + .12 * k, 500 + 50 * k, .18) for k in range(7)]; s_whoosh(e["loop"] - .05, .5, .35)
 def gate(tt): e = EV; return gates(tt, (e["no"] - .2, e["no"] + .1, 0), (e["low"] - .25, e["low"], 0), (e["where"] - .1, e["where"] + .7, .1), (e["yen"] - .3, e["yen"], 0), (e["cant"] - .1, e["cant"] + .6, .15), (e["want"] - .25, e["want"], 0))
