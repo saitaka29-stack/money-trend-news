@@ -54,6 +54,28 @@ def cheer(t, d, g=.3): n = int(d * R); x = np.arange(n) / R; add(sfx, t, low(rng
 def rainS(a, b, g=.1): n = int((b - a) * R); x = np.arange(n) / R; add(sfx, a, low(rng.standard_normal(n), 3) * 1.6 * np.minimum(1, x / .1) * np.minimum(1, (b - a - x) / .2), g)
 def coinS(t, g=.2, f=2100): add(sfx, t, tone(f, .45, .09, ((1, 1), (2.7, .5))), g); add(sfx, t + .06, tone(f * 1.33, .5, .1, ((1, 1), (2.7, .5))), g)
 def ding(t, g=.25): [add(sfx, t + i * .07, tone(mid(m), .7, .2, ((1, 1), (3, .2))), g) for i, m in enumerate((76, 80, 83, 88))]
+def dtmf(t, k, d=.16, g=.2):   # 電話のボタンの音
+    lo, hi = {"2": (697, 1336), "5": (770, 1336), "8": (852, 1336), "0": (941, 1336)}[k]; n = int(d * R); x = np.arange(n) / R
+    add(sfx, t, (np.sin(2 * np.pi * lo * x) + np.sin(2 * np.pi * hi * x)) * np.minimum(1, np.minimum(x, d - x) / .008), g)
+def band(a, b, lo=420, hi=2600, g=1.6):   # 曲のa〜b秒を、電話ごしのこもった音にする
+    i, j = int(a * R), min(N, int(b * R)); f = np.fft.rfft(bgm[i:j]); q = np.fft.rfftfreq(j - i, 1 / R); bgm[i:j] = np.fft.irfft(f * ((q > lo) & (q < hi)), j - i) * g
+def level(a, b, g): bgm[int(a * R):int(b * R)] *= g
+def house(chords, bpm=124, g=.2, lead=()):   # ダンス曲：四つ打ち・裏拍の低音・手拍子・耳に残る旋律
+    e = 60 / bpm / 2; t = 0; k = 0; kick = np.zeros(N); duck = np.ones(N)
+    LD = ((1, 1), (2, .45), (3, .4), (5, .18), (7, .08))
+    while t < END - .9:
+        c = chords[(k // 8) % len(chords)]
+        if k % 2 == 0:
+            n = int(.2 * R); add(kick, t, np.sin(2 * np.pi * np.cumsum(np.geomspace(190, 46, n)) / R) * env(n, .07), g * 2.4); add(kick, t, nz(.02, .004), g * .5)
+            i = int(t * R); m = min(N - i, int(.2 * R)); duck[i:i + m] = np.minimum(duck[i:i + m], .35 + .65 * np.arange(m) / (.2 * R))
+        else: add(bgm, t, tone(mid(c[0] - 12), e * 1.1, .2, ((1, 1), (2, .5), (3, .3), (4, .15))), g * 1.5); [add(bgm, t, tone(mid(m), .3, .09, LD), g * .3) for m in c[1:]]; add(kick, t, nz(.07, .025), g * .32)
+        if k % 4 == 2: [add(kick, t + d, nz(.13, .03, 2), g * .6) for d in (0, .012)]
+        add(kick, t + e / 2, nz(.03, .007), g * .14)
+        m = lead[k % len(lead)] if lead else 0
+        if m: [add(bgm, t + d, tone(mid(m) * q, .5, .15, LD), g * v) for d, q, v in ((0, 1, .5), (0, 1.006, .35), (e * 1.5, 1, .14))]
+        t += e; k += 1
+    bgm[:] = bgm * duck + kick
+    [add(bgm, END - .85, tone(mid(m), .85, .5, LD), g * .6) for m in (chords[0][0] - 12, *chords[0])]
 exec(compile(open(f"{V}/sound.py").read(), f"{V}/sound.py", "exec"))
 voice = np.zeros(N)
 for i, s in enumerate(S):
