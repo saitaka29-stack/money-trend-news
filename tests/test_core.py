@@ -192,7 +192,7 @@ def test_selector_prompt_fits_free_ai_limit(monkeypatch):
     monkeypatch.setattr(selector, "generate_json", fake)
     arts = [Article(title="長いタイトル" * 20, url=f"https://e.com/{i}", summary="要約" * 100, source="S", category="money") for i in range(300)]
     selector.select(arts)
-    assert seen["len"] < 12000
+    assert seen["len"] < 14000  # 無料AI（1回16,000文字まで）に収まる
 
 
 def test_clean_removes_prtimes_noise():
@@ -544,3 +544,12 @@ def test_sent_this_week_uses_japan_monday(tmp_path):
     assert not s.sent_this_week(datetime(2027, 1, 3, 22, 30, tzinfo=timezone.utc))  # 次の月曜 7:30
     s.records = [{"url": "u", "sent_at": "2026-12-27T14:00:00+00:00"}]  # 日曜 23:00 JST＝先週分
     assert not s.sent_this_week(datetime(2026, 12, 28, 2, 0, tzinfo=timezone.utc))
+
+
+def test_enrich_extract_uses_body_only_for_press_releases():
+    from src.enrich import extract
+
+    body = "〇〇社は1月10日から、会計ソフトにAIをつなげるサービスを月980円で始めます。" * 10
+    html = f'<html><head><meta property="og:description" content="短い説明"></head><body><div class="rich-text">{body}</div></body></html>'
+    assert extract(html, "prtimes.jp").startswith("〇〇社は1月10日から")
+    assert extract(html, "toyokeizai.net") == "短い説明"   # ニュースサイトは説明文だけ

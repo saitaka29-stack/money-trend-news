@@ -16,7 +16,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from src import collector, rule_based, selector, writer
+from src import collector, enrich, rule_based, selector, writer
 from src.dedup import SentStore
 from src.formatter import flex, text
 from src.line_sender import publish_latest, send, to_messages
@@ -81,6 +81,8 @@ def main() -> int:
         if len(chosen) < 3:
             log.error("配信できる記事が足りません（%d件）。今週の配信は中止します。", len(chosen))
             return 1
+    if not args.fixture:
+        enrich.enrich(chosen)  # 選んだ記事だけ、元ページから詳しい中身を取る（具体的に書くため）
     try:
         pool = writer.write(chosen)
     except Exception as exc:

@@ -10,7 +10,7 @@ Category = Literal["new_business", "money", "opportunity"]
 
 
 class Article(BaseModel):
-    """RSSから取得した1記事（タイトルと要約のみ。本文は取得しない）。"""
+    """RSSから取得した1記事（タイトルと要約。選んだ記事だけ detail に詳しい中身）。"""
 
     id: int = 0
     title: str
@@ -20,6 +20,7 @@ class Article(BaseModel):
     category: Category
     published: datetime | None = None
     theme: str = ""  # 種類（diversity.THEMES のどれか）
+    detail: str = ""  # 選んだ記事だけ：元ページの詳しい中身（enrich.py）
 
 
 class Pick(BaseModel):

@@ -26,13 +26,14 @@ PROMPT = """以下は今週集めたニュース候補です（タイトルと�
 1. 投資・副業・新規ビジネスのヒントになるか（40点）
 2. 「これから流行りそう」「世の中が変わりそう」という新規性があるか（35点）
 3. 一般の人が読んでも「へぇ、知らなかった・得した」と思えるか（25点）
+※ 社名・数字・始まる時期など、具体的な中身がはっきりしている記事を優先する。中身がぼんやりした宣伝だけのプレスリリースは点数を低くする
 
 ルール:
 - 同じテーマ・同じ出来事の記事は1本だけにする（重複テーマを除く）
 - 各記事に theme（種類）を1つ付ける：{themes}
 - いろいろな種類が混ざるように選ぶ（同じ種類ばかりにしない）
 - 「新ビジネス・起業」「副業・稼ぎ方」の記事を少なくとも2本は候補に入れる（起業・新サービス・資金調達・稼ぎ方の話）
-- AI（人工知能）関連の記事は候補に最大2本まで
+- AI（人工知能）関連の記事は候補に最大2本まで。「AIを導入」「AIで効率化」だけの記事は選ばず、実際の数字・価格・導入例がある記事だけにする
 - 単なる人事・訃報・事件事故・スポーツ・芸能、広告色だけの記事は選ばない
 - reason は選んだ理由を日本語30文字程度で
 
@@ -42,7 +43,7 @@ PROMPT = """以下は今週集めたニュース候補です（タイトルと�
 
 
 def select(
-    articles: list[Article], min_n: int = 3, max_n: int = 5, max_candidates: int = 60, max_chars: int = 9000
+    articles: list[Article], min_n: int = 3, max_n: int = 5, max_candidates: int = 60, max_chars: int = 10500
 ) -> list[Article]:
     """max_chars：AIに渡す候補一覧の文字数上限（無料AIは1回16,000文字までのため余裕をもたせる）。"""
     if not articles:
@@ -56,7 +57,7 @@ def select(
     total = 0
     kept: list[Article] = []
     for a in pool:
-        line = f"[{len(kept)}] ({CATEGORY_JA[a.category]}/{a.source}) {a.title[:80]} — {a.summary[:70]}"
+        line = f"[{len(kept)}] ({CATEGORY_JA[a.category]}/{a.source}) {a.title[:80]} — {a.summary[:140]}"
         if total + len(line) > max_chars:
             break
         a.id = len(kept)
