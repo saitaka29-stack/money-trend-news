@@ -20,6 +20,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 170 漫画 | おまけの笛で電話がタダ | 大事な合図は客の手が届く所に置かない |
+| 171 漫画 | 誕生日の歌の使用料 | 昔からそうだから、は払う理由にならない |
+| 172 漫画 | ギターを壊された男の歌 | 小さな苦情は小さいうちに直す |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -41,6 +44,16 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 平面の漫画の作り方（170〜172が見本。Blender不要、3本同時でも数分）
+作業フォルダ W は動画ごとに作り、1つ上に `Round.ttf`（M PLUS Rounded 1c Black）、`Reggae.ttf`（Reggae One）、`Dela.ttf`（Dela Gothic One）を置く。`lines.json` も W にコピーする
+1. 声：`tts_all.py` → `seg.py W 1.12`（要 pykakasi）→ `timeline.py W 余白秒 最初の間の秒`（音で始めるときは間をあける）→ `transcribe.py` で確認。句の時刻がおかしい所は `phrases.json` を手で直す
+2. 絵：`NN/page.js` に `draw(t)` と `CAPS`。部品は `common/mangadraw.js`
+3. 音：`NN/sound.py` → `python3 common/manga_sound.py NN W`。`MUSIC` を関数にして `beat_bgm` を呼ぶと、強いビート＋その動画だけのフレーズ（笛 whistle、弦 pluck、オルゴール）になる
+4. 下見：`NODE_PATH=$(npm root -g) node common/manga_render.js NN W W/sheet.jpg --still 0.3,3,5`
+5. 本番：`node common/manga_render.js NN W 出力.mp4`
+- 冒頭1秒に「話の答えになる音」を置き、最後の0.75秒でも同じ音と絵に戻す
+- 字幕は y=1440 付近。描き文字は端から離す
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
