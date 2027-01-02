@@ -38,6 +38,22 @@ def dark(chords, bpm=76, g=.2):   # 暗いピアノと低音。最後は主和�
         if k % 8 == 0: add(bgm, t, tone(mid(c[0] - 24), 4, 1.4, PIANO, .02), g * 1.5); [add(bgm, t, tone(mid(m), e * 8.2, 9, ((1, 1), (2, .2)), .5) * np.linspace(1, .5, int(e * 8.2 * R)), g * .16) for m in c]
         add(bgm, t, tone(mid(c[[0, 1, 2, 1, 3, 2, 1, 2][k % 8]] + 12), 1.5, .4, PIANO), g * (1 if k % 4 == 0 else .7)); t += e; k += 1
     [add(bgm, END - .85, tone(mid(m), .85, .5, PIANO), g * .8) for m in (chords[0][0] - 12, *chords[0][:3])]
+def groove(chords, bpm=116, g=.2, lead=None, kick=1):   # 明るい曲：ベース・裏拍の和音・軽い太鼓。lead=メロディの音
+    e = 60 / bpm / 2; t = 0; k = 0
+    while t < END - .9:
+        c = chords[(k // 8) % len(chords)]
+        if k % 2 == 0: add(bgm, t, tone(mid(c[0] - 12 + (7 if k % 8 == 6 else 0)), e * 1.8, .22, ((1, 1), (2, .4), (3, .15))), g * 1.1)
+        else: [add(bgm, t, tone(mid(m), .3, .08, PIANO), g * .4) for m in c]
+        if kick and k % 4 == 0: n = int(.16 * R); add(bgm, t, np.sin(2 * np.pi * np.cumsum(np.geomspace(150, 48, n)) / R) * env(n, .05), g * 1.6)
+        if kick and k % 4 == 2: add(bgm, t, nz(.12, .03), g * .35)
+        if kick: add(bgm, t, nz(.03, .007), g * .18)
+        if lead and lead[k % len(lead)]: add(bgm, t, tone(mid(lead[k % len(lead)]), .7, .16, PIANO), g * .75)
+        t += e; k += 1
+    [add(bgm, END - .85, tone(mid(m), .85, .5, PIANO), g * .8) for m in (chords[0][0] - 12, *chords[0][:3])]
+def cheer(t, d, g=.3): n = int(d * R); x = np.arange(n) / R; add(sfx, t, low(rng.standard_normal(n), 9) * 2.4 * np.minimum(1, x / .15) * np.minimum(1, (d - x) / .3) * (.8 + .2 * np.sin(2 * np.pi * 5 * x)), g)
+def rainS(a, b, g=.1): n = int((b - a) * R); x = np.arange(n) / R; add(sfx, a, low(rng.standard_normal(n), 3) * 1.6 * np.minimum(1, x / .1) * np.minimum(1, (b - a - x) / .2), g)
+def coinS(t, g=.2, f=2100): add(sfx, t, tone(f, .45, .09, ((1, 1), (2.7, .5))), g); add(sfx, t + .06, tone(f * 1.33, .5, .1, ((1, 1), (2.7, .5))), g)
+def ding(t, g=.25): [add(sfx, t + i * .07, tone(mid(m), .7, .2, ((1, 1), (3, .2))), g) for i, m in enumerate((76, 80, 83, 88))]
 exec(compile(open(f"{V}/sound.py").read(), f"{V}/sound.py", "exec"))
 voice = np.zeros(N)
 for i, s in enumerate(S):

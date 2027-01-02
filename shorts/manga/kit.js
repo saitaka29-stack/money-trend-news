@@ -47,7 +47,7 @@ function sfx(x, y, s, size, a, o = {}) { const { f = W, st = K, r = -8, dy = .06
       `<text text-anchor="middle" dominant-baseline="central" font-family="DG" font-size="${size}" fill="${f}" stroke="${W}" stroke-width="${size * .34}" stroke-linejoin="round" class="u">${ch}</text><text text-anchor="middle" dominant-baseline="central" font-family="DG" font-size="${size}" fill="${f}" stroke="${st}" stroke-width="${size * .17}" stroke-linejoin="round" paint-order="stroke">${ch}</text>`, (rnd(i + 2) - .5) * 16); });
   return G(x, y, 1, c, r); }
 // 吹き出し tx,ty=しっぽの先
-function say(x, y, w, h, lines, size, a, tx, ty, o = {}) { const k = pop(a, .2); if (k <= 0 || NOW > (o.till ?? 1e9)) return ''; const th = Math.atan2(ty - y, tx - x), ex = .12, e = t => [w * Math.cos(t), h * Math.sin(t)];
+function say(x, y, w, h, lines, size, a, tx, ty, o = {}) { const k = pop(a, .2); if (k <= 0 || NOW > (o.till ?? 1e9)) return ''; const th = Math.atan2((ty - y) / h, (tx - x) / w), ex = .12, e = t => [w * Math.cos(t), h * Math.sin(t)];
   const p = e(th - .2), q = e(th + .2), shape = o.shout ? burst(0, 0, w * 1.12, h * 1.2, 18) : EL(0, 0, w, h, W, 9);
   const tail = o.shout ? '' : P(`M${p}L${tx - x},${ty - y}L${q}`, W, 9) + `<path d="M${p[0] * .93},${p[1] * .93}L${(tx - x) * .9},${(ty - y) * .9}L${q[0] * .93},${q[1] * .93}Z" fill="#fff"/>`;
   return G(x, y, k, shape + tail + lines.map((l, i) => txt(0, (i - (lines.length - 1) / 2) * size * 1.18, l, size, { f: K, st: W, sw: 0, hi: R })).join('')); }

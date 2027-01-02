@@ -23,6 +23,9 @@
 | 33 | 遺体を買い続けた医師（2D漫画・差し色は赤） | 仕入れ先を確かめる責任 |
 | 34 | 4人に1人が死んだ囚人船（2D漫画・差し色は金） | 成果報酬 |
 | 35 | 燃えている家を買う男（2D漫画・差し色はオレンジ） | 急いでいる側は交渉で弱い |
+| 140 | 裁判のかわりに腕相撲（2D漫画・黄） | 争う費用を計算する |
+| 141 | 越後屋のタダの傘（2D漫画・朱） | 役に立つ物は広告になる |
+| 142 | 辞めたら2000ドル（2D漫画・緑） | 合わないと早く分かるほど損は小さい |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -50,7 +53,7 @@
 - 作業フォルダ `W/番号/`。フォント2つ（MPLUSRounded1c-Black、DelaGothicOne-Regular）は1つ上の `W/` に置く
 - 声：`common/tts_all.py lines.json W/番号/all.wav モデル名 Charon`。3.8系の枠が切れたら 2.5・3.1系を使う（読み方は環境変数 STYLE）→ silencedetect で句の時刻を拾い `common/cut.py` → `common/timeline.py W/番号 .9 24`
 - 絵：`NN/scene.js`。部品は `manga/kit.js`（基本）、`manga/cast.js`（人物）、`manga/props.js`（影の人・木箱・帆船・炎・ローマの家など）。差し色は `差し色:#rrggbb` と書く。時刻は `ph(文, 句)` で声に合わせる
-- 下見：`node manga/render.js NN W/番号 --still 0,2,4` ／ 本番：`--still` を外す → `python3 manga/mix.py NN W/番号 出力.mp4`（効果音は `NN/sound.py`）
+- 下見：`node manga/render.js NN W/番号 --still 0,2,4` ／ 本番：`--still` を外す → `python3 manga/mix.py NN W/番号 出力.mp4`（効果音は `NN/sound.py`。明るい曲は `groove`、暗い曲は `dark`）
 - 残酷な話は、血や遺体を描かず、影・点線の輪郭・減っていく数字で見せる
 
 ## 注意
