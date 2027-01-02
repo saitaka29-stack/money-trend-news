@@ -3,7 +3,7 @@
 // ============================================================
 
 /**
- * 週刊お金・トレンド新聞：友だち名簿と定員管理（Google Apps Script・無料）
+ * 週刊ビジネスニュース：友だち名簿と定員管理（Google Apps Script・無料）
  *
  * 役割
  *  1. LINEの Webhook を受け取り、友だち追加（follow）／ブロック（unfollow）を名簿シートに記録する
@@ -40,6 +40,7 @@ function prop_(key, fallback) {
   const c = typeof CONFIG === 'undefined' ? undefined : CONFIG[key]; // 設定.gs が無くても止まらない
   return c === undefined || c === '' || String(c).indexOf('ここに') === 0 ? fallback : String(c).trim();
 }
+function newsletterName_() { return prop_('NEWSLETTER_NAME', '今週のビジネスニュース'); }
 function maxSubscribers_() { return parseInt(prop_('MAX_SUBSCRIBERS', '40'), 10); }
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
@@ -246,7 +247,7 @@ function onFollow_(userId, replyToken) {
 
   if (status === 'active') {
     replyMessages_(replyToken, [
-      { type: 'text', text: '友だち追加ありがとうございます！\n毎週月曜の朝7:30に「読まなくていい週刊 お金・トレンド新聞」をお届けします📰\n（今週号は、アンケートのあとすぐ読めます）\n\nあなたに合うニュースを選ぶため、3つだけ質問させてください（10秒で終わります）' },
+      { type: 'text', text: `友だち追加ありがとうございます！\n毎週月曜の朝7時ごろに「${newsletterName_()}」をお届けします📰\n（今週号は、アンケートのあとすぐ読めます）\n\nあなたに合うニュースを選ぶため、3つだけ質問させてください（10秒で終わります）` },
       ageQuestion_(),
     ]);
     if (activeCount + 1 === max) {
@@ -302,7 +303,7 @@ function replyMessages_(replyToken, messages) {
 
 function notify_(subject, message) {
   const to = prop_('NOTIFY_EMAIL', Session.getEffectiveUser().getEmail());
-  MailApp.sendEmail(to, '【お金・トレンド新聞】' + subject, message);
+  MailApp.sendEmail(to, '【' + newsletterName_() + '】' + subject, message);
 }
 
 /** 動作確認用：エディタでこの関数を実行すると、名簿シート作成と通知メールのテストができる */

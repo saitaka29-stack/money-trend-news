@@ -77,6 +77,7 @@ jobs:
           SUBSCRIBERS_URL: ${{ secrets.SUBSCRIBERS_URL }}
           SUBSCRIBERS_TOKEN: ${{ secrets.SUBSCRIBERS_TOKEN }}
           MAX_RECIPIENTS: ${{ vars.MAX_RECIPIENTS || '40' }}
+          NEWSLETTER_NAME: ${{ vars.NEWSLETTER_NAME }}   # 配信の名前（空なら「今週のビジネスニュース」）
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python main.py --dry-run

@@ -1,12 +1,19 @@
 """LINEのテキストメッセージ版（MVP）。"""
 from __future__ import annotations
 
+import os
+
 from ..models import Digest
 
 LINE_TEXT_LIMIT = 5000  # LINEテキストメッセージ1通の上限
 NUMBERS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"]
 CATEGORY_ICON = {"new_business": "🚀", "money": "💴", "opportunity": "🏘️"}
 SEP = "━━━━━━━━━━"
+
+
+def name() -> str:
+    """配信の名前（GitHub の Variables の NEWSLETTER_NAME で変えられる）"""
+    return os.getenv("NEWSLETTER_NAME") or "今週のビジネスニュース"
 
 
 def actions(t) -> str:
@@ -35,7 +42,7 @@ def render_topic(i: int, t) -> str:
 def teaser(d: Digest) -> str:
     """LINEの通知（開く前）に出る1行目。1本目の「思わず開きたくなる一言」を使う。"""
     if not d.topics:
-        return "📰 今週のお金・トレンド新聞が届きました"
+        return f"📰 {name()}が届きました"
     first = d.topics[0].hook or d.topics[0].headline
     rest = len(d.topics) - 1
     return f"🔥{first}" + (f"｜ほか{rest}本" if rest > 0 else "")
@@ -44,7 +51,7 @@ def teaser(d: Digest) -> str:
 def render(d: Digest) -> list[str]:
     """LINEで送るテキストのリストを返す（1通5000字・1回5通まで）。
     1行目は通知に表示されるので、新聞名ではなく「続きが気になる一言」にする。"""
-    header = f"{teaser(d)}\n\n📰 読まなくていい週刊「お金・トレンド」新聞｜{d.issue_date}号\n{d.intro}\n{SEP}"
+    header = f"{teaser(d)}\n\n📰 {name()}｜{d.issue_date}号\n{d.intro}\n{SEP}"
     footer = f"{SEP}\n⏱ 今週はここまで！また来週👋\n※投資判断はご自身でお願いします"
     body = f"\n{SEP}\n".join(render_topic(i, t) for i, t in enumerate(d.topics))
     full = f"{header}\n{body}\n{footer}"

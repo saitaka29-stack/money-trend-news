@@ -1,4 +1,4 @@
-"""読まなくていい週刊「お金・トレンド」AI新聞 — 実行エントリ。
+"""週刊ビジネスニュース（LINE Bot） — 実行エントリ。
 
   python main.py --dry-run                 # RSS収集→AI→文面を表示（LINE送信しない）
   python main.py --dry-run --fixture tests/fixtures/sample_articles.json
