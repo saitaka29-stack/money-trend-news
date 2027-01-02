@@ -2,13 +2,13 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../common"))
 from comic_price import *
-CC = (("ビール", "FFC93C", .6, True), ("発泡酒", "7CD9FF", .6, False), ("豆の酒", "9BE07A", .6, False))
+CC = (("ビール", "FFC93C", .6, True), ("発泡", "7CD9FF", .78, False), ("豆", "9BE07A", .95, False))
 def cans(): return [Can(a, b, size=s, foam=f) for a, b, s, f in CC]
-floor(0, "FFE3C2"); C0 = cans(); T0 = Sign("高い!", .85, 2.5, 1.25, "FFD23F", "D8324A"); O0 = [Sign("安い", .5, 1.4, .8, "FFFFFF", "2F7FD8") for _ in range(2)]
+floor(0, "FFE3C2"); C0 = cans(); T0 = Sign("高い!", .85, 2.5, 1.25, "FFD23F", "D8324A"); O0 = [Sign("安い", .64, 1.5, .9, "FFFFFF", "2F7FD8") for _ in range(2)]
 A1 = 200; floor(A1, "FFF0C9"); C1 = Can("ビール", "FFC93C", foam=True); G1 = Sign("税金", 1.1, 3.2, 1.6, "D8324A", "FFFFFF"); R1 = Rain(16)
 A2 = 400; floor(A2, "E4F0FF"); C2 = cans(); Q2 = [Stack(13, .62) for _ in range(3)]; W2 = [Mugi() for _ in range(4)]
-A3 = 600; floor(A3, "FFF0C9"); K3 = Company(); W3 = [Mugi() for _ in range(5)]; C3 = Can("発泡酒", "7CD9FF", size=.6); B3 = Can("ビール", "FFC93C", foam=True)
-A4 = 800; floor(A4, "E8F5D8"); C4 = Can("豆の酒", "9BE07A", size=.6); P4 = [Pea() for _ in range(5)]; W4 = Mugi()
+A3 = 600; floor(A3, "FFF0C9"); K3 = Company(); W3 = [Mugi() for _ in range(5)]; C3 = Can("発泡酒", "7CD9FF", size=.66); B3 = Can("ビール", "FFC93C", foam=True)
+A4 = 800; floor(A4, "E8F5D8"); C4 = Can("豆の酒", "9BE07A", size=.66); P4 = [Pea() for _ in range(5)]; W4 = Mugi()
 A5 = 1000; floor(A5, "E4F0FF"); C5 = cans(); Q5 = [Stack(13, .68) for _ in range(3)]; L5 = box((6.4, .2, .14), (0, 0, 0), M("FF3B3B"), None, .02)
 A6 = 1200; floor(A6, "FFE9C7"); F6 = Flip("旧ルール", "新ルール", .78, 4.0, 1.35, "FFFFFF", "D8324A", "1A1420", "FFFFFF"); C6 = cans(); D6 = [cyl(1.0, 2, (0, 0, 0), M(c), None, .06) for c in ("FF5A5F", "3A86FF", "2EC4B6")]; H6 = [heart(.3) for _ in range(8)]
 ALL = [C0, T0, O0, C1, G1, R1, C2, [q.o for q in Q2], W2, K3, W3, C3, B3, C4, P4, W4, C5, [q.o for q in Q5], L5, F6, C6, D6, H6]
@@ -16,7 +16,7 @@ WHY = tm(0, 1); TAX = tm(1, 1); LESS = tm(2, 1); CHEAP = tm(2, 2); CO = tm(3, .1
 events(why=WHY, tax=TAX, less=LESS, cheap=CHEAP, co=CO, cutm=CUTM, born=BORN, pea=PEA, pop=POP, oct=OCT, same=SAME, rule=RULE, sell=SELL, loop=LOOP)
 def hook(t):
     g = t > WHY - .15
-    for i, (c, x, y) in enumerate(zip(C0, (0, -2.1, 2.1), (-1.2, .5, .5))): c.put((x, y, (.25 * abs(math.sin(t * 8)) * g if i == 0 else 0)), t, "shock" if i == 0 else "grin", 1.32 if i == 0 else .98, arm=.35 if i == 0 else .2, ph=i, rot=.04 * math.sin(t * 9 + i), sq=bounce(t, WHY, .08) if i == 0 else 0)
+    for i, (c, x, y) in enumerate(zip(C0, (0, -2.1, 2.1), (-1.2, .5, .5))): c.put((x, y, (.25 * abs(math.sin(t * 8)) * g if i == 0 else 0)), t, "shock" if i == 0 else "grin", 1.32 if i == 0 else .98, arm=.02 if i == 0 else .2, ph=i, rot=.04 * math.sin(t * 9 + i), sq=bounce(t, WHY, .08) if i == 0 else 0)
     T0.put((0, -2.4, 4.95), .9, .05 * math.sin(t * 8)); [o.put((q * 2.2, -1.0, 3.25), .95, .07 * math.sin(t * 7 + q)) for o, q in zip(O0, (-1, 1))]
     return [shot(0, 14.0 - .7 * ease(t, 0, WHY + .5), 2.75 + shake(t, WHY, .12), 3.9, FULL, ("burst",))]
 def update(t):
@@ -35,7 +35,7 @@ def update(t):
             c.put((x, .2, z), t, "" if i or t < CHEAP else "shock", .85, ph=i, arm=.9 if i and t > CHEAP + .4 else .2)
         k = 0
         for i, n in enumerate((3, 1, 0)):
-            for j in range(n): a = LESS + .1 * k + .1; x = A2 + (i - 1) * 2.15 + (j - (n - 1) / 2) * .5; W2[k].put((x, -2.5 - .25 * (j % 2), 0), t, "", .46 * max(.01, back(t, a, .22)) if t > a else .001, ph=k, arm=.6); k += 1
+            for j in range(n): a = LESS + .1 * k + .1; x = A2 + (i - 1) * 2.15 + (j - (n - 1) / 2) * .38 + .12 * (i == 0); W2[k].put((x, -2.5 - .25 * (j % 2), 0), t, "", .46 * max(.01, back(t, a, .22)) if t > a else .001, ph=k, arm=.6); k += 1
         return [shot(A2, 14.4, 2.75 + shake(t, CHEAP, .1), 3.9, FULL, ("dots",), **{f"c{i}": (A2 + (i - 1) * 2.15, -2.5, 0) for i in range(3)})]
     if t < CUT[4]:
         g = t > CUTM - .05; b = t > BORN - .05; e = ease(t, BORN - .05, .25); K3.put((A3 - 1.7, -.4, 0), t, "grin" if g else "", 1.2, arm=1 if g else .3, run=.3 * g)
