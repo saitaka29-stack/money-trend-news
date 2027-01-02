@@ -86,6 +86,7 @@ if "--still" in sys.argv:
     for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
 G["sound"](); voice = np.zeros(N); bgm = music(*G["MUSIC"])
+if "gate" in G: bgm = bgm * G["gate"](np.arange(N) / R)     # BGMを一瞬止める（任意）
 for i, s in enumerate(S):
     w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)
