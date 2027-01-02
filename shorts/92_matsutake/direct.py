@@ -16,7 +16,7 @@ def draw(im, t):
         if e["old"] < t < c[1]: shout(im, (540, 230), L("昔は250倍以上!!", "250x MORE!!"), L(116, 190), q(e["old"]) * w, 5, "#FF3B3B")
         else: title(im, t)
     elif t < c[2]:
-        if t < e["y24"] - .05: shout(im, (540, 215), L("12,000トン!!", "12,000 TONS!!"), L(160, 165), q(_t(1, 1) + S[1]) * w, 4, "#2FA34F")
+        if t < e["y24"] - .05: shout(im, (540, 215), L("12,000トン!!", "12,000 TONS!!"), L(132, 165), q(_t(1, 1) + S[1]) * w, 4, "#2FA34F")
         elif t > e["few"] - .1: shout(im, (540, 215), L("たった45トン", "JUST 45 TONS"), L(150, 165), q(e["few"] - .1) * w, -4, "#5B6BD8")
         note(im, L("※農林水産省の統計より（国内の生産量）", "*Japan's harvest, government statistics"))
     elif t < c[3]:

@@ -19,7 +19,7 @@ def draw(im, t):
     elif t < c[3]:
         if t < e["k1"]: tag(im, (540, 215), L("でも、この会社は…", "BUT THIS ONE…"), 88, q(c[2] + .05), "#4B3B78")
         elif t < e["k2"]: shout(im, (540, 225), L("いりません!", "NO THANKS!"), L(165, 180), q(e["k1"]) * w, 5)
-        else: shout(im, (540, 225), L("広告もなし!", "NOPE!"), L(165, 230), q(e["k2"]) * w, -5)
+        else: shout(im, (540, 225), L("広告も控えめ!", "NOPE!"), L(140, 230), q(e["k2"]) * w, -5)
         note(im, L("※海外メディアの記事による。例外もあります", "*Based on media reports; exceptions exist"))
     elif t < c[4]:
         if t < e["fac"]: tag(im, (540, 215), L("どこで作ってる?", "MADE WHERE?"), 92, q(c[3] + .05), "#8A4B2A")
