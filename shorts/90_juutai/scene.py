@@ -23,7 +23,7 @@ def simulate():
         if n >= 4000 and n % 10 == 0: out.append((x[:], v[:]))
         a = [V((x[(i + 1) % N4] - x[i]) % LL) - v[i] for i in range(N4)]; v = [p + q * .05 for p, q in zip(v, a)]; x = [p + q * .05 for p, q in zip(x, v)]
     return out
-SIM = simulate()
+SIM = simulate(); SL.put((A2, 0, 0), 0); S3.put((A3, 0, 0), 0)     # 途中のコマから描いても原点に残らないように
 # 5
 A5 = 1000; D5 = road(A5, "A8E0C0", w=3.4); H5 = Auto("FFC93C"); F5 = Auto("FF5A5F"); K5 = Auto("3A86FF")
 class Gap(Thing):
