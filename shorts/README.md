@@ -20,6 +20,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 190 漫画 | 火星で消えた探査機（ポンドとニュートン） | 数字は単位までそろえる |
+| 191 漫画 | 1人の社員につぶされた銀行（88888） | やる人と確かめる人を分ける |
+| 192 漫画 | 昔の自分の言葉に負けた映画会社 | 言い分を都合で変えない |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -41,6 +44,14 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 漫画版の手順（190〜192が見本。白黒＋差し色1色、書き出しは3本同時で約1分半）
+作業フォルダ W にフォント4つ（MPLUSRounded1c-Black、DelaGothicOne-Regular、ReggaeOne-Regular、Bangers-Regular。google/fonts の ofl）を置く。
+1. 声：`common/tts_all.py 台本 W/NN/all.wav gemini-3.1-flash-tts-preview` → silencedetect で句の時刻を拾い `common/cut.py` → `common/timeline.py W/NN .9 24`
+2. 絵：`NN/manga.js`。`P(文,句)` と `cap(文,...)`（common/manga/ph.js）で、絵と字幕を声の句に合わせる
+3. 音：`NN/sound.py`。`beat(...)` で曲、`drop` `quiet` でオチ直前の無音とドン。声との差は mix_beat.py が句ごとに自動でそろえる
+4. 下見：`bash common/manga/prep.sh $PWD/NN W/NN W 0,1.5,3` ／ 本番：秒のかわりに `出力.mp4`
+5. 完成した動画の音を文字起こしして、効果音で言葉が埋もれていないか確かめる
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す
