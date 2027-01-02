@@ -45,6 +45,7 @@ def bg_gloom(w, h, k, t, a="8E9BC9", b="4B5488", c=""):
 BG = dict(burst=bg_burst, dots=bg_dots, speed=bg_speed, gloom=bg_gloom)
 
 # ---------- 3D → 漫画 ----------
+NOINK = False     # True: 黒い文字のまわりに輪郭線を足さない（小さい文字がつぶれない）
 def toon(path, k, t, bgd):
     with OpenEXR.File(path) as f:
         ch = {n: c.pixels for q in f.parts for n, c in q.channels.items()}
@@ -61,7 +62,7 @@ def toon(path, k, t, bgd):
     def sft(a, dx, dy): return cv2.warpAffine(a, np.float32([[1, 0, dx], [0, 1, dy]]), (w, h), borderMode=cv2.BORDER_REPLICATE)
     for dx, dy in ((r, 0), (0, r), (r, r), (r, -r)):
         p, q = sft(zz, dx, dy), sft(zz, -dx, -dy); e = np.maximum(e, np.abs(p + q - 2 * zz) / np.minimum(np.minimum(p, q), zz) > .035)
-        e = np.maximum(e, (sft(nm, dx, dy) * sft(nm, -dx, -dy)).sum(-1) < np.where(sky, -2, .35)); e = np.maximum(e, np.abs(sft(A, dx, dy) - sft(A, -dx, -dy)).max(-1) > np.where(sky, 9, .34))
+        e = np.maximum(e, (sft(nm, dx, dy) * sft(nm, -dx, -dy)).sum(-1) < np.where(sky, -2, .35)); e = np.maximum(e, np.where(NOINK & (np.minimum(sft(A, dx, dy).max(-1), sft(A, -dx, -dy).max(-1)) < .2), 0, np.abs(sft(A, dx, dy) - sft(A, -dx, -dy)).max(-1)) > np.where(sky, 9, .34))
     e = cv2.GaussianBlur(e.astype(np.float32), (0, 0), 1.0 * k + .25); e = np.clip(e * 1.9 - .25, 0, 1)[..., None]
     return im * (1 - e) + rgb("1A1420") * e
 

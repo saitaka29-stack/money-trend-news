@@ -2,7 +2,7 @@
 from comic_brand import *
 class Ure(Thing):
     """売れ残りの箱くん。角がへこみ、ばんそうこうつき。cry=True で涙が落ちる"""
-    def __init__(s, c="D9A05B", lab="訳あり", dent=True, lc="FFD23F", size=.4):
+    def __init__(s, c="D9A05B", lab="訳あり", dent=True, lc="FFD23F", size=.5):
         m = M(c); s.base(.95, m, hz=.8, r=.17, fx=.4); b = s.b; prism([(-.9, .1), (.9, .1), (.9, 1.95), (.5, 1.78) if dent else (.5, 1.95), (-.9, 1.95)], 1.2, (0, 0, 0), m, b, .08)
         box((1.4, .1, .5), (0, -.62, .42), M(lc), b, .03); text(lab, size, (0, -.69, .42), M("1A1420"), b); s.f = SFace(b, 0, -.64, 1.3, 1.5)
         if dent: [setattr(box((.5, .06, .17), (-.58, -.63, 1.78), M("FFF0DC"), b, .04), "rotation_euler", (0, a, 0)) for a in (.6, -.6)]
@@ -35,3 +35,9 @@ def rack(x, cols, rows, cw=2.0, rh=1.55, z0=.2, c="C98A4B", y=.3):
     """棚板。戻り値は各マスの足元の位置（上の段から）"""
     w = cw * cols + .3; [box((w, 1.5, .16), (x, y, z0 + rh * r - .08), M(c), None, .03) for r in range(rows + 1)]; [box((.18, 1.5, rh * rows + .2), (x + q * w / 2, y, z0 + rh * rows / 2), M("8A5A33"), None, .03) for q in (-1, 1)]; box((w, .1, rh * rows), (x, y + .75, z0 + rh * rows / 2), M("F4DDB4"), None, 0)
     return [(x + (i - (cols - 1) / 2) * cw, y - .25, z0 + rh * r) for r in reversed(range(rows)) for i in range(cols)]
+def crisp():
+    """小さい立体文字をくっきり出す。run(update) の直前に呼ぶ"""
+    import comic
+    comic.NOINK = True
+    for o in bpy.data.objects:
+        if o.type == "FONT": o.data.extrude = 0; o.visible_shadow = False

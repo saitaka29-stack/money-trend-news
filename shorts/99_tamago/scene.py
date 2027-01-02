@@ -7,7 +7,7 @@ A1 = 200; floor(A1, "D9F5EC"); E1 = [Egg(("FFF1DC", "F3CDA0")[(i + i // 5) % 2])
 A2 = 400; floor(A2, "F3DDB0"); N2 = [(A2 + (i % 3 - 1) * 2.15, .8 - .9 * (i // 3), 0.15 + 2.55 * (2 - i // 3)) for i in range(9)]; [box((6.9, 1.5, .18), (A2, 1.0 - .9 * r, 2.55 * (2 - r) + .02), M("C98A4B"), None, .03) for r in range(3)]; [nest(x, y, z, 1.0) for x, y, z in N2]; H2 = [Hen() for _ in range(9)]; C2 = [cloud() for _ in range(9)]
 A3 = 600; floor(A3, "D9F2B8"); P3 = Shock(4); tophat(P3, "D9A441", "E0483C", 1.0); M3 = minihens(33); hills(A3)
 A4 = 800; floor(A4, "D9F2B8"); hills(A4); K4 = Chick(); H4 = Hen(); E4 = Egg(); S4 = [Sign(f"{i}か月", .95, 3.7, 1.5, "FFFFFF", "D8324A") for i in range(6)]
-A5 = 1000; floor(A5, "C9CEE6"); H5 = Hen(); W5 = [Weight("C2772B"), Weight("4B5FC9")]; L5 = [Sign("エサ代", .62, 2.3, .95, "FFD23F"), Sign("電気代", .62, 2.3, .95, "FFF6A8")]
+A5 = 1000; floor(A5, "C9CEE6"); H5 = Hen(); W5 = [Weight("C2772B"), Weight("4B5FC9")]; L5 = [Sign("エサ代", .7, 2.3, .95, "FFD23F"), Sign("電気代", .7, 2.3, .95, "FFF6A8")]
 A6 = 1200; floor(A6, "FFF0C9"); T6 = Price("卵", "FFD23F", .85); P6 = [Shock(1), Shock(5)]; K6 = Chick(); R6 = [line([(0, 0, 0), (0, 0, 2.9)], .07, M("FFFFFF")) for _ in (0, 1)]
 ALL = [E0, P0, G0, T0, E1, T1, U1, H2, C2, P3, M3, K4, H4, E4, S4, H5, W5, L5, T6, P6, K6, R6]
 WHY = tm(0, 1); YEN = tm(1, .55); TOP = tm(1, 1); SICK = tm(2, 0); LOST = tm(2, 1); IDEA = tm(3, 1); CHI = tm(4, 1); FIVE = tm(4, 2); FEED = tm(5, 0); POW = tm(5, .5); HIGH = tm(5, 1); NOW = tm(6, 0); LAST = tm(6, 1); LOOP = END - .3
@@ -54,4 +54,4 @@ def update(t):
     for i, (p, r) in enumerate(zip(P6, R6)): q = (-1, 1)[i]; p.go((A6 + q * 2.0, -1.2, 0), t, "shock" if g else "hold", k=1.15, arm=1, rot=-q * (.1 + .08 * math.sin(t * 7)), sq=.12 * abs(math.sin(t * 7)), ph=i); r.location = (A6 + q * 1.35, -.8, 1.55 - pull); r.rotation_euler = (0, -q * .18, 0)
     K6.put((A6, -2.1, .25 * abs(math.sin(t * 10))), t, "", k=.95 * back(t, NOW + .2, .3) if t > NOW + .2 else .001, arm=1, run=.6)
     return [shot(A6, 14.2, 2.95 + shake(t, LAST, .14), 3.9, FULL, ("dots", "FFF0C4", "FFD88A") if not g else ("burst",), c=(A6, -2.6, 1.8))]
-run(update)
+crisp(); run(update)

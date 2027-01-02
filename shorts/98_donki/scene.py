@@ -11,8 +11,8 @@ CO = ("FF7A7A", "7CC6F7", "9BE07A", "FFB25E", "C79BFF", "FF9BC8")
 floor(0, "FFE08A"); P0 = Shock(3)
 L0 = [[Cabbage(), Ure("7CC6F7", "激安", 0), Bread(), Gift("FF5A8A"), Ure("9BE07A", "激安", 0)], [Ure("FFB25E", "激安", 0), Beans(), Ure("C79BFF", "激安", 0), Curry("カレー", "FF9A4D", .45), Fish()]]
 R0 = [Sign("激安", .7, 1.9, 1.0, c, "D8324A") for c in ("FFD23F", "FFFFFF")]
-A1 = 200; floor(A1, "59628C"); N1 = rack(A1, 3, 4, 2.1, 1.85, .2, "6B7394", 2.6); S1 = [Ure(c, l, l != "在庫") for c, l in zip(("C99A62", "B98A5A", "D9A05B", "A87F55", "C99A62", "D9A05B", "B98A5A", "C99A62", "A87F55"), ("在庫", "訳あり", "在庫") * 3)]; U1 = Ure("E8B06A", "売れ残り", size=.34)
-A2 = 400; floor(A2, "C9CEE6"); F2 = Factory("7CD9FF", "2F7FD8"); S2 = [Ure(("D9A05B", "C99A62", "E8B06A")[i % 3], "売れ残り", size=.34) for i in range(4)]; O2 = [Ure(("B7A6D9", "9FB3C9", "C7A6B9")[i % 3], "旧型", size=.45) for i in range(4)]
+A1 = 200; floor(A1, "59628C"); N1 = rack(A1, 3, 4, 2.1, 1.85, .2, "6B7394", 2.6); S1 = [Ure(c, l, l != "在庫") for c, l in zip(("C99A62", "B98A5A", "D9A05B", "A87F55", "C99A62", "D9A05B", "B98A5A", "C99A62", "A87F55"), ("在庫", "訳あり", "在庫") * 3)]; U1 = Ure("E8B06A", "売れ残り", size=.36)
+A2 = 400; floor(A2, "C9CEE6"); F2 = Factory("7CD9FF", "2F7FD8"); S2 = [Ure(("D9A05B", "C99A62", "E8B06A")[i % 3], "売れ残り", size=.36) for i in range(4)]; O2 = [Ure(("B7A6D9", "9FB3C9", "C7A6B9")[i % 3], "旧型", size=.52) for i in range(4)]
 A3 = 600; floor(A3, "FFE3A6"); F3 = Factory("7CD9FF", "2F7FD8"); H3 = Shock(0, "FF7A1A"); K3 = [Ure(c, "訳あり") for c in ("D9A05B", "C99A62", "E8B06A", "B7A6D9", "9FB3C9")]; C3 = [coin(1.1) for _ in range(9)]
 A4 = 800; floor(A4, "FFE9B8"); N4 = rack(A4, 2, 5, 2.25, 1.55, .2); S4 = [product(c) for c in CO] + [Ure(c, "訳あり") for c in ("E8B06A", "D9A05B", "E8B06A", "D9A05B")]
 A5 = 1000; floor(A5, "FFE08A"); _sf = comic_market.SFace; comic_market.SFace = NoFace; H5 = House("激安の店", "FFF3DC", "FF7A1A", .68); comic_market.SFace = _sf; C5 = [Shock(i) for i in (1, 5, 2)]; U5 = Ure("E8B06A", "訳あり"); E5 = [heart(.3) for _ in range(8)]
@@ -69,4 +69,4 @@ def update(t):
     if g:
         for i, h in enumerate(E6): u = (t - WIN) * .9 - i / 11; put(h, (A6 + (i % 5 - 2) * 1.35, -1.6, 2.6 + 4 * (u % 1)), 1.3 * math.sin(math.pi * (u % 1))) if u > 0 else None
     return [shot(A6, 14.0, 2.85 + shake(t, WIN, .16), 3.9, FULL, ("dots", "FFF0C4", "FFD88A") if not g else ("burst",))]
-run(update)
+crisp(); run(update)
