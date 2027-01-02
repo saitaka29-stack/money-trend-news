@@ -32,3 +32,16 @@ def song(bars, pats, layers):
 X4 = [1, 0, 0, 0] * 4; BACK = [0, 0, 0, 0, 1, 0, 0, 0] * 2; HATS = [1, 0, 1, 0] * 4; OFF = [0, 0, 1, 0] * 4
 st16 = lambda bars: END / bars / 16
 def snap16(t, bars, every=4): s = st16(bars) * every; return round(t / s) * s   # 拍に合わせる
+# ---- 200〜202で追加：題材の音を楽器にする（BK["ring"]=… と差し替えて ring 層で鳴らす） ----
+def formant(f, amp, v0, n):                                  # f: 各時刻の高さ、v0: 声の色（フォルマント）の動き
+    ph = 2 * np.pi * np.cumsum(f) / R; return sum(np.exp(-((f * k - v0) / 520) ** 2) * np.sin(ph * k) + (.25 / k) * np.sin(ph * k) for k in range(1, 11)) * amp
+def b_meow(m, d=.26, g=.3):                                  # 「ニャ」
+    n = int(d * R); u = np.arange(n) / n; f = hz(m) * (1 + .10 * np.sin(np.pi * np.minimum(1, u * 1.5)) - .14 * u ** 3)
+    return formant(f, np.minimum(1, u * 14) * np.minimum(1, (1 - u) * 5), 900 + 1300 * np.sin(np.pi * u), n) * g
+def lay(*a):                                                 # 長さの違う音を重ねる
+    o = np.zeros(max(map(len, a)))
+    for x in a: o[:len(x)] += x
+    return o
+def b_key(_=0): return lay(.5 * noise(.03, .006), .35 * tone(900 + 500 * rng.random(), .04, .008))   # キーボードの「カタ」
+def b_enter(m=72): return lay(.9 * noise(.09, .018), .9 * tone(150, .2, .04), tone(hz(m), .5, .12, BELL) * .22)   # 「ッターン！」
+def b_step(_=0): return lay(tone(74, .22, .06, ((1, 1), (2, .5))) * .9, .35 * noise(.08, .02, 5))   # 甲板の足音「ド」
