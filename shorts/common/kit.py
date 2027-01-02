@@ -84,6 +84,20 @@ class Face:
         for e in s.eyes: e.scale = (1, .5, 1.2 * b)
         s.m[0].hide_render, s.m[1].hide_render = sad, not sad
 
+class Person:
+    """丸い人。-y を向く。root=位置、bod=体（はねる・向く）、hands=手"""
+    def __init__(s, shirt, hair="5B3A29", apron=None, mustache=False, hat=None):
+        sk = mat("FFCF9E", .5); s.root = empty(); s.bod = b = empty((0, 0, 0), s.root)
+        ball(.5, (0, 0, .62), mat(shirt, .5), b, (1, .85, 1.15), 32); ball(.47, (0, 0, 1.45), sk, b, seg=32)
+        ball(.5, (0, .09, 1.58), mat(hair, .6), b, (1, .95, .9), 32); s.face = Face(b, 0, -.43, 1.42, 1.05)
+        if apron: ball(.42, (0, -.13, .56), mat(apron, .6), b, (.9, .82, 1.1)); box((.34, .05, .2), (0, -.475, .6), WHITE, b, .03)
+        if mustache: [ball(.13, (q * .1, -.47, 1.35), mat(hair, .6), b, (1.2, .4, .5)) for q in (-1, 1)]
+        if hat: cyl(.62, .07, (0, .05, 1.84), mat(hat, .5), b); cyl(.4, .42, (0, .05, 2.05), mat(hat, .5), b, .06)
+        s.hands = [ball(.14, (q * .53, -.22, .72), sk, b) for q in (-1, 1)]
+def torus(R, r, loc, m, parent=None, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc, rotation=rot, major_segments=40, minor_segments=14)
+    return fin(bpy.context.object, m, parent)
+
 # ---------- 動き ----------
 cl = lambda x: max(0., min(1., x))
 def ease(t, a, d): x = cl((t - a) / d); return x * x * (3 - 2 * x)

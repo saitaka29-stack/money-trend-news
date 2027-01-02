@@ -59,6 +59,29 @@ def s_thud(t, g=.6): add(sfx, t, tone(82, .5, .13, ((1, 1), (2, .4))) + .5 * noi
 def s_tada(t, g=.14): [add(sfx, t + k * .07, tone(f, .9, .25, BELL), g) for k, f in enumerate((1047, 1319, 1568, 2093))]
 def s_tick(t, g=.1): add(sfx, t, noise(.05, .008), g)
 
+# --- 耳に残る音づくり用 ---
+def s_bell(t, g=.5, f=2093): add(sfx, t, tone(f, 1.6, .4, ((1, 1), (2.76, .45), (5.4, .2))), g)          # レジのチーン
+def s_kacha(t, g=.5): add(sfx, t, noise(.05, .008), g * .5); add(sfx, t + .07, noise(.06, .012, 6), g)
+def s_boom(t, g=.7):                                                                                     # 答えの「ドン」
+    n = int(1.2 * R); f = 42 + 70 * np.exp(-np.arange(n) / R / .12); add(sfx, t, np.tanh(2 * np.sin(2 * np.pi * np.cumsum(f) / R)) * env(n, .32), g)
+def dodo():                                                                                              # エンジンの「ドド」
+    x = np.zeros(int(.4 * R))
+    for t, f, g in ((0, 82, 1), (.14, 70, .75)): add(x, t, np.tanh(3 * tone(f, .2, .045, ((1, 1), (2, .8), (3, .5), (5, .3)))) + .5 * noise(.2, .03, 12), g)
+    return x
+def s_dodo(t, g=.6): add(sfx, t, dodo(), g)
+def kick():
+    n = int(.3 * R); f = 48 + 110 * np.exp(-np.arange(n) / R / .03); return np.sin(2 * np.pi * np.cumsum(f) / R) * env(n, .09)
+def beat(b_, hook, kicks=(0, 2, 4, 6), claps=(2, 6), g=.55):
+    """BGMにドラムと、題材の音 hook(小節, 8分の位置)->(波形, 音量) か None を足す"""
+    bar = END / 16
+    for b in range(16):
+        for k in range(8):
+            t = b * bar + k * bar / 8
+            if k in kicks: add(b_, t, kick(), g, True)
+            if k in claps: add(b_, t, noise(.14, .035, 3), g * .6, True)
+            h = hook(b, k)
+            if h: add(b_, t, h[0], h[1], True)
+
 def music(chords, pat, root):
     b_ = np.zeros(N); bar = END / 16; e = bar / 8; mid = lambda m: 440 * 2 ** ((m + root - 69) / 12)   # 16小節で動画と同じ長さ
     for b in range(16):
@@ -86,6 +109,9 @@ if "--still" in sys.argv:
     for v in sys.argv[-1].split(","): frame(round(float(v) * FPS)).save(f"{W}/still_{float(v):05.2f}.jpg", quality=88)
     sys.exit()
 G["sound"](); voice = np.zeros(N); bgm = music(*G["MUSIC"])
+if "groove" in G: G["groove"](bgm)          # 任意：リズムに題材の音を混ぜる
+for a, b in G.get("SILENCE", []):           # 任意：答えの直前だけBGMを止める
+    x = np.arange(N) / R; bgm *= 1 - np.clip((x - a) / .03, 0, 1) * np.clip((b - x) / .01, 0, 1)
 for i, s in enumerate(S):
     w = wave.open(f"{W}/t{i}.wav"); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     x = np.interp(np.arange(int(len(x) * R / w.getframerate())) / R, np.arange(len(x)) / w.getframerate(), x)
