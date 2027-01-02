@@ -20,6 +20,9 @@
 | 01 | 回転寿司のマグロはなぜ儲からない | 粗利ミックス |
 | 02 | ATMに入れたお札はどこへ行く | 信用は確認の仕組みで作れる |
 | 03 | コンビニの飲み物はなぜ一番奥 | 動線 |
+| 170 | 盗まれたモナ・リザ、何もない壁に行列（平面の漫画） | 認知度 |
+| 171 | 自由の女神の台座と新聞の名前（平面の漫画） | 参加すると応援したくなる |
+| 172 | 味を変えたコーラ（平面の漫画） | 調査は何を聞くか |
 
 ## 型
 - 縦1080×1920、約30〜33秒、ナレーション7文、字幕・BGM・効果音つき
@@ -41,6 +44,14 @@
 6. 本番：`python3 scene.py W 0 999 8 648 --skip` のあと刻みを1に。1枚4〜5秒、1本30分前後。裏で動かす
 7. 字幕の確認：`python3 common/overlay.py NN W x --still 0,2,4`（描き終えたコマの秒だけ指定）
 8. 仕上げ：`python3 common/overlay.py NN W 出力.mp4` → 音量・文字起こし・つなぎ目を確認
+
+## 平面の漫画の作り方（170〜172が見本。Blender不要、1本の書き出しは1〜2分）
+元の見本はブランチ claude/sleepy-shannon-nlx9k0 の150〜152。作業フォルダ W は動画ごとに作り、1つ上に `Round.ttf`（M PLUS Rounded 1c Black）、`Reggae.ttf`（Reggae One）、`Dela.ttf`（Dela Gothic One）を置く。`lines.json` も W にコピーする
+1. 声：`tts_all.py` → `seg.py W 1.12`（要 pykakasi。数字の読みは SP に足す）→ `timeline.py W` → `transcribe.py`
+2. 絵：`NN/page.js` に `draw(t)` と `CAPS`。部品は `common/mangadraw.js`
+3. 音：`NN/sound.py` → shorts フォルダで `python3 common/manga_sound.py NN W`
+4. 下見：`NODE_PATH=$(npm root -g) node common/manga_render.js NN W W/sheet.jpg --still 0.3,3,5`、本番は出力を .mp4 にする
+- 曲を動画ごとに変える：`common/beat.py` を読み込み、場面ごとに鳴らす楽器を決める。題材の音（電話のベル、コイン）をリズムやメロディにし、オチの直前は無音にする
 
 ## 注意
 - 音声の無料枠はモデルごとに1日の回数制限がある。3.8は読み方の指示文まで読み上げるので、台本だけを渡す

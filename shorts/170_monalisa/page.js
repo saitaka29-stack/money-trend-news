@@ -1,0 +1,61 @@
+HAIR.mona=h=>{P(()=>{c.moveTo(-78,170);c.bezierCurveTo(-150,80,-130,-156,0,-156);c.bezierCurveTo(130,-156,150,80,78,170);c.bezierCurveTo(104,80,96,-40,0,-104);c.bezierCurveTo(-96,-40,-104,80,-78,170);c.closePath()},h,8);ln([[0,-150],[0,-106]],5,'#1d1210');cv([[-96,-40],[-70,-106],[-26,-134]],7,'#ffffff60');cv([[96,-40],[70,-106],[26,-134]],7,'#ffffff60')};
+const DORO={hair:'short',hc:'#2b2230',col:'#f3f3ee',wear:'dress',must:'#2b2230'};
+const MF={e:'smug',b:'n',m:'smirk'};
+function mona(x,y,s,o={}){at(x,y,s,o.r||0,()=>{ // 額に入った名画キャラ
+ box(-232,-300,464,600,'#d99c1c',10,10);box(-212,-280,424,560,'#ffd35a',6,8);for(const a of[-1,1])for(const b of[-1,1])el(a*205,b*272,26,26,'#ffe48a',7);box(-172,-240,344,480,'#a9c7a0',8);
+ c.save();c.beginPath();c.rect(-168,-236,336,472);c.clip();grad('#7fa98c',60,-240,24,-180,180);P(()=>{c.moveTo(-180,40);c.lineTo(-120,-50);c.lineTo(-70,20);c.lineTo(70,10);c.lineTo(130,-70);c.lineTo(190,30);c.lineTo(190,300);c.lineTo(-190,300);c.closePath()},'#8a8f5a',6);cv([[-170,110],[-120,70],[-140,40]],12,'#e6d9a8');
+ at(0,-20,1,o.tilt||0,()=>{P(()=>{c.moveTo(-40,110);c.bezierCurveTo(-150,130,-180,200,-180,330);c.lineTo(180,330);c.bezierCurveTo(180,200,150,130,40,110);c.closePath()},'#4d3a2c',8);P(()=>{c.moveTo(-52,112);c.quadraticCurveTo(0,200,52,112);c.lineTo(30,96);c.lineTo(-30,96);c.closePath()},SKIN,7);head({hair:'mona',hc:'#3c241c',f:o.f||MF})});
+ limb([[-150,250],[-60,216],[10,226]],44,'#6a5038');limb([[150,250],[70,222],[20,232]],44,'#6a5038');hand(6,222,28,{r:1.5});c.restore();
+ if(o.shine){const u=(T*.9)%1.6;c.save();c.beginPath();c.rect(-168,-236,336,472);c.clip();pol([[-400+u*600,260],[-320+u*600,260],[-180+u*600,-260],[-260+u*600,-260]],'#ffffff70',0);c.restore()}})}
+function wall(x,y,s,o={}){at(x,y,s,0,()=>{box(-232,-300,464,600,'#f0a9a0',0,8);c.setLineDash([26,20]);box(-232,-300,464,600,0,9,8,'#fff');c.setLineDash([]);for(const d of[-90,90]){el(d,-214,13,13,'#8b8fa3',7);cv([[d,-204],[d+4,-166],[d+28,-170]],10,'#555a70')}if(o.q)big('？',0,40,300,'#fff',{k:1+.07*osc(2)})})}
+function salon(col='#c9474f',d='#b53a44'){fillAll(col);c.fillStyle=tone(d,30,8);c.fillRect(0,0,X,Y);box(-20,-30,1120,66,'#ffd35a',9)}
+function museum(x,y,s){at(x,y,s,0,()=>{pol([[-420,-190],[420,-190],[0,-380]],'#f3e3bd',10);box(-400,-190,800,60,'#ffe9c0',9);for(let i=0;i<6;i++)box(-370+i*132,-130,80,300,'#fff6dd',8,8);box(-60,-60,120,230,'#6b4632',8,50);box(-440,170,880,50,'#e3cfa0',9);el(0,-264,42,42,'#c9474f',8)})}
+function paper(x,y,s,r,o={}){at(x,y,s,r,()=>{pol([[-240,-320],[240,-320],[250,326],[-250,318]],'#f6f0df',9);plain(o.h||'名画、消える',0,-262,76,INK,{f:'Dela'});ln([[-215,-214],[215,-214]],6);box(-215,-196,430,350,'#cfc8b2',7);c.save();c.beginPath();c.rect(-211,-192,422,342);c.clip();c.fillStyle=tone('#b4ab92',18,5);c.fillRect(-215,-196,430,350);at(0,-20,1.15,0,()=>{P(()=>{c.moveTo(-40,110);c.bezierCurveTo(-150,130,-180,200,-180,330);c.lineTo(180,330);c.bezierCurveTo(180,200,150,130,40,110);c.closePath()},'#4d3a2c',8);head({hair:'mona',hc:'#3c241c',f:o.f||MF})});c.restore();for(let i=0;i<4;i++)ln([[-215,190+i*32],[i==3?60:215,190+i*32]],7,'#9a937f')})}
+function hook(t,a=0){salon();pol([[330,-20],[750,-20],[1000,1250],[80,1250]],'#ffffff30',0);focus(540,800,430,520,46,'#ffe9a0',.9);wall(540,760,1,{q:1});
+ const J=i=>Math.abs(Math.sin(t*7+i*1.9))*26;for(let i=0;i<5;i++)backman(108+i*216,1290-J(i),.86,i+1);for(let i=0;i<4;i++)backman(140+i*267,1560-J(i+3),1.1,i+a)}
+function title(t){big('何もない壁に',540,175,138,'#fff',{r:-.03});big('大行列!?',540,355,196,YEL,{r:-.03,c1:INK,k:1+.035*osc(2)})}
+function draw(t){
+ const s0b=at_(0,1)+.05,s1=at_(1)-.16,s1b=at_(1,1)-.08,s1c=at_(1,2)-.08,s2=at_(2)-.16,s2b=at_(2,1)-.05,s3=at_(3)-.16,s3b=at_(3,1)-.1,s4=at_(4)-.16,s4b=at_(4,2)-.08,s5=at_(5)-.16,s5b=at_(5,1)-.1,s6=at_(6)-.15,s6b=at_(6,1)-.08,s6c=at_(6,2)-.08,s7=END-.75;
+ if(t<s0b||t>=s7){const[a,b]=shake(t,.02,.3);c.translate(a,b);hook(t);title(t);if(t<1)note('※実話をもとにした漫画です')}
+ else if(t<s1){ // くねる行列
+  panel(R(24,24,1032,1872),()=>{fillAll('#bfe6ff');grad('#8fd0f7',0,620,28);c.fillStyle='#e8dcc0';c.fillRect(0,640,X,1400);ln([[0,640],[X,640]],9);museum(540,470,.92);
+   for(let r=0;r<4;r++){const n=6-r,s=.42+r*.17,y=745+r*155;for(let i=0;i<=n;i++){const d=r%2?1:-1,x=((i+(t*.5*d)%1+1)%(n+1))*(X+200)/(n)-100;chara(x,y-Math.abs(Math.sin(t*9+i))*12,s,{...CAST[(i+r*2)%6],f:{e:i%2?'shine':'laugh',b:'up',m:i%2?'smirk':'open',blush:1}})}}
+   sfx('ズラーッ',560,205,210,YEL,-.06,pop(t,s0b+.05))},{at:s0b})}
+ else if(t<s1c){
+  teaser({p:[[24,980],[1056,860],[1056,1896],[24,1896]],until:s1b,at:s1},540,1160,1.5);
+  panel([[24,24],[1056,24],[1056,830],[24,950]],()=>{fillAll('#ffd9a8');grad('#ffb98a',0,500,28);for(let i=0;i<8;i++){const h=150+((i*97)%130);box(i*140-20,900-h,140,h+100,['#f2c2b0','#ffe2a8','#cfe0d8'][i%3],8);pol([[i*140-26,900-h],[i*140+126,900-h],[i*140+50,850-h]],'#7a86a8',8)}
+   at(840,880,1,0,()=>{P(()=>{c.moveTo(-130,0);c.quadraticCurveTo(-30,-200,-16,-560);c.lineTo(16,-560);c.quadraticCurveTo(30,-200,130,0);c.lineTo(70,0);c.quadraticCurveTo(0,-130,-70,0);c.closePath()},'#8a6f5a',9);box(-64,-210,128,26,'#a98a70',7);box(-36,-360,72,22,'#a98a70',7)});
+   big('1911年',440,250,180,'#fff',{k:pop(t,s1+.08),r:-.05});label('パリ',250,450,84,{bg:YEL,at:s1+.35,r:-.05})},{at:s1,from:[0,-300]});
+  panel([[24,980],[1056,860],[1056,1896],[24,1896]],()=>{salon('#5a8fb8','#4d80a8');focus(540,1230,300,360,40,'#fff',.8);mona(540,1215,.82,{shine:1,f:{e:'smug',b:'up',m:'smirk',lx:osc(.8)*9}});label('モナ・リザ',230,1050,60,{bg:'#fff',at:s1b+.2,r:-.06});spark(850,1090,60);spark(880,1250,40)},{at:s1b,from:[500,0]})}
+ else if(t<s2){const h=s1c+.55,[a,b]=shake(t,h,.35);c.translate(a,b); // 盗まれる
+  panel(R(24,24,1032,1872),()=>{const g=t>h+.45;if(!g){fillAll('#2b2145');grad('#4a3a72',1500,0,30);if(t>h)focus(540,760,400,480,80,'#ffe27a',1)}else{salon();focus(540,780,360,460,90)}
+   const k=ez(t,h+.1,.35);if(t>h)wall(540,760,1.15);
+   at(k*1100,-k*120,1,k*.3,()=>{const hx=lerp(700,0,ez(t,s1c,.4));mona(540,760,1.15,{f:t>h-.1?{e:'shock',b:'sad',m:'jaw',sweat:2,blue:1}:{e:'n',b:'up',m:'o',lx:14}});for(const d of[0,1])limb([[1300+hx,700+d*260],[960+hx,720+d*210],[835+hx,690+d*190]],84,'#2b2b3a');for(const d of[0,1])hand(800+hx,690+d*190,58,{skin:'#3a3a4c',r:-1.5})});
+   if(t>h)sfx('ガシッ！',450,260,180,YEL,-.12,pop(t,h));if(g)sfx('消えた!?',540,1150,170,'#fff',.05,pop(t,h+.45))},{at:s1c})}
+ else if(t<s2b){ // 犯人の影
+  panel(R(24,24,1032,1872),()=>{fillAll('#2b2145');grad('#4a3a72',1500,0,30);el(540,760,430,560,'#ffe27a',0);el(540,760,430,560,0,10);const x=lerp(-60,0,(t-s2)/.6);shadowman(540+x,700,2.4);el(450+x,690,30,20,'#fff',0);el(630+x,690,30,20,'#fff',0);big('？',540+x,520,170,YEL);sfx('コソ…',250,260,140,'#d7b8ff',-.15,pop(t,s2+.08));sfx('コソ…',830,1120,140,'#d7b8ff',.12,pop(t,s2+.3))},{at:s2})}
+ else if(t<s3){const r=s2b+1.02; // 正体
+  panel(R(24,24,1032,1872),()=>{burst(540,800,24,'#8fd0f7','#74c0ee',t*.15);focus(540,800,470,600,70);const u=t-s2b,y=Math.abs(Math.sin(t*9))*26;
+   chara(430,800-y,1.7,{...DORO,f:{e:t>r?'shock':'smug',b:'smug',m:t>r?'wavy':'grin',sweat:t>r?2:0},tilt:osc(1.5)*.05,arms:[{a:[[150,240],[240,330],[250,250]],p:0}]});mona(800,1030-y,.66,{r:.14+osc(1.5)*.03,f:{e:'cry',b:'sad',m:'wavy'}});label('前に美術館で働いていた',540,150,70,{bg:'#fff',at:s2b+.1});stamp('元・作業員',560,330,120,r)},{at:s2b})}
+ else if(t<s3b){ // 新聞
+  panel(R(24,24,1032,1872),()=>{burst(540,800,26,'#ffe15a','#ffd02a',t*.2);at(540,830,1,0,()=>{el(0,0,400,400,'#6fc3f0',10);c.save();c.beginPath();c.arc(0,0,396,0,TAU);c.clip();const q=(t*190)%800;for(const o of[-800,0,800]){for(const[a,b,w,h]of[[-200,-130,150,110],[60,90,120,170],[260,-190,170,100],[-60,-300,120,50]])el(a+o+q-200,b,w,h,'#7ecb57',8)}c.restore()});
+   const L=[[250,420,-.16],[830,470,.14],[270,980,.1],[820,1000,-.1]],b=(s3b-s3)/5;L.forEach((p,i)=>{const k=ez(t,s3+.18+i*b,.18);if(k>0)paper(p[0],p[1],.66*(1+1.5*(1-k)),p[2]+(1-k)*4,{h:['名画、消える','盗まれた！','犯人は誰だ','どこへ!?'][i]})});sfx('バン！',540,200,170,RED,-.06,pop(t,s3+.18))},{at:s3})}
+ else if(t<s4){ // 顔が広まる
+  const n=1+Math.min(3,Math.floor((t-s3b)/.4)),w=X/n,h=w*1.36;
+  panel(R(24,24,1032,1872),()=>{fillAll('#ffcf3f');for(let y=0;y*h<Y;y++)for(let x=0;x<n;x++)paper((x+.5)*w,(n==1?800:(y+.5)*h),w/520,Math.sin(x*3+y*5+Math.floor(t*6))*.03,{f:{e:['smug','shock','shine','laugh'][(x+y*2+n)%4],b:'up',m:'smirk'}});big('顔が広まる！',540,250,150,RED,{r:-.05,k:pop(t,s3b+.5)})})}
+ else if(t<s4b){ // すると…壁
+  const[a,b]=[0,0];panel(R(24,24,1032,1872),()=>{salon();pol([[330,-20],[750,-20],[1000,1400],[80,1400]],'#ffffff30',0);wall(540,720,1.15);if(t<at_(4,1)-.05)sfx('シーン…',540,230,150,'#fff',-.04,pop(t,s4+.05));else{label('絵はもう、ない',540,210,92,{bg:'#fff',at:at_(4,1)-.05});}
+   const k=ez(t,at_(4,1),.4);chara(150-300*(1-k),1180,1,{...CAST[0],f:{e:'shine',b:'up',m:'o',lx:12}});chara(930+300*(1-k),1180,1,{...CAST[1],f:{e:'shine',b:'up',m:'o',lx:-12}})},{at:s4})}
+ else if(t<s5){const[a,b]=shake(t,s4b+.05,1.6,12);c.translate(a,b); // 押し寄せる
+  panel(R(24,24,1032,1872),()=>{salon();focus(540,620,360,420,80);wall(540,560,.72);crowd(960,i=>({e:i%2?'laugh':'shine',b:'up',m:'open',blush:1}),5,.82,50);crowd(1230,i=>({e:i%2?'shine':'laugh',b:'up',m:'open',blush:1}),4,1.1,60,{seed:2,arms:i=>i%2?UP:[]});crowd(1700,i=>({e:'laugh',b:'up',m:'open'}),3,1.35,60,{seed:4});
+   for(let i=0;i<2;i++)sfx('ドドドド',[400,690][i],[190,390][i],150,i?'#fff':YEL,-.08+Math.sin(t*30+i)*.02,pop(t,s4b+.05+i*.3))},{at:s4b})}
+ else if(t<s5b){ // 戻る
+  const d=Math.min(1,(t-s5)/.95);panel(R(24,24,1032,1872),()=>{burst(540,860,22,'#bfe6ff','#a6d8f7',t*.1);at(300,310,1,-.05,()=>{box(-210,-190,420,400,'#fff',10,16);box(-210,-190,420,96,RED,9,16);plain('カレンダー',0,-140,54,'#fff');plain(String(1911+Math.round(d*3)),0,62,116,INK,{f:'Dela'})});label('2年以上',790,250,100,{bg:YEL,at:s5+.35,r:.06});const k=ez(t,s5+.65,.4);mona(540,870+(1-k)*-1200,1.05,{r:(1-k)*.5,f:{e:'laugh',b:'up',m:'open',blush:1}});sfx('ただいま！',540,1235,140,'#fff',-.05,pop(t,s5+1))},{at:s5})}
+ else if(t<s6){ // 世界一有名
+  panel(R(24,24,1032,1872),()=>{burst(540,800,26,'#ffcf3f','#ffb81f',t*.25);focus(540,800,460,580,60,'#fff',1);mona(540,790,1.35+.03*osc(2),{shine:1,f:{e:'smug',b:'smug',m:'grin',blush:1}});for(let i=0;i<7;i++){const q=i/7*TAU+t*.5;spark(540+Math.cos(q)*430,800+Math.sin(q)*560,70)}for(let i=0;i<4;i++){if(Math.floor(t*7+i*1.7)%4==0){const x=120+i*280;el(x,1190,120,120,'#ffffffcc',0);spark(x,1190,190)}}
+   crowd(1700,i=>({e:'laugh'}),5,.8,20);big('世界一有名!?',540,195,160,RED,{r:-.04,k:pop(t,s5b+.15)})},{at:s5b});note('※有名になった理由の一つとされています')}
+ else if(t<s6b){panel(R(24,24,1032,1872),()=>{fillAll('#5d6c93');grad('#39456b',0,1500,30);at(540,760,1,0,()=>mona(0,0,1.15,{f:{e:'cry',b:'sad',m:'frown'}}));for(const[a,b]of[[-1,0],[1,1]])for(let i=0;i<4;i++)cv([[540+a*510,60+i*70],[540+a*(430-i*30),110+i*60],[540+a*(330-i*80),40]],4,'#ffffffa0');label('良い物',260,190,84,{bg:YEL,at:s6+.05});sfx('ポツン…',760,1150,125,'#cfe0ff',.06,pop(t,s6+.2))},{at:s6})}
+ else if(t<s6c){const[a,b]=shake(t,s6b+.1,.4);c.translate(a,b);panel(R(24,24,1032,1872),()=>{burst(260,900,24,'#ff6a5a','#ff8a6a',t*.1);focus(620,760,420,560,70);chara(230,880,1.45,{...CAST[3],f:{e:'laugh',b:'up',m:'open'}});at(560,960,1.5+.06*osc(6),-.25,()=>{P(()=>{c.moveTo(-120,-40);c.lineTo(110,-130);c.lineTo(110,130);c.lineTo(-120,40);c.closePath()},'#fff',10);el(110,0,40,130,RED,10);box(-170,-44,56,88,'#4a4560',9,12);limb([[-60,60],[-70,130]],26,'#4a4560')});sfx('ザワザワ',740,400,150,YEL,-.1,pop(t,s6b+.1));sfx('聞いた!?',760,620,130,'#fff',.07,pop(t,s6b+.4));label('話題',300,190,120,{bg:'#fff',at:s6b+.05,r:-.08})},{at:s6b})}
+ else{panel(R(24,24,1032,1872),()=>{burst(540,700,26,'#ffe15a','#ffd02a',t*.25);mona(540,600,1.02,{shine:1,f:{e:'laugh',b:'up',m:'open',blush:1}});crowd(1120,i=>({e:'laugh',b:'up',m:'open',blush:1}),4,1.05,56,{arms:i=>UP});big('届いた！',540,180,170,RED,{r:-.05,k:pop(t,s6c+.05)})},{at:s6c})}
+}
+const CAPS=[[at_(0,0),['[何もない壁]を','見るために、']],[at_(0,1),['人が[大行列]を','作りました']],[at_(1,0),['[1911年]、']],[at_(1,1),['[パリの美術館]から、']],[at_(1,2),['[モナ・リザ]が','盗まれたんです']],[at_(2,0),['[犯人]は、']],[at_(2,1),['そこで[働いたこと]の','ある男でした']],[at_(3,0),['事件は[世界中の新聞]に','のり、']],[at_(3,1),['[絵の顔]が','一気に広まります']],[at_(4,0),['すると、']],[at_(4,1),['[絵が消えた壁]まで、']],[at_(4,2),['見に来る人が','[押し寄せました]']],[at_(5,0),['[2年以上]たって','絵は戻り、']],[at_(5,1),['[世界一有名]な絵と','言われるまでになります']],[at_(6,0),['[良い物]も、']],[at_(6,1),['[話題]になって初めて、']],[at_(6,2),['みんなに[届く]んです']]];
