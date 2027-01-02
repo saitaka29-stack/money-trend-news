@@ -11,6 +11,7 @@ CAP = [cap(0, 0, 0, ["[この音]が鳴ると"]), cap(0, 1, 2, ["なぜか", "[�
     cap(4, 0, 1, ["すると", "「[あれをください]」"]), cap(4, 2, 3, ["[注文が続いた]", "と言われています"]),
     cap(5, 0, 1, ["料理人は、最初の", "[1皿が出る]と"]), cap(5, 2, 2, ["[次の鉄板]を", "温め始めたそう"]),
     cap(6, 0, 1, ["一番効く広告は", "チラシではなく"]), cap(6, 2, 2, ["[目の前を通る]", "[1皿]です"])]
+SDUCK = .35
 MUSIC = ([(60, 64, 67, 72), (65, 69, 72, 77), (67, 71, 74, 79), (60, 64, 67, 72)], [0, None, 1, 2, None, 3, 2, 1], 0)
 GAIN = [(0, 0), (S[0] - .1, 0), (S[0] + .4, .8), (END - 1.2, .8), (END - .5, 0), (END, 0)]
 def draw(im, t):
@@ -32,18 +33,18 @@ def coin(t, g=.1): add(sfx, t, tone(1976, .1, .05), g); add(sfx, t + .07, tone(2
 def bell(t, g=.3): add(sfx, t, tone(2093, .9, .28, ((1, 1), (2.4, .4), (4.1, .2))), g)
 def sizzle(keys):
     """ジュー：細かくゆれる高い音＋パチパチ。keys=[(秒, 大きさ)]"""
-    n = N; t = np.arange(n) / R; a = bp(rng.standard_normal(n), 2600, 9500); a /= a.std()
+    n = N; t = np.arange(n) / R; a = bp(rng.standard_normal(n), 1700, 6000); a /= a.std()
     w = bp(rng.standard_normal(n), 3, 28); w /= w.std(); low = bp(rng.standard_normal(n), 500, 1800); low /= low.std()
     x = a * np.clip(1 + .38 * w, .25, 2.2) * .17 + low * np.clip(1 + .5 * np.roll(w, 999), .2, 2) * .05
-    for _ in range(int(END * 75)):                       # 油がはねる音
-        m = int(rng.uniform(.002, .012) * R); i = int(rng.uniform(0, n - m)); f = rng.uniform(1800, 7000)
-        x[i:i + m] += np.sin(2 * np.pi * f * np.arange(m) / R) * np.exp(-np.arange(m) / m * 5) * rng.exponential(.28)
+    for _ in range(int(END * 60)):                       # 油がはねる音（音程を感じない短いパチッ）
+        m = int(rng.uniform(.001, .006) * R); i = int(rng.uniform(0, n - m)); q = int(rng.integers(3, 9))
+        x[i:i + m] += np.convolve(rng.standard_normal(m), np.ones(q) / q, "same") * np.exp(-np.arange(m) / m * 5) * rng.exponential(.5)
     return x * np.interp(t, *zip(*keys))
 def sound():
     g = EV["go"]; ar = EV["arr"]; f0 = EV["fire"]; bk = EV["back"]
-    keys_ = [(0, 1.5), (S[0] - .2, 1.5), (S[0] + .1, .42), (EV["cut"] - .05, .42), (EV["cut"] + .1, .12), (g, .16), (ar, .75), (ar + .6, .35), (EV["kit"] - .05, .3), (EV["kit"] + .05, .05)]
+    keys_ = [(0, 1.25), (S[0] - .2, 1.25), (S[0] + .1, .45), (EV["cut"] - .05, .42), (EV["cut"] + .1, .12), (g, .16), (ar, .75), (ar + .6, .35), (EV["kit"] - .05, .3), (EV["kit"] + .05, .05)]
     for k, a in enumerate(f0): keys_ += [(a, .1 + k * .07), (a + .04, .5 + k * .07), (a + .2, .17 + k * .07)]
-    keys_ += [(bk - .05, .45), (bk + .1, .3), (EV["hit"] - .05, .32), (EV["hit"] + .1, .8), (S[6] + D[6], .5), (END - .35, 1.4), (END, 1.5)]
+    keys_ += [(bk - .05, .45), (bk + .1, .3), (EV["hit"] - .05, .32), (EV["hit"] + .1, .8), (S[6] + D[6], .5), (END - .35, 1.15), (END, 1.25)]
     sfx[:] += sizzle(keys_)
     s_thud(.0, .7); s_pop(S[0] + .05, 420, .3); s_pop(at(0, 1), 560, .3); s_whoosh(S[1] - .2, .35, .7); s_tada(at(1, 2), .14)
     s_whoosh(EV["cut"] - .2, .5); [s_pop(g + (ar - g) * k / 4 + .2, 380 + 70 * k, .3) for k in range(4)]

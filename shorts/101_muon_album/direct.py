@@ -12,6 +12,7 @@ CAP = [cap(0, 0, 1, ["この曲、音が", "[1秒も鳴りません]"]), cap(0, 
     cap(5, 0, 0, ["約7週間で", "[配信ストップ]"]), cap(5, 1, 2, ["そのお金で", "[無料ライブ]！"]),
     cap(6, 0, 1, ["見ていたのは", "曲ではなく[ルール]"]), cap(6, 2, 3, ["お金は[仕組みを]", "[読んだ人]に集まる"])]
 MUSIC = ([(60, 64, 67, 72), (57, 60, 64, 69), (65, 69, 72, 77), (55, 59, 62, 67)], [0, 2, 1, 3, 0, 2, 1, 3], 4)
+SDUCK = .5
 ST_, LV = EV["stop"], EV["live"]
 GAIN = [(0, 0), (S[3] - .3, 0), (S[3] + .3, .55), (S[4], .8), (EV["ban"] - .02, .85), (EV["ban"], 0), (END, 0)]   # 前半は本当にBGMなし
 def draw(im, t):
@@ -75,6 +76,6 @@ def sound():
         elif d < S[5] - .2: [coin(d + .07 * k + .35, .085) for k in range(5)]
     s_whoosh(EV["wide"], .4, 1.1)
     scratch(EV["ban"] - .1); s_thud(EV["ban"] + .1, .9); s_ng(EV["ban"] + .12, .32)
-    g = len(sfx); keep = sfx.copy(); band(LV, END, .62); cheer(LV, S[6] - LV + 1.2, .9); s_tada(LV + .1, .12)
+    g = len(sfx); keep = sfx.copy(); band(LV, END, .6); cheer(LV, 2.6, .3); s_tada(LV + .1, .12)
     for k in range(10): coin(S[6] + D[6] * .5 + .35 + k * .12, .07)
-    w = int(.45 * R); sfx[-w:] *= np.linspace(1, 1.6, w)   # 最後は冒頭の演奏へつながるよう持ち上げる
+    w = int(.45 * R); sfx[-w:] *= np.linspace(1, 1.5, w)   # 最後は冒頭の演奏へつながるよう持ち上げる
