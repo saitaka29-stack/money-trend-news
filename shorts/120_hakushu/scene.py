@@ -96,8 +96,8 @@ def update(t):
     # 拍手のたびに小銭が飛び出す
     for k, c in enumerate(COIN):
         a = PAID + (k // 3) * BT; u = (t - a) / .75
-        on = 0 < u < 1 and t < S[1] - .1; q = ((k % 3 - 1) or (k // 3 - 1) * .9 or .5) * 1.0
-        c.location = (q * u * 1.2, -.75 - .3 * u, 1.1 + 2.4 * u - 2.9 * u * u) if on else HIDE; c.rotation_euler = (0, 0, u * 9)
+        on = 0 < u < 1 and t < S[1] - .1; q = (-1, 1, -.8)[k % 3] * (1 if k // 3 != 1 else -1)
+        c.location = (q * (.5 + 1.1 * u), -.75 - .3 * u, 1.1 + 2.4 * u - 2.9 * u * u) if on else HIDE; c.rotation_euler = (0, 0, u * 9)
     SIGN.location.z = 3.75 + hop(t, S[1] + D[1] * .55, .4, .25); SIGN.scale = (1 + .04 * math.sin(t * 5),) * 3
     for k, p in enumerate(TEAM):
         a = S[1] + .55 + k * .5; path = [(a, (X0, 4.3, 0)), (a + .8, (X0 + (k - 1) * .3, .8, 0)), (a + 1.7, (X0 + (k - 1) * 1.55, -.9 - .3 * (k == 1), 0))]
